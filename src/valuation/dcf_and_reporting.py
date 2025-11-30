@@ -383,6 +383,30 @@ def pipeline_value_report(ticker: str,
     comps_df = get_comparables_multiples(ticker)
 
     # ===========================
+    # 7.5 Calcul des multiples DCF
+    # ===========================
+    try:
+        ebitda = df_proj["ebitda"].iloc[-1] if "ebitda" in df_proj else None
+        revenue = df_proj["revenue"].iloc[-1] if "revenue" in df_proj else None
+        net_income = df_proj["net_income"].iloc[-1] if "net_income" in df_proj else None
+
+        ev = dcf_res.get("enterprise_value", None)
+        equity_value = dcf_res.get("equity_value", None)
+
+        ev_ebitda = ev / ebitda if (ev and ebitda and ebitda != 0) else None
+        ev_revenue = ev / revenue if (ev and revenue and revenue != 0) else None
+        pe_ratio = equity_value / net_income if (equity_value and net_income and net_income != 0) else None
+
+        dcf_res["ev_ebitda"] = ev_ebitda
+        dcf_res["ev_revenue"] = ev_revenue
+        dcf_res["pe_ratio"] = pe_ratio
+
+        print(f"[OK] Multiples DCF calculés : EV/EBITDA={ev_ebitda:.2f}, EV/Revenue={ev_revenue:.2f}, P/E={pe_ratio:.2f}")
+    except Exception as e:
+        print(f"[WARN] Impossible de calculer les multiples DCF : {e}")
+
+
+    # ===========================
     # 8. Construction du résultat final
     # ===========================
     result = {
@@ -401,6 +425,7 @@ def pipeline_value_report(ticker: str,
     if output_excel:
         path = export_report_excel(output_excel, df_proj, dcf_res, sensi_df, comps_df)
         result["export_path"] = path
+
 
     return result
 

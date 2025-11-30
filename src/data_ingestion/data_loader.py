@@ -3,6 +3,8 @@ import pandas as pd
 import yfinance as yf
 from pathlib import Path
 
+
+
 # Dossier data
 DATA_DIR = Path(__file__).resolve().parents[2] / "data/raw"
 

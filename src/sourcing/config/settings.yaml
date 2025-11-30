@@ -1,0 +1,10 @@
+sources:
+  sirene:
+    url: "https://object.files.data.gouv.fr/data-pipeline-open/siren/stock/StockEtablissement_utf8.zip"
+    format: zip
+  bodacc:
+    url: "https://files.data.gouv.fr/insee-sirene/StockEtablissement_utf8.zip"
+    format: json
+storage:
+  raw_dir: "D:/equival_data/raw/"
+  processed_dir: "D:/equival_data/processed/"
