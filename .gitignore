@@ -1,0 +1,10 @@
+data/*
+!data/.keep
+mlruns/
+minio-data/
+pgdata/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.env
