@@ -47,6 +47,7 @@ services:
 
   mlflow:
     image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:///mlruns/mlflow.db --default-artifact-root /mlruns/artifacts
     ports:
       - "5001:5000"
     volumes:
@@ -59,9 +60,14 @@ services:
     environment:
       AIRFLOW__CORE__EXECUTOR: ${AIRFLOW__CORE__EXECUTOR}
       AIRFLOW__CORE__LOAD_EXAMPLES: ${AIRFLOW__CORE__LOAD_EXAMPLES}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/${POSTGRES_DB}
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_USERNAME}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD}
     command: standalone
     ports:
       - "8080:8080"
     volumes:
-      - ./airflow:/opt/airflow
+      - ../airflow/dags:/opt/airflow/dags
+      - ./airflow-logs:/opt/airflow/logs
+    user: "${AIRFLOW_UID:-50000}:0"
 

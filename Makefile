@@ -1,24 +1,24 @@
 .PHONY: up down restart logs stop init-data test clean-all setup dvc-status dvc-push dvc-pull dvc-add dvc-repro
 
 COMPOSE_FILE := infra/docker-compose.yml
-ENV_FILE := .env
+ENV_FILE := $(PWD)/.env
 
 setup:
 	@bash scripts/setup.sh
 
 up:
-	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) up -d
+	cd infra && docker compose --env-file ../.env up -d
 
 down:
-	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) down
+	cd infra && docker compose --env-file ../.env down
 
 restart: down up
 
 logs:
-	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) logs -f
+	cd infra && docker compose --env-file ../.env logs -f
 
 stop:
-	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) stop
+	cd infra && docker compose --env-file ../.env stop
 
 init-data:
 	mkdir -p data/raw data/curated data/features data/models
