@@ -1,10 +1,30 @@
-data/*
-!data/.keep
-mlruns/
-minio-data/
-pgdata/
+# Python
 __pycache__/
 *.pyc
+.env
+venv/
+# poetry
+.poetry/
+poetry.lock
+
+# Data - DVC manages data files
+# Only track .dvc metadata files and .gitignore created by DVC
+/data/*
+!/data/.gitkeep
+!/data/*/
+/data/*/*
+!/data/*/.gitignore
+!/data/*/*.dvc
+
+# Local infra artifacts
+minio-data/
+lakefs-data/
+pgdata/
+mlruns/
+airflow/logs/
+airflow/airflow.db
+
+# IDEs
 .vscode/
 .idea/
-*.env
+.DS_Store

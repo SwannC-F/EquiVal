@@ -1,0 +1,5 @@
+[core]
+    remote = s3storage
+['remote "s3storage"']
+    url = s3://equival-dvc
+    endpointurl = http://localhost:9000
