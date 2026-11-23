@@ -7,10 +7,10 @@ from pathlib import Path
 # CONFIG DE BASE
 # ============================================================
 
-TOKEN = os.environ.get("PAPPERS_API_TOKEN") or "REDACTED"
+TOKEN = os.environ.get("PAPPERS_API_TOKEN")
 
-if TOKEN == "TA_CLE_PAPPERS_ICI":
-    raise SystemExit("[ERR] Configure d'abord ton token Pappers (var env ou dans le code).")
+if not TOKEN:
+    raise SystemExit("[ERR] Set PAPPERS_API_TOKEN in your environment (see .env.example).")
 
 BASE_URL = "https://api.pappers.fr/v2/document"
 
