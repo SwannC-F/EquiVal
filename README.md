@@ -49,7 +49,7 @@ tests/                    DCF, LBO, financials and data-loading tests
 
 - It is a prototype, not a product.
 - Valuation works on listed tickers. The sourcing scripts run as separate steps and aren't wired into the app yet.
-- The `architecture` branch, by Tanguy Ducrocq, sets up the infrastructure for a next version: Docker Compose, MinIO, Postgres, Airflow, MLflow and DVC.
+- The `architecture` branch, by [Tanguy Ducrocq](https://github.com/tanguydcq), sets up the infrastructure for a next version: Docker Compose, MinIO, Postgres, Airflow, MLflow and DVC.
 
 ## Stack
 
