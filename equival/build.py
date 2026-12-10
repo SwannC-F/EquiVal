@@ -1,0 +1,464 @@
+"""Turn a company snapshot into a valuation case: every assumption chosen, sourced and
+overridable.
+
+The rules for the defaults follow Damodaran's practice and are written next to each value, so
+that someone reading the output can disagree with a specific choice rather than with "the
+model".
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, fields, replace
+from typing import Any
+
+from equival.core.dcf import Bridge, Drivers, Valuation, engine, to_arrays, value
+from equival.core.lbo import LBOInputs
+from equival.core.provenance import Source, Sourced
+from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference
+from equival.data.industries import FINANCIALS, match
+from equival.data.yahoo import Snapshot, fx_rate, risk_free
+
+DRIVER_KEYS = [f.name for f in fields(Drivers)]
+BRIDGE_KEYS = [
+    "debt",
+    "cash",
+    "shares",
+    "minority_interest",
+    "non_operating_assets",
+    "options_value",
+    "price",
+]
+WACC_KEYS = [
+    "risk_free",
+    "equity_risk_premium",
+    "country_risk_premium",
+    "unlevered_beta",
+    "pre_tax_cost_of_debt",
+]
+# A convention, not data: few companies compound revenue faster than 25 % a year for four years
+# running, so a one-year consensus above that is not extrapolated. Override it when you disagree.
+MAX_GROWTH_2_5 = 0.25
+SMALL_FIRM_MARKET_CAP_USD = 5e9  # Damodaran's split between his "large" and "small" rating tables
+
+
+@dataclass
+class Case:
+    snapshot: Snapshot
+    industry: str
+    industry_match: str
+    assumptions: dict[str, Sourced]
+    cost_of_capital: CostOfCapital
+    drivers: Drivers
+    bridge: Bridge
+    fx_to_price_currency: Sourced
+    notes: list[dict[str, str]] = field(default_factory=list)
+
+    def valuation(self) -> Valuation:
+        return value(self.drivers, self.bridge, risk_free=self.assumptions["risk_free"].value)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "industry": self.industry,
+            "industry_match": self.industry_match,
+            "assumptions": {k: v.to_dict() for k, v in self.assumptions.items()},
+            "cost_of_capital": self.cost_of_capital.to_dict(),
+            "fx_to_price_currency": self.fx_to_price_currency.to_dict(),
+            "notes": self.notes,
+        }
+
+
+def _clamp(x: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, x))
+
+
+def _cagr(history: list[dict[str, Any]], years: int = 3) -> tuple[float, str] | None:
+    rows = [h for h in history if h.get("revenue")]
+    if len(rows) < 2:
+        return None
+    rows = rows[-(years + 1) :]
+    first, last, n = rows[0]["revenue"], rows[-1]["revenue"], len(rows) - 1
+    if first <= 0 or last <= 0:
+        return None
+    return (last / first) ** (1 / n) - 1, f"{n}-year revenue CAGR {rows[0]['year'][:4]}-{rows[-1]['year'][:4]}"
+
+
+def build(
+    snap: Snapshot,
+    overrides: dict[str, float] | None = None,
+    industry: str | None = None,
+) -> Case:
+    overrides = overrides or {}
+    ref = reference()
+    a: dict[str, Sourced] = {}
+    notes: list[dict[str, str]] = []
+    dated = f"Damodaran, {ref['region']} data, January {ref['country']['updated'][:4]}"
+
+    def note(level: str, message: str) -> None:
+        notes.append({"level": level, "message": message})
+
+    def setv(key: str, default: Sourced) -> float:
+        a[key] = default.override(float(overrides[key])) if key in overrides else default
+        return a[key].value
+
+    # --- industry ---------------------------------------------------------------------------
+    groups = list(ref["industries"])
+    if industry and industry in ref["industries"]:
+        group, how = industry, "chosen by user"
+    else:
+        group, how = match(snap.industry, groups)
+    ind = ref["industries"][group]
+    if group in FINANCIALS:
+        note(
+            "high",
+            f"{snap.name} is a financial firm ({group}). Debt is raw material for a bank, not "
+            "capital, so free cash flow to the firm is not meaningful: read this DCF with care "
+            "and prefer an equity (dividend or excess-return) model.",
+        )
+
+    # --- market and country -----------------------------------------------------------------
+    cur = snap.financial_currency
+    rf = setv("risk_free", risk_free(cur))
+    if a["risk_free"].source == Source.DEFAULT:
+        note("medium", a["risk_free"].note)
+    erp = setv(
+        "equity_risk_premium",
+        Sourced(ref["country"]["mature_erp"], Source.REFERENCE, f"implied ERP of the S&P 500, {dated}"),
+    )
+    crp_default = ref["country"]["crp"].get(snap.country)
+    crp = setv(
+        "country_risk_premium",
+        Sourced(crp_default or 0.0, Source.REFERENCE if crp_default is not None else Source.DEFAULT,
+                f"{snap.country}, rating-based, {dated}" if crp_default is not None else f"no premium found for '{snap.country}'"),
+    )  # fmt: skip
+    tax_default = ref["country"]["tax"].get(snap.country)
+    marginal_tax = setv(
+        "marginal_tax",
+        Sourced(tax_default if tax_default is not None else 0.25,
+                Source.REFERENCE if tax_default is not None else Source.DEFAULT,
+                f"statutory corporate rate, {snap.country}, {dated}" if tax_default is not None else "no country rate found, 25 % used"),
+    )  # fmt: skip
+    bu = setv(
+        "unlevered_beta",
+        Sourced(ind["unlevered_beta"], Source.REFERENCE, f"{group} ({int(ind['firms'])} firms, cash-corrected), {dated}; Yahoo '{snap.industry}', {how}"),
+    )  # fmt: skip
+
+    # --- the company's own figures ------------------------------------------------------------
+    F = snap.fields
+
+    def reported(key: str, default: float = 0.0, why: str = "not reported") -> Sourced:
+        return F[key] if key in F else Sourced(default, Source.DEFAULT, f"{why}: {default:g} used")
+
+    fx = (
+        fx_rate(cur, snap.currency)
+        if cur != snap.currency
+        else Sourced(1.0, Source.DEFAULT, "statements and price share a currency")
+    )
+    price_in_cur = F["price"].value / fx.value
+    revenue = setv("revenue", F["revenue"])
+    ebit = setv("operating_income", F["operating_income"])
+    debt = setv("debt", reported("debt", 0.0, "no debt reported"))
+    cash = setv("cash", reported("cash"))
+    shares = setv("shares", F["shares"])
+    price = setv("price", Sourced(price_in_cur, F["price"].source,
+                                  F["price"].note + (f", converted to {cur} at {fx.value:.4f}" if fx.value != 1 else "")))  # fmt: skip
+    minority = setv("minority_interest", reported("minority_interest", 0.0, "none reported"))
+    non_op = setv("non_operating_assets", reported("non_operating_assets", 0.0, "none reported"))
+    options = setv(
+        "options_value",
+        Sourced(0.0, Source.DEFAULT, "employee options not reported by Yahoo; 0 used"),
+    )
+    market_cap = price * shares
+
+    book_equity = F["book_equity"].value if "book_equity" in F else 0.0
+    invested = book_equity + debt - cash
+    a["invested_capital"] = Sourced(invested, Source.DERIVED, "book equity + debt − cash, last balance sheet")
+    if "invested_capital" in overrides:
+        a["invested_capital"] = a["invested_capital"].override(overrides["invested_capital"])
+        invested = a["invested_capital"].value
+
+    pretax = F["pretax_income"].value if "pretax_income" in F else 0.0
+    tax_paid = F["tax_provision"].value if "tax_provision" in F else 0.0
+    if pretax > 0:
+        eff = _clamp(tax_paid / pretax, 0.0, max(marginal_tax, 0.0) + 0.10)
+        eff_src = Sourced(eff, Source.DERIVED, f"tax provision / pre-tax income, {snap.as_of}")
+    else:
+        eff_src = Sourced(0.0, Source.DEFAULT, "no pre-tax profit: no tax until the losses are used")
+    effective_tax = setv("effective_tax", eff_src)
+
+    # --- cost of capital ------------------------------------------------------------------------
+    market_cap_usd = market_cap * (fx_rate(cur, "USD").value if cur != "USD" else 1.0)
+    firm_type: FirmType
+    if group in FINANCIALS:
+        firm_type = "financial"
+    elif market_cap_usd < SMALL_FIRM_MARKET_CAP_USD:
+        firm_type = "small"
+    else:
+        firm_type = "large"
+    interest = F["interest_expense"].value if "interest_expense" in F else 0.0
+    coc = cost_of_capital(
+        risk_free=rf,
+        equity_risk_premium=erp,
+        unlevered_beta=bu,
+        market_cap=market_cap,
+        debt=debt,
+        marginal_tax=marginal_tax,
+        ebit=ebit,
+        interest_expense=abs(interest),
+        country_risk_premium=crp,
+        firm_type=firm_type,
+    )
+    if "pre_tax_cost_of_debt" in overrides:
+        kd = float(overrides["pre_tax_cost_of_debt"])
+        after = kd * (1 - marginal_tax)
+        coc = replace(coc, pre_tax_cost_of_debt=kd, after_tax_cost_of_debt=after, rating="set by user",
+                      wacc=coc.equity_weight * coc.cost_of_equity + coc.debt_weight * after)  # fmt: skip
+    a["pre_tax_cost_of_debt"] = Sourced(
+        coc.pre_tax_cost_of_debt,
+        Source.USER if "pre_tax_cost_of_debt" in overrides else Source.DERIVED,
+        f"risk-free + {coc.default_spread:.2%} spread for a synthetic {coc.rating} rating"
+        + (f" (interest cover {coc.interest_coverage:.1f}x)" if coc.interest_coverage is not None else ""),
+    )
+    wacc0 = setv(
+        "wacc_initial",
+        Sourced(coc.wacc, Source.DERIVED,
+                f"{coc.equity_weight:.0%} equity at {coc.cost_of_equity:.2%} (β {coc.levered_beta:.2f}) + "
+                f"{coc.debt_weight:.0%} debt at {coc.after_tax_cost_of_debt:.2%} after tax"),
+    )  # fmt: skip
+    wacc_t = setv(
+        "wacc_terminal",
+        Sourced(
+            min(wacc0, rf + erp + crp),
+            Source.DERIVED,
+            "mature company: risk-free + mature ERP + country premium (β of 1), "
+            "or today's cost of capital if already lower",
+        ),
+    )
+
+    # --- growth ---------------------------------------------------------------------------------
+    hist = _cagr(snap.history)
+    e0, e1 = snap.estimates.get("0y"), snap.estimates.get("+1y")
+    if e0:
+        g1_default = Sourced(
+            e0["growth"],
+            Source.MARKET,
+            f"analyst consensus, current fiscal year ({e0.get('analysts') or '?'} analysts)",
+        )
+    elif hist:
+        g1_default = Sourced(_clamp(hist[0], -0.10, 0.40), Source.DERIVED, hist[1])
+    else:
+        g1_default = Sourced(0.03, Source.DEFAULT, "no history or estimate: 3 %")
+    g1 = setv("growth_next_year", g1_default)
+    if e1:
+        g25 = min(e1["growth"], MAX_GROWTH_2_5)
+        capped = ", capped at 25 % for four years" if g25 < e1["growth"] else ""
+        g25_default = Sourced(
+            g25,
+            Source.MARKET,
+            f"analyst consensus for next fiscal year ({e1.get('analysts') or '?'} analysts), held for years 2-5{capped}",
+        )
+    elif hist:
+        g25_default = Sourced(
+            _clamp(hist[0], -0.05, MAX_GROWTH_2_5),
+            Source.DERIVED,
+            hist[1] + ", bounded to [−5 %, 25 %]",
+        )
+    else:
+        g25_default = Sourced(g1, Source.DERIVED, "same as next year")
+    setv("growth_years_2_5", g25_default)
+    g_t = setv(
+        "terminal_growth",
+        Sourced(
+            min(rf, 0.04),
+            Source.DERIVED,
+            "= risk-free rate: no company outgrows the economy forever",
+        ),
+    )
+
+    # --- profitability and reinvestment ---------------------------------------------------------
+    current_margin = ebit / revenue
+    if current_margin > 0:
+        tm = Sourced(
+            current_margin,
+            Source.DERIVED,
+            f"current operating margin held ({group} average: {ind['operating_margin']:.1%})",
+        )
+    else:
+        tm = Sourced(
+            ind["operating_margin"],
+            Source.REFERENCE,
+            f"loss-making today: converges to the {group} average, {dated}",
+        )
+    target_margin = setv("target_margin", tm)
+    a["margin_convergence_year"] = Sourced(
+        float(overrides.get("margin_convergence_year", 5)),
+        Source.USER if "margin_convergence_year" in overrides else Source.DEFAULT,
+        "year the target margin is reached",
+    )
+
+    if invested > 0 and 0.2 <= revenue / invested <= 10:
+        s2c = Sourced(
+            revenue / invested,
+            Source.DERIVED,
+            f"revenue / invested capital today ({group} average: {ind['sales_to_capital']:.2f})",
+        )
+    else:
+        s2c = Sourced(
+            ind["sales_to_capital"],
+            Source.REFERENCE,
+            f"{group} average, {dated} (company ratio unusable)",
+        )
+    s2c_1 = setv("sales_to_capital_1_5", s2c)
+    setv("sales_to_capital_6_10", Sourced(s2c_1, Source.DERIVED, "same as years 1-5"))
+    setv(
+        "terminal_roic",
+        Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: no excess return in stable growth"),
+    )
+    setv(
+        "nol",
+        Sourced(
+            0.0,
+            Source.DEFAULT,
+            "loss carry-forward not reported by Yahoo; enter it from the 10-K if any",
+        ),
+    )
+    setv("probability_of_failure", Sourced(0.0, Source.DEFAULT, "going concern"))
+    setv(
+        "distress_proceeds",
+        Sourced(0.5, Source.DEFAULT, "share of value recovered in a distress sale"),
+    )
+    a["mid_year"] = Sourced(
+        float(overrides.get("mid_year", 0)),
+        Source.USER if "mid_year" in overrides else Source.DEFAULT,
+        "1 = cash flows mid-year",
+    )
+
+    if ebit <= 0:
+        note(
+            "medium",
+            "Operating loss today: set a loss carry-forward (NOL) and a probability of failure if the company could run out of cash.",
+        )
+    if g_t > rf:
+        note("high", "Terminal growth above the risk-free rate.")
+    if target_margin > 0.5:
+        note("low", f"Target margin {target_margin:.0%} is unusually high.")
+
+    drivers = Drivers(
+        revenue=revenue,
+        operating_income=ebit,
+        invested_capital=invested,
+        growth_next_year=a["growth_next_year"].value,
+        growth_years_2_5=a["growth_years_2_5"].value,
+        target_margin=target_margin,
+        sales_to_capital_1_5=a["sales_to_capital_1_5"].value,
+        sales_to_capital_6_10=a["sales_to_capital_6_10"].value,
+        effective_tax=effective_tax,
+        marginal_tax=marginal_tax,
+        wacc_initial=wacc0,
+        wacc_terminal=wacc_t,
+        terminal_growth=g_t,
+        terminal_roic=a["terminal_roic"].value,
+        margin_convergence_year=int(a["margin_convergence_year"].value),
+        nol=a["nol"].value,
+        probability_of_failure=a["probability_of_failure"].value,
+        distress_proceeds=a["distress_proceeds"].value,
+        mid_year=bool(a["mid_year"].value),
+    )
+    bridge = Bridge(
+        debt=debt, cash=cash, shares=shares, minority_interest=minority,
+        non_operating_assets=non_op, options_value=options, price=price,
+    )  # fmt: skip
+    return Case(
+        snapshot=snap,
+        industry=group,
+        industry_match=how,
+        assumptions=a,
+        cost_of_capital=coc,
+        drivers=drivers,
+        bridge=bridge,
+        fx_to_price_currency=fx,
+        notes=notes,
+    )
+
+
+# --------------------------------------------------------------------------- LBO
+
+
+def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBOInputs, dict[str, Sourced]]:
+    """An LBO on the DCF's operating case, with a typical sponsor structure as the default."""
+    overrides = overrides or {}
+    F = case.snapshot.fields
+    d = case.drivers
+    r = engine(to_arrays(d))
+    revenue, ebit = d.revenue, d.operating_income
+    a: dict[str, Sourced] = {}
+
+    def setv(key: str, default: Sourced) -> float:
+        a[key] = default.override(float(overrides[key])) if key in overrides else default
+        return a[key].value
+
+    da_reported = abs(F["da"].value) if "da" in F else None
+    da_pct = setv(
+        "da_pct_revenue",
+        Sourced(da_reported / revenue, Source.DERIVED, "D&A / revenue, last fiscal year")
+        if da_reported else Sourced(0.04, Source.DEFAULT, "D&A not reported: 4 % of revenue"),
+    )  # fmt: skip
+    capex_reported = abs(F["capex"].value) if "capex" in F else None
+    setv(
+        "capex_pct_revenue",
+        Sourced(capex_reported / revenue, Source.DERIVED, "capital expenditure / revenue, last fiscal year")
+        if capex_reported else Sourced(da_pct, Source.DEFAULT, "capex not reported: equal to D&A"),
+    )  # fmt: skip
+    setv(
+        "nwc_pct_change_revenue",
+        Sourced(0.10, Source.DEFAULT, "working capital tied up: 10 % of each extra unit of revenue"),
+    )
+    ltm_ebitda = ebit + revenue * da_pct
+    ev_market = (case.bridge.price or 0.0) * case.bridge.shares + case.bridge.debt - case.bridge.cash
+    entry_default = ev_market / ltm_ebitda if ltm_ebitda > 0 else 10.0
+    entry = setv(
+        "entry_multiple",
+        Sourced(entry_default, Source.MARKET, "today's EV / EBITDA (a buyout would pay a premium on top)")
+        if ltm_ebitda > 0 else Sourced(10.0, Source.DEFAULT, "negative EBITDA: 10x placeholder"),
+    )  # fmt: skip
+    setv(
+        "exit_multiple",
+        Sourced(entry, Source.DERIVED, "= entry multiple: no multiple expansion assumed"),
+    )
+    rf = case.assumptions["risk_free"].value
+    setv(
+        "senior_multiple",
+        Sourced(4.0, Source.DEFAULT, "senior debt at 4.0x EBITDA, a common sponsor structure"),
+    )
+    setv("senior_rate", Sourced(rf + 0.035, Source.DEFAULT, "risk-free + 3.5 % margin"))
+    setv(
+        "senior_amortisation",
+        Sourced(0.05, Source.DEFAULT, "5 % of the original senior debt a year"),
+    )
+    setv("sub_multiple", Sourced(1.5, Source.DEFAULT, "subordinated debt at 1.5x EBITDA"))
+    setv("sub_rate", Sourced(rf + 0.07, Source.DEFAULT, "risk-free + 7 % margin"))
+    setv("fees_pct", Sourced(0.02, Source.DEFAULT, "transaction fees, 2 % of enterprise value"))
+    setv("cash_sweep", Sourced(1.0, Source.DEFAULT, "all excess cash repays senior debt"))
+    years = int(setv("years", Sourced(5.0, Source.DEFAULT, "holding period")))
+    tax = case.assumptions["marginal_tax"].value
+
+    inputs = LBOInputs(
+        ltm_revenue=revenue,
+        revenue=[float(x) for x in r["revenue"][:, 0]],
+        ebit=[float(x) for x in r["ebit"][:, 0]],
+        ltm_ebitda=ltm_ebitda,
+        da_pct_revenue=da_pct,
+        capex_pct_revenue=a["capex_pct_revenue"].value,
+        nwc_pct_change_revenue=a["nwc_pct_change_revenue"].value,
+        tax_rate=tax,
+        entry_multiple=entry,
+        exit_multiple=a["exit_multiple"].value,
+        senior_multiple=a["senior_multiple"].value,
+        senior_rate=a["senior_rate"].value,
+        senior_amortisation=a["senior_amortisation"].value,
+        sub_multiple=a["sub_multiple"].value,
+        sub_rate=a["sub_rate"].value,
+        fees_pct=a["fees_pct"].value,
+        cash_sweep=a["cash_sweep"].value,
+        years=max(1, min(years, 10)),
+    )
+    return inputs, a

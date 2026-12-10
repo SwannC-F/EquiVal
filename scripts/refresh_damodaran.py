@@ -1,0 +1,130 @@
+"""Rebuild equival/data/damodaran.json from Aswath Damodaran's public datasets (NYU Stern).
+
+Damodaran updates these files every January. Run this once a year:
+
+    python scripts/refresh_damodaran.py            # downloads the files
+    python scripts/refresh_damodaran.py --dir DIR  # reads files already downloaded into DIR
+
+The JSON is committed so that EquiVal works offline and every default it uses has a dated source.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import math
+import urllib.request
+import warnings
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+BASE = "https://pages.stern.nyu.edu/~adamodar/pc/"
+FILES = {
+    "ratings": "ratings.xls",
+    "ctryprem": "datasets/ctryprem.xlsx",
+    "betas": "datasets/betaGlobal.xls",
+    "capex": "datasets/capexGlobal.xls",
+    "margins": "datasets/marginGlobal.xls",
+}
+OUT = Path(__file__).resolve().parents[1] / "equival" / "data" / "damodaran.json"
+
+
+def _read(name: str, directory: Path | None) -> bytes:
+    filename = FILES[name]
+    if directory is not None:
+        return (directory / Path(filename).name).read_bytes()
+    with urllib.request.urlopen(BASE + filename, timeout=60) as response:
+        return bytes(response.read())
+
+
+def _num(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(number) else number
+
+
+def ratings(raw: bytes) -> dict[str, list[dict[str, Any]]]:
+    sheet = pd.read_excel(io.BytesIO(raw), header=None)
+    tables = {"large": (18, 0), "financial": (18, 5), "small": (37, 0)}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for key, (row, col) in tables.items():
+        block = sheet.iloc[row : row + 15, col : col + 4]
+        out[key] = [
+            {
+                "min_coverage": float(r.iloc[0]),
+                "rating": str(r.iloc[2]).split("/")[-1].strip(),
+                "spread": float(r.iloc[3]),
+            }
+            for _, r in block.iterrows()
+        ]
+        if len(out[key]) != 15:
+            raise ValueError(f"ratings table {key} changed layout")
+    return out
+
+
+def country(raw: bytes) -> dict[str, Any]:
+    book = pd.read_excel(io.BytesIO(raw), sheet_name=None, header=None)
+    erp_sheet = book["ERPs by country"]
+    mature_erp = float(erp_sheet.iloc[2, 4])
+    updated = pd.Timestamp(erp_sheet.iloc[1, 1]).date().isoformat()
+    crp: dict[str, float] = {}
+    for _, r in erp_sheet.iloc[8:].iterrows():
+        name, premium = r.iloc[0], _num(r.iloc[5])
+        if isinstance(name, str) and premium is not None:
+            crp[name.strip()] = round(premium, 6)
+    tax_sheet = book["Country Tax Rates"]
+    tax: dict[str, float] = {}
+    for _, r in tax_sheet.iloc[1:].iterrows():
+        name, rate = r.iloc[0], _num(r.iloc[2])
+        if isinstance(name, str) and rate is not None:
+            tax[name.strip()] = rate
+    return {"updated": updated, "mature_erp": mature_erp, "crp": crp, "tax": tax}
+
+
+def industries(betas: bytes, capex: bytes, margins: bytes) -> dict[str, dict[str, float | None]]:
+    b = pd.read_excel(io.BytesIO(betas), sheet_name="Industry Averages", header=None).iloc[10:]
+    c = pd.read_excel(io.BytesIO(capex), sheet_name="Industry Averages", header=None).iloc[8:]
+    m = pd.read_excel(io.BytesIO(margins), sheet_name="Industry Averages", header=None).iloc[9:]
+    out: dict[str, dict[str, float | None]] = {}
+    for _, r in b.iterrows():
+        if isinstance(r.iloc[0], str) and _num(r.iloc[1]):
+            out[r.iloc[0].strip()] = {
+                "firms": _num(r.iloc[1]),
+                "unlevered_beta": _num(r.iloc[7]),  # corrected for cash
+                "de_ratio": _num(r.iloc[3]),
+            }
+    for frame, column, key in ((c, 9, "sales_to_capital"), (m, 5, "operating_margin")):
+        for _, r in frame.iterrows():
+            name = r.iloc[0].strip() if isinstance(r.iloc[0], str) else None
+            if name in out:
+                out[name][key] = _num(r.iloc[column])
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dir", type=Path, default=None)
+    args = parser.parse_args()
+    warnings.simplefilter("ignore")
+    raw = {name: _read(name, args.dir) for name in FILES}
+    data = {
+        "source": "Aswath Damodaran, NYU Stern — https://pages.stern.nyu.edu/~adamodar/",
+        "retrieved": date.today().isoformat(),
+        "region": "Global",
+        "ratings": ratings(raw["ratings"]),
+        "country": country(raw["ctryprem"]),
+        "industries": industries(raw["betas"], raw["capex"], raw["margins"]),
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {OUT} ({len(data['industries'])} industries, {len(data['country']['tax'])} tax rates)")
+
+
+if __name__ == "__main__":
+    main()

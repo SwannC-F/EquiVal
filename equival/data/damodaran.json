@@ -1,0 +1,1235 @@
+{
+ "source": "Aswath Damodaran, NYU Stern — https://pages.stern.nyu.edu/~adamodar/",
+ "retrieved": "2026-12-10",
+ "region": "Global",
+ "ratings": {
+  "large": [
+   {
+    "min_coverage": -100000.0,
+    "rating": "D",
+    "spread": 0.19
+   },
+   {
+    "min_coverage": 0.2,
+    "rating": "C",
+    "spread": 0.16
+   },
+   {
+    "min_coverage": 0.65,
+    "rating": "CC",
+    "spread": 0.1261
+   },
+   {
+    "min_coverage": 0.8,
+    "rating": "CCC",
+    "spread": 0.0885
+   },
+   {
+    "min_coverage": 1.25,
+    "rating": "B-",
+    "spread": 0.0509
+   },
+   {
+    "min_coverage": 1.5,
+    "rating": "B",
+    "spread": 0.0321
+   },
+   {
+    "min_coverage": 1.75,
+    "rating": "B+",
+    "spread": 0.0275
+   },
+   {
+    "min_coverage": 2.0,
+    "rating": "BB",
+    "spread": 0.0184
+   },
+   {
+    "min_coverage": 2.25,
+    "rating": "BB+",
+    "spread": 0.0138
+   },
+   {
+    "min_coverage": 2.5,
+    "rating": "BBB",
+    "spread": 0.0111
+   },
+   {
+    "min_coverage": 3.0,
+    "rating": "A-",
+    "spread": 0.0089
+   },
+   {
+    "min_coverage": 4.25,
+    "rating": "A",
+    "spread": 0.0078
+   },
+   {
+    "min_coverage": 5.5,
+    "rating": "A+",
+    "spread": 0.007
+   },
+   {
+    "min_coverage": 6.5,
+    "rating": "AA",
+    "spread": 0.0055
+   },
+   {
+    "min_coverage": 8.5,
+    "rating": "AAA",
+    "spread": 0.004
+   }
+  ],
+  "financial": [
+   {
+    "min_coverage": -100000.0,
+    "rating": "D",
+    "spread": 0.19
+   },
+   {
+    "min_coverage": 0.05,
+    "rating": "C",
+    "spread": 0.16
+   },
+   {
+    "min_coverage": 0.1,
+    "rating": "CC",
+    "spread": 0.1261
+   },
+   {
+    "min_coverage": 0.2,
+    "rating": "CCC",
+    "spread": 0.0885
+   },
+   {
+    "min_coverage": 0.3,
+    "rating": "B-",
+    "spread": 0.0509
+   },
+   {
+    "min_coverage": 0.4,
+    "rating": "B",
+    "spread": 0.0321
+   },
+   {
+    "min_coverage": 0.5,
+    "rating": "B+",
+    "spread": 0.0275
+   },
+   {
+    "min_coverage": 0.6,
+    "rating": "BB",
+    "spread": 0.0184
+   },
+   {
+    "min_coverage": 0.75,
+    "rating": "BB+",
+    "spread": 0.0138
+   },
+   {
+    "min_coverage": 0.9,
+    "rating": "BBB",
+    "spread": 0.0111
+   },
+   {
+    "min_coverage": 1.2,
+    "rating": "A-",
+    "spread": 0.0089
+   },
+   {
+    "min_coverage": 1.5,
+    "rating": "A",
+    "spread": 0.0078
+   },
+   {
+    "min_coverage": 2.0,
+    "rating": "A+",
+    "spread": 0.007
+   },
+   {
+    "min_coverage": 2.5,
+    "rating": "AA",
+    "spread": 0.0055
+   },
+   {
+    "min_coverage": 3.0,
+    "rating": "AAA",
+    "spread": 0.004
+   }
+  ],
+  "small": [
+   {
+    "min_coverage": -100000.0,
+    "rating": "D",
+    "spread": 0.19
+   },
+   {
+    "min_coverage": 0.5,
+    "rating": "C",
+    "spread": 0.16
+   },
+   {
+    "min_coverage": 0.8,
+    "rating": "CC",
+    "spread": 0.1261
+   },
+   {
+    "min_coverage": 1.25,
+    "rating": "CCC",
+    "spread": 0.0885
+   },
+   {
+    "min_coverage": 1.5,
+    "rating": "B-",
+    "spread": 0.0509
+   },
+   {
+    "min_coverage": 2.0,
+    "rating": "B",
+    "spread": 0.0321
+   },
+   {
+    "min_coverage": 2.5,
+    "rating": "B+",
+    "spread": 0.0275
+   },
+   {
+    "min_coverage": 3.0,
+    "rating": "BB",
+    "spread": 0.0184
+   },
+   {
+    "min_coverage": 3.5,
+    "rating": "BB+",
+    "spread": 0.0138
+   },
+   {
+    "min_coverage": 4.0,
+    "rating": "BBB",
+    "spread": 0.0111
+   },
+   {
+    "min_coverage": 4.5,
+    "rating": "A-",
+    "spread": 0.0089
+   },
+   {
+    "min_coverage": 6.0,
+    "rating": "A",
+    "spread": 0.0078
+   },
+   {
+    "min_coverage": 7.5,
+    "rating": "A+",
+    "spread": 0.007
+   },
+   {
+    "min_coverage": 9.5,
+    "rating": "AA",
+    "spread": 0.0055
+   },
+   {
+    "min_coverage": 12.5,
+    "rating": "AAA",
+    "spread": 0.004
+   }
+  ]
+ },
+ "country": {
+  "updated": "2026-01-01",
+  "mature_erp": 0.0423,
+  "crp": {
+   "Abu Dhabi": 0.006391,
+   "Albania": 0.04656,
+   "Andorra (Principality of)": 0.020694,
+   "Angola": 0.084143,
+   "Argentina": 0.097077,
+   "Armenia": 0.04656,
+   "Aruba": 0.028454,
+   "Australia": 0.0,
+   "Austria": 0.003555,
+   "Azerbaijan": 0.028454,
+   "Bahamas": 0.058277,
+   "Bahrain": 0.07121,
+   "Bangladesh": 0.07121,
+   "Barbados": 0.07121,
+   "Belarus": 0.266591,
+   "Belgium": 0.00776,
+   "Belize": 0.097077,
+   "Benin": 0.058277,
+   "Bermuda": 0.010955,
+   "Bolivia": 0.155354,
+   "Bosnia and Herzegovina": 0.084143,
+   "Botswana": 0.020694,
+   "Brazil": 0.03241,
+   "Bulgaria": 0.020694,
+   "Burkina Faso": 0.097077,
+   "Cambodia": 0.07121,
+   "Cameroon": 0.097077,
+   "Canada": 0.0,
+   "Cape Verde": 0.07121,
+   "Cayman Islands": 0.00776,
+   "Chile": 0.010955,
+   "China": 0.009129,
+   "Colombia": 0.028454,
+   "Congo (Democratic Republic of)": 0.084143,
+   "Congo (Republic of)": 0.116553,
+   "Cook Islands": 0.058277,
+   "Costa Rica": 0.038953,
+   "Côte d'Ivoire": 0.038953,
+   "Croatia": 0.01552,
+   "Cuba": 0.155354,
+   "Curacao": 0.028454,
+   "Cyprus": 0.01552,
+   "Czech Republic": 0.00776,
+   "Denmark": 0.0,
+   "Dominican Republic": 0.038953,
+   "Ecuador": 0.129487,
+   "Egypt": 0.097077,
+   "El Salvador": 0.084143,
+   "Estonia": 0.009129,
+   "Ethiopia": 0.116553,
+   "Fiji": 0.058277,
+   "Finland": 0.003555,
+   "France": 0.00776,
+   "Gabon": 0.116553,
+   "Georgia": 0.038953,
+   "Germany": 0.0,
+   "Ghana": 0.097077,
+   "Greece": 0.028454,
+   "Guatemala": 0.03241,
+   "Guernsey (States of)": 0.009129,
+   "Honduras": 0.058277,
+   "Hong Kong": 0.00776,
+   "Hungary": 0.02465,
+   "Iceland": 0.009129,
+   "India": 0.028454,
+   "Indonesia": 0.02465,
+   "Iraq": 0.097077,
+   "Ireland": 0.00776,
+   "Isle of Man": 0.00776,
+   "Israel": 0.020694,
+   "Italy": 0.02465,
+   "Jamaica": 0.04656,
+   "Japan": 0.009129,
+   "Jersey (States of)": 0.00776,
+   "Jordan": 0.04656,
+   "Kazakhstan": 0.020694,
+   "Kenya": 0.084143,
+   "Korea": 0.006391,
+   "Kuwait": 0.009129,
+   "Kyrgyzstan": 0.084143,
+   "Laos": 0.116553,
+   "Latvia": 0.01552,
+   "Lebanon": 0.266591,
+   "Liechtenstein": 0.0,
+   "Lithuania": 0.010955,
+   "Luxembourg": 0.0,
+   "Macao": 0.00776,
+   "Macedonia": 0.04656,
+   "Malaysia": 0.01552,
+   "Maldives": 0.116553,
+   "Mali": 0.116553,
+   "Malta": 0.010955,
+   "Mauritius": 0.028454,
+   "Mexico": 0.02465,
+   "Moldova": 0.084143,
+   "Mongolia": 0.058277,
+   "Montenegro": 0.058277,
+   "Montserrat": 0.028454,
+   "Morocco": 0.03241,
+   "Mozambique": 0.129487,
+   "Namibia": 0.058277,
+   "Nepal": 0.04656,
+   "Netherlands": 0.0,
+   "New Zealand": 0.0,
+   "Nicaragua": 0.07121,
+   "Niger": 0.129487,
+   "Nigeria": 0.084143,
+   "Norway": 0.0,
+   "Oman": 0.028454,
+   "Pakistan": 0.097077,
+   "Panama": 0.028454,
+   "Papua New Guinea": 0.07121,
+   "Paraguay": 0.028454,
+   "Peru": 0.020694,
+   "Philippines": 0.02465,
+   "Poland": 0.010955,
+   "Portugal": 0.01552,
+   "Qatar": 0.006391,
+   "Ras Al Khaimah (Emirate of)": 0.01552,
+   "Romania": 0.028454,
+   "Rwanda": 0.07121,
+   "Saudi Arabia": 0.00776,
+   "Senegal": 0.097077,
+   "Serbia": 0.038953,
+   "Sharjah": 0.03241,
+   "Singapore": 0.0,
+   "Slovakia": 0.01552,
+   "Slovenia": 0.01552,
+   "Solomon Islands": 0.097077,
+   "South Africa": 0.038953,
+   "Spain": 0.01552,
+   "Sri Lanka": 0.155354,
+   "St. Maarten": 0.038953,
+   "St. Vincent & the Grenadines": 0.084143,
+   "Suriname": 0.097077,
+   "Swaziland": 0.07121,
+   "Sweden": 0.0,
+   "Switzerland": 0.0,
+   "Taiwan": 0.00776,
+   "Tajikistan": 0.084143,
+   "Tanzania": 0.058277,
+   "Thailand": 0.020694,
+   "Togo": 0.084143,
+   "Trinidad and Tobago": 0.038953,
+   "Tunisia": 0.097077,
+   "Turkey": 0.04656,
+   "Turks and Caicos Islands": 0.020694,
+   "Uganda": 0.084143,
+   "Ukraine": 0.155354,
+   "United Arab Emirates": 0.006391,
+   "United Kingdom": 0.00776,
+   "United States": 0.002334,
+   "Uruguay": 0.020694,
+   "Uzbekistan": 0.04656,
+   "Venezuela": 0.266591,
+   "Vietnam": 0.038953,
+   "Zambia": 0.116553
+  },
+  "tax": {
+   "Abu Dhabi": 0.09,
+   "Albania": 0.15,
+   "Andorra (Principality of)": 0.1,
+   "Angola": 0.25,
+   "Argentina": 0.35,
+   "Armenia": 0.18,
+   "Aruba": 0.22,
+   "Australia": 0.3,
+   "Austria": 0.23,
+   "Azerbaijan": 0.2,
+   "Bahamas": 0.0,
+   "Bahrain": 0.0,
+   "Bangladesh": 0.275,
+   "Barbados": 0.09,
+   "Belarus": 0.25,
+   "Belgium": 0.25,
+   "Belize": 0.0,
+   "Benin": 0.3,
+   "Bermuda": 0.0,
+   "Bolivia": 0.25,
+   "Bosnia and Herzegovina": 0.1,
+   "Botswana": 0.22,
+   "Brazil": 0.34,
+   "Bulgaria": 0.1,
+   "Burkina Faso": 0.275,
+   "Cambodia": 0.2,
+   "Cameroon": 0.33,
+   "Canada": 0.2614,
+   "Cape Verde": 0.2686,
+   "Cayman Islands": 0.0,
+   "Chile": 0.27,
+   "China": 0.25,
+   "Colombia": 0.35,
+   "Congo (Democratic Republic of)": 0.3,
+   "Congo (Republic of)": 0.2686,
+   "Cook Islands": 0.2,
+   "Costa Rica": 0.3,
+   "Côte d'Ivoire": 0.25,
+   "Croatia": 0.18,
+   "Cuba": 0.35,
+   "Curacao": 0.22,
+   "Cyprus": 0.125,
+   "Czech Republic": 0.21,
+   "Denmark": 0.22,
+   "Dominican Republic": 0.27,
+   "Ecuador": 0.25,
+   "Egypt": 0.225,
+   "El Salvador": 0.3,
+   "Estonia": 0.2,
+   "Ethiopia": 0.3,
+   "Fiji": 0.25,
+   "Finland": 0.2,
+   "France": 0.2583,
+   "Gabon": 0.3,
+   "Georgia": 0.15,
+   "Germany": 0.2993,
+   "Ghana": 0.25,
+   "Greece": 0.22,
+   "Guatemala": 0.25,
+   "Guernsey (States of)": 0.0,
+   "Honduras": 0.3,
+   "Hong Kong": 0.165,
+   "Hungary": 0.09,
+   "Iceland": 0.21,
+   "India": 0.3,
+   "Indonesia": 0.22,
+   "Iraq": 0.15,
+   "Ireland": 0.125,
+   "Isle of Man": 0.0,
+   "Israel": 0.23,
+   "Italy": 0.2781,
+   "Jamaica": 0.25,
+   "Japan": 0.2974,
+   "Jersey (States of)": 0.0,
+   "Jordan": 0.2,
+   "Kazakhstan": 0.2,
+   "Kenya": 0.3,
+   "Korea": 0.264,
+   "Kuwait": 0.15,
+   "Kyrgyzstan": 0.1,
+   "Laos": 0.2,
+   "Latvia": 0.2,
+   "Lebanon": 0.17,
+   "Liechtenstein": 0.125,
+   "Lithuania": 0.15,
+   "Luxembourg": 0.2494,
+   "Macao": 0.25,
+   "Macedonia": 0.1,
+   "Malaysia": 0.24,
+   "Maldives": 0.15,
+   "Mali": 0.3,
+   "Malta": 0.35,
+   "Mauritius": 0.15,
+   "Mexico": 0.3,
+   "Moldova": 0.12,
+   "Mongolia": 0.25,
+   "Montenegro": 0.15,
+   "Montserrat": 0.3,
+   "Morocco": 0.33,
+   "Mozambique": 0.32,
+   "Namibia": 0.32,
+   "Nepal": 0.25,
+   "Netherlands": 0.258,
+   "New Zealand": 0.28,
+   "Nicaragua": 0.3,
+   "Niger": 0.3,
+   "Nigeria": 0.3,
+   "Norway": 0.22,
+   "Oman": 0.15,
+   "Pakistan": 0.29,
+   "Panama": 0.25,
+   "Papua New Guinea": 0.3,
+   "Paraguay": 0.1,
+   "Peru": 0.295,
+   "Philippines": 0.25,
+   "Poland": 0.19,
+   "Portugal": 0.315,
+   "Qatar": 0.1,
+   "Ras Al Khaimah (Emirate of)": 0.1894,
+   "Romania": 0.16,
+   "Russia": 0.2,
+   "Rwanda": 0.28,
+   "Saudi Arabia": 0.2,
+   "Senegal": 0.3,
+   "Serbia": 0.15,
+   "Sharjah": 0.1894,
+   "Singapore": 0.17,
+   "Slovakia": 0.21,
+   "Slovenia": 0.22,
+   "Solomon Islands": 0.3,
+   "South Africa": 0.27,
+   "Spain": 0.25,
+   "Sri Lanka": 0.3,
+   "St. Maarten": 0.2,
+   "St. Vincent & the Grenadines": 0.28,
+   "Suriname": 0.36,
+   "Swaziland": 0.25,
+   "Sweden": 0.20600000000000002,
+   "Switzerland": 0.1961,
+   "Taiwan": 0.2,
+   "Tajikistan": 0.18,
+   "Tanzania": 0.3,
+   "Thailand": 0.2,
+   "Togo": 0.27,
+   "Trinidad and Tobago": 0.3,
+   "Tunisia": 0.15,
+   "Turkey": 0.25,
+   "Turks and Caicos Islands": 0.0,
+   "Uganda": 0.3,
+   "Ukraine": 0.18,
+   "United Arab Emirates": 0.09,
+   "United Kingdom": 0.25,
+   "United States": 0.25,
+   "Uruguay": 0.25,
+   "Uzbekistan": 0.15,
+   "Venezuela": 0.34,
+   "Vietnam": 0.2,
+   "Zambia": 0.3
+  }
+ },
+ "industries": {
+  "Advertising": {
+   "firms": 419.0,
+   "unlevered_beta": 1.0861161361977183,
+   "de_ratio": 0.40554917010338537,
+   "sales_to_capital": 2.59090949067257,
+   "operating_margin": 0.08545219135145969
+  },
+  "Aerospace/Defense": {
+   "firms": 319.0,
+   "unlevered_beta": 1.1666842994270814,
+   "de_ratio": 0.13000435357647336,
+   "sales_to_capital": 2.464919908721302,
+   "operating_margin": 0.09178508343052239
+  },
+  "Air Transport": {
+   "firms": 150.0,
+   "unlevered_beta": 0.6840621552018372,
+   "de_ratio": 0.7888537626128624,
+   "sales_to_capital": 1.314039929397383,
+   "operating_margin": 0.08209446269459414
+  },
+  "Apparel": {
+   "firms": 1207.0,
+   "unlevered_beta": 0.7052666591336804,
+   "de_ratio": 0.18704658759362808,
+   "sales_to_capital": 1.5206365780257243,
+   "operating_margin": 0.12594925179150976
+  },
+  "Auto & Truck": {
+   "firms": 165.0,
+   "unlevered_beta": 1.1453823854743228,
+   "de_ratio": 0.47810709918659605,
+   "sales_to_capital": 1.1904804043190431,
+   "operating_margin": 0.04312659717257243
+  },
+  "Auto Parts": {
+   "firms": 797.0,
+   "unlevered_beta": 1.3534718796622696,
+   "de_ratio": 0.27799918976431154,
+   "sales_to_capital": 1.9786935845149967,
+   "operating_margin": 0.054480012734338
+  },
+  "Bank (Money Center)": {
+   "firms": 604.0,
+   "unlevered_beta": 0.36276505097143535,
+   "de_ratio": 2.1172056839541082,
+   "sales_to_capital": 0.1356689082812272,
+   "operating_margin": 0.0037641733415214773
+  },
+  "Banks (Regional)": {
+   "firms": 825.0,
+   "unlevered_beta": 0.30036338266393103,
+   "de_ratio": 2.022754998452419,
+   "sales_to_capital": 0.15601529983233672,
+   "operating_margin": -1.8435659271743404e-05
+  },
+  "Beverage (Alcoholic)": {
+   "firms": 217.0,
+   "unlevered_beta": 0.7250443439894131,
+   "de_ratio": 0.20293430738047488,
+   "sales_to_capital": 0.8429143566413393,
+   "operating_margin": 0.2246869431320431
+  },
+  "Beverage (Soft)": {
+   "firms": 94.0,
+   "unlevered_beta": 0.5420226574467705,
+   "de_ratio": 0.18720193456088913,
+   "sales_to_capital": 1.6840588708723863,
+   "operating_margin": 0.1762373004333796
+  },
+  "Broadcasting": {
+   "firms": 127.0,
+   "unlevered_beta": 0.6557707626756251,
+   "de_ratio": 0.5677225300728672,
+   "sales_to_capital": 1.1246825719283284,
+   "operating_margin": 0.099745610173364
+  },
+  "Brokerage & Investment Banking": {
+   "firms": 623.0,
+   "unlevered_beta": 0.4895737616143335,
+   "de_ratio": 1.7913633445837658,
+   "sales_to_capital": 0.22058932417414476,
+   "operating_margin": 0.00936980891288772
+  },
+  "Building Materials": {
+   "firms": 469.0,
+   "unlevered_beta": 0.9027205933766406,
+   "de_ratio": 0.2277946549291506,
+   "sales_to_capital": 1.7360449495854091,
+   "operating_margin": 0.104013279470123
+  },
+  "Business & Consumer Services": {
+   "firms": 994.0,
+   "unlevered_beta": 0.9083303812347316,
+   "de_ratio": 0.20606925307918136,
+   "sales_to_capital": 2.798120026864799,
+   "operating_margin": 0.10145314111735844
+  },
+  "Cable TV": {
+   "firms": 42.0,
+   "unlevered_beta": 0.5908296327587623,
+   "de_ratio": 1.24165921182802,
+   "sales_to_capital": 0.7289545858158519,
+   "operating_margin": 0.1733696641675961
+  },
+  "Chemical (Basic)": {
+   "firms": 909.0,
+   "unlevered_beta": 1.0021472613339761,
+   "de_ratio": 0.5047972115839878,
+   "sales_to_capital": 1.0265960016282052,
+   "operating_margin": 0.036835266173455776
+  },
+  "Chemical (Diversified)": {
+   "firms": 63.0,
+   "unlevered_beta": 0.9100571271749189,
+   "de_ratio": 0.5251915023392947,
+   "sales_to_capital": 1.2117164085981338,
+   "operating_margin": 0.06829306808360508
+  },
+  "Chemical (Specialty)": {
+   "firms": 952.0,
+   "unlevered_beta": 1.0428068761505285,
+   "de_ratio": 0.23515136877561943,
+   "sales_to_capital": 1.0868010364646339,
+   "operating_margin": 0.10965894445535111
+  },
+  "Coal & Related Energy": {
+   "firms": 212.0,
+   "unlevered_beta": 1.1330048763544707,
+   "de_ratio": 0.19903127953356936,
+   "sales_to_capital": 1.0181418771242539,
+   "operating_margin": 0.16038092899106698
+  },
+  "Computer Services": {
+   "firms": 1225.0,
+   "unlevered_beta": 1.0715769620770927,
+   "de_ratio": 0.15013413016658986,
+   "sales_to_capital": 3.7546965693675087,
+   "operating_margin": 0.07559715564708971
+  },
+  "Computers/Peripherals": {
+   "firms": 343.0,
+   "unlevered_beta": 1.468198255805328,
+   "de_ratio": 0.06190260779843423,
+   "sales_to_capital": 2.4835356974578553,
+   "operating_margin": 0.12611612608959333
+  },
+  "Construction Supplies": {
+   "firms": 804.0,
+   "unlevered_beta": 0.916676263756567,
+   "de_ratio": 0.3027187253876971,
+   "sales_to_capital": 1.2257628695257026,
+   "operating_margin": 0.09709673046607357
+  },
+  "Diversified": {
+   "firms": 329.0,
+   "unlevered_beta": 0.6525743978395595,
+   "de_ratio": 0.4850302644904126,
+   "sales_to_capital": 0.713018226876631,
+   "operating_margin": 0.15113019141805942
+  },
+  "Drugs (Biotechnology)": {
+   "firms": 1193.0,
+   "unlevered_beta": 1.1808092261100824,
+   "de_ratio": 0.12349884859063313,
+   "sales_to_capital": 0.7137106650893518,
+   "operating_margin": 0.0747631386588691
+  },
+  "Drugs (Pharmaceutical)": {
+   "firms": 1260.0,
+   "unlevered_beta": 0.9987543035477139,
+   "de_ratio": 0.1493973751589695,
+   "sales_to_capital": 1.0697898553970477,
+   "operating_margin": 0.23070059816192529
+  },
+  "Education": {
+   "firms": 281.0,
+   "unlevered_beta": 0.7445772281882472,
+   "de_ratio": 0.2860777113490164,
+   "sales_to_capital": 1.1585770299147213,
+   "operating_margin": 0.1592522447774741
+  },
+  "Electrical Equipment": {
+   "firms": 1158.0,
+   "unlevered_beta": 1.3406410283101367,
+   "de_ratio": 0.13738025875534765,
+   "sales_to_capital": 1.7612558090904804,
+   "operating_margin": 0.08346886353166785
+  },
+  "Electronics (Consumer & Office)": {
+   "firms": 122.0,
+   "unlevered_beta": 1.1925872612470574,
+   "de_ratio": 0.16334231802432714,
+   "sales_to_capital": 1.9058982485219271,
+   "operating_margin": 0.06024299069552206
+  },
+  "Electronics (General)": {
+   "firms": 1481.0,
+   "unlevered_beta": 1.568504800835242,
+   "de_ratio": 0.1416847160789399,
+   "sales_to_capital": 1.696701573690425,
+   "operating_margin": 0.06285178727031872
+  },
+  "Engineering/Construction": {
+   "firms": 1390.0,
+   "unlevered_beta": 0.7593173946857013,
+   "de_ratio": 0.7655187434771671,
+   "sales_to_capital": 1.8622198609708,
+   "operating_margin": 0.05103313747408488
+  },
+  "Entertainment": {
+   "firms": 733.0,
+   "unlevered_beta": 0.9820773204991382,
+   "de_ratio": 0.12733170536377922,
+   "sales_to_capital": 1.2031860037027624,
+   "operating_margin": 0.11643670448755805
+  },
+  "Environmental & Waste Services": {
+   "firms": 397.0,
+   "unlevered_beta": 0.9079972563351502,
+   "de_ratio": 0.356988550754999,
+   "sales_to_capital": 1.0387501857649888,
+   "operating_margin": 0.11273293098585103
+  },
+  "Farming/Agriculture": {
+   "firms": 428.0,
+   "unlevered_beta": 0.4926714956404097,
+   "de_ratio": 0.5904066711724765,
+   "sales_to_capital": 1.2977621876620926,
+   "operating_margin": 0.06390944254858887
+  },
+  "Financial Svcs. (Non-bank & Insurance)": {
+   "firms": 1138.0,
+   "unlevered_beta": 0.29511483099160984,
+   "de_ratio": 2.648144776092079,
+   "sales_to_capital": 0.09370829733743893,
+   "operating_margin": 0.1412558564710877
+  },
+  "Food Processing": {
+   "firms": 1450.0,
+   "unlevered_beta": 0.5602253462264254,
+   "de_ratio": 0.37102595414807416,
+   "sales_to_capital": 1.708537671031893,
+   "operating_margin": 0.08535824839322913
+  },
+  "Food Wholesalers": {
+   "firms": 183.0,
+   "unlevered_beta": 0.49887742197895796,
+   "de_ratio": 0.5824351024210169,
+   "sales_to_capital": 5.170335656479948,
+   "operating_margin": 0.02541970227621734
+  },
+  "Furn/Home Furnishings": {
+   "firms": 383.0,
+   "unlevered_beta": 0.9383844270287286,
+   "de_ratio": 0.2572754619927642,
+   "sales_to_capital": 2.2730023498401595,
+   "operating_margin": 0.076458433925367
+  },
+  "Green & Renewable Energy": {
+   "firms": 258.0,
+   "unlevered_beta": 0.5668002134281666,
+   "de_ratio": 0.7142960228465005,
+   "sales_to_capital": 0.22394011640516348,
+   "operating_margin": 0.2772088159427238
+  },
+  "Healthcare Products": {
+   "firms": 842.0,
+   "unlevered_beta": 1.1165102988785227,
+   "de_ratio": 0.13861423686745342,
+   "sales_to_capital": 1.2979371299589797,
+   "operating_margin": 0.14274902004586643
+  },
+  "Healthcare Support Services": {
+   "firms": 478.0,
+   "unlevered_beta": 0.7786715730650319,
+   "de_ratio": 0.38126240765373487,
+   "sales_to_capital": 8.01749031695431,
+   "operating_margin": 0.03103276162562591
+  },
+  "Heathcare Information and Technology": {
+   "firms": 430.0,
+   "unlevered_beta": 1.2072494398821825,
+   "de_ratio": 0.13958439156706817,
+   "sales_to_capital": 1.086017834442093,
+   "operating_margin": 0.14787856254620874
+  },
+  "Homebuilding": {
+   "firms": 160.0,
+   "unlevered_beta": 0.8223996026589195,
+   "de_ratio": 0.39900852266210785,
+   "sales_to_capital": 1.2692985554148934,
+   "operating_margin": 0.10714292892588488
+  },
+  "Hospitals/Healthcare Facilities": {
+   "firms": 249.0,
+   "unlevered_beta": 0.5838514857400334,
+   "de_ratio": 0.4658336467806488,
+   "sales_to_capital": 1.3636037610293796,
+   "operating_margin": 0.12267999695123254
+  },
+  "Hotel/Gaming": {
+   "firms": 656.0,
+   "unlevered_beta": 0.6562244487273435,
+   "de_ratio": 0.4024019145325064,
+   "sales_to_capital": 0.9417314184899619,
+   "operating_margin": 0.16664109776586078
+  },
+  "Household Products": {
+   "firms": 588.0,
+   "unlevered_beta": 0.7741444240060512,
+   "de_ratio": 0.15674169012073252,
+   "sales_to_capital": 1.7936710513632075,
+   "operating_margin": 0.16171888162125828
+  },
+  "Information Services": {
+   "firms": 86.0,
+   "unlevered_beta": 0.8737359462659163,
+   "de_ratio": 0.3198027502093926,
+   "sales_to_capital": 2.7131088826239425,
+   "operating_margin": 0.11783275379023929
+  },
+  "Insurance (General)": {
+   "firms": 204.0,
+   "unlevered_beta": 0.4730782196000951,
+   "de_ratio": 0.30061467815217013,
+   "sales_to_capital": 1.9599119037248687,
+   "operating_margin": 0.1544565709060728
+  },
+  "Insurance (Life)": {
+   "firms": 143.0,
+   "unlevered_beta": 0.7948484337173086,
+   "de_ratio": 0.7513489195239539,
+   "sales_to_capital": 1.0113995296394984,
+   "operating_margin": 0.17292473435410657
+  },
+  "Insurance (Prop/Cas.)": {
+   "firms": 248.0,
+   "unlevered_beta": 0.4123714259312061,
+   "de_ratio": 0.1633675814005323,
+   "sales_to_capital": 1.4650859942025898,
+   "operating_margin": 0.15264312455099202
+  },
+  "Investments & Asset Management": {
+   "firms": 1315.0,
+   "unlevered_beta": 0.5657130541049615,
+   "de_ratio": 0.6033886561927545,
+   "sales_to_capital": 0.35945156627035674,
+   "operating_margin": 0.25050390077716367
+  },
+  "Machinery": {
+   "firms": 1553.0,
+   "unlevered_beta": 1.329621716102589,
+   "de_ratio": 0.13555693354095483,
+   "sales_to_capital": 1.4800812808699546,
+   "operating_margin": 0.10357060203933255
+  },
+  "Metals & Mining": {
+   "firms": 1874.0,
+   "unlevered_beta": 1.1256104046768172,
+   "de_ratio": 0.2304232157144556,
+   "sales_to_capital": 1.3473022786023205,
+   "operating_margin": 0.10725366601407861
+  },
+  "Office Equipment & Services": {
+   "firms": 139.0,
+   "unlevered_beta": 0.7113013935053746,
+   "de_ratio": 0.285689718412683,
+   "sales_to_capital": 2.088081417022934,
+   "operating_margin": 0.07728502336481427
+  },
+  "Oil/Gas (Integrated)": {
+   "firms": 34.0,
+   "unlevered_beta": 0.6324676188577144,
+   "de_ratio": 0.21601776638241316,
+   "sales_to_capital": 1.368595975044083,
+   "operating_margin": 0.14271950245747214
+  },
+  "Oil/Gas (Production and Exploration)": {
+   "firms": 539.0,
+   "unlevered_beta": 0.7463854591601625,
+   "de_ratio": 0.3581608929824404,
+   "sales_to_capital": 0.5727999587747761,
+   "operating_margin": 0.28507903246431077
+  },
+  "Oil/Gas Distribution": {
+   "firms": 186.0,
+   "unlevered_beta": 0.4611542527144429,
+   "de_ratio": 0.6154001929641649,
+   "sales_to_capital": 0.6044436795549014,
+   "operating_margin": 0.1724183769141509
+  },
+  "Oilfield Svcs/Equip.": {
+   "firms": 431.0,
+   "unlevered_beta": 0.7996508694362168,
+   "de_ratio": 0.3966307373470815,
+   "sales_to_capital": 2.0987905729596927,
+   "operating_margin": 0.05007511671050164
+  },
+  "Packaging & Container": {
+   "firms": 438.0,
+   "unlevered_beta": 0.5755524439641465,
+   "de_ratio": 0.5264689021137591,
+   "sales_to_capital": 1.425153303986407,
+   "operating_margin": 0.07836014453145154
+  },
+  "Paper/Forest Products": {
+   "firms": 271.0,
+   "unlevered_beta": 0.6106540110372702,
+   "de_ratio": 0.7808078248889015,
+   "sales_to_capital": 0.7936488736303247,
+   "operating_margin": 0.042965671905443474
+  },
+  "Power": {
+   "firms": 486.0,
+   "unlevered_beta": 0.45529282820391004,
+   "de_ratio": 0.858657624884019,
+   "sales_to_capital": 0.565609939006503,
+   "operating_margin": 0.15163535940548345
+  },
+  "Precious Metals": {
+   "firms": 777.0,
+   "unlevered_beta": 1.3739381911113473,
+   "de_ratio": 0.09055723216993652,
+   "sales_to_capital": 0.917643435885882,
+   "operating_margin": 0.2494359793073996
+  },
+  "Publishing & Newspapers": {
+   "firms": 307.0,
+   "unlevered_beta": 0.7787889630268272,
+   "de_ratio": 0.27988908403246954,
+   "sales_to_capital": 1.5592006316404636,
+   "operating_margin": 0.07381590385170556
+  },
+  "R.E.I.T.": {
+   "firms": 643.0,
+   "unlevered_beta": 0.3617107801017127,
+   "de_ratio": 0.8007445430582508,
+   "sales_to_capital": 0.12707889995427202,
+   "operating_margin": 0.3191638260682245
+  },
+  "Real Estate (Development)": {
+   "firms": 895.0,
+   "unlevered_beta": 0.4459430094478332,
+   "de_ratio": 1.9118433428437633,
+   "sales_to_capital": 0.4114776713927805,
+   "operating_margin": 0.034640434048005986
+  },
+  "Real Estate (General/Diversified)": {
+   "firms": 312.0,
+   "unlevered_beta": 0.5976415577929464,
+   "de_ratio": 0.8855910470521566,
+   "sales_to_capital": 0.2692977134672492,
+   "operating_margin": 0.14919044564320283
+  },
+  "Real Estate (Operations & Services)": {
+   "firms": 752.0,
+   "unlevered_beta": 0.5141243820700275,
+   "de_ratio": 0.8250235343665596,
+   "sales_to_capital": 0.27725111261548063,
+   "operating_margin": 0.1739870542804467
+  },
+  "Recreation": {
+   "firms": 332.0,
+   "unlevered_beta": 0.8899705656165486,
+   "de_ratio": 0.3336766048658676,
+   "sales_to_capital": 1.2055644629677227,
+   "operating_margin": 0.10516876898050176
+  },
+  "Reinsurance": {
+   "firms": 32.0,
+   "unlevered_beta": 0.9526677446916421,
+   "de_ratio": 0.20279572440844443,
+   "sales_to_capital": 1.593090168907029,
+   "operating_margin": 0.1332120967135036
+  },
+  "Restaurant/Dining": {
+   "firms": 410.0,
+   "unlevered_beta": 0.6606263564759781,
+   "de_ratio": 0.2601403000064184,
+   "sales_to_capital": 1.9954223493321779,
+   "operating_margin": 0.09509014242277498
+  },
+  "Retail (Automotive)": {
+   "firms": 212.0,
+   "unlevered_beta": 0.6298056345182907,
+   "de_ratio": 0.527485319407323,
+   "sales_to_capital": 2.5373197222372315,
+   "operating_margin": 0.051513672925833615
+  },
+  "Retail (Building Supply)": {
+   "firms": 121.0,
+   "unlevered_beta": 0.8046541261441439,
+   "de_ratio": 0.2595179795427864,
+   "sales_to_capital": 2.742826999059449,
+   "operating_margin": 0.10590048288020613
+  },
+  "Retail (Distributors)": {
+   "firms": 1079.0,
+   "unlevered_beta": 0.6427870354354531,
+   "de_ratio": 0.4833561690752768,
+   "sales_to_capital": 1.8277619773444072,
+   "operating_margin": 0.047892134311251375
+  },
+  "Retail (General)": {
+   "firms": 252.0,
+   "unlevered_beta": 0.9372779491064982,
+   "de_ratio": 0.13044547060633102,
+   "sales_to_capital": 2.7255166819139514,
+   "operating_margin": 0.06474340055041528
+  },
+  "Retail (Grocery and Food)": {
+   "firms": 215.0,
+   "unlevered_beta": 0.6905168684866784,
+   "de_ratio": 0.45961164256362147,
+   "sales_to_capital": 3.4998627235532167,
+   "operating_margin": 0.03779647989181484
+  },
+  "Retail (REITs)": {
+   "firms": 113.0,
+   "unlevered_beta": 0.4073102020389581,
+   "de_ratio": 0.7113264128682715,
+   "sales_to_capital": 0.11103417495718147,
+   "operating_margin": 0.5001563909753286
+  },
+  "Retail (Special Lines)": {
+   "firms": 649.0,
+   "unlevered_beta": 0.9036386392039154,
+   "de_ratio": 0.1836495038779235,
+   "sales_to_capital": 2.7207010910601324,
+   "operating_margin": 0.07408328178255402
+  },
+  "Rubber& Tires": {
+   "firms": 91.0,
+   "unlevered_beta": 0.7807467415051133,
+   "de_ratio": 0.44120677461461894,
+   "sales_to_capital": 1.451849529929093,
+   "operating_margin": 0.07304957857542783
+  },
+  "Semiconductor": {
+   "firms": 675.0,
+   "unlevered_beta": 1.8688970322549403,
+   "de_ratio": 0.04125298692135482,
+   "sales_to_capital": 1.1093275565924048,
+   "operating_margin": 0.2699037852233688
+  },
+  "Semiconductor Equip": {
+   "firms": 391.0,
+   "unlevered_beta": 2.117251565837131,
+   "de_ratio": 0.05609079090864195,
+   "sales_to_capital": 1.2337754870700348,
+   "operating_margin": 0.2027990959163544
+  },
+  "Shipbuilding & Marine": {
+   "firms": 359.0,
+   "unlevered_beta": 0.7871248113700747,
+   "de_ratio": 0.4169437731135859,
+   "sales_to_capital": 0.7136553229172714,
+   "operating_margin": 0.1434449122081565
+  },
+  "Shoe": {
+   "firms": 84.0,
+   "unlevered_beta": 0.8938187049899886,
+   "de_ratio": 0.14294017958392172,
+   "sales_to_capital": 2.1149240269271345,
+   "operating_margin": 0.08803540824690881
+  },
+  "Software (Entertainment)": {
+   "firms": 298.0,
+   "unlevered_beta": 1.2346330983114904,
+   "de_ratio": 0.03136994094591206,
+   "sales_to_capital": 1.1502024318816668,
+   "operating_margin": 0.31895272780256917
+  },
+  "Software (Internet)": {
+   "firms": 150.0,
+   "unlevered_beta": 1.3370400063421872,
+   "de_ratio": 0.10012495240544944,
+   "sales_to_capital": 1.4006430073458966,
+   "operating_margin": 0.0616769875895596
+  },
+  "Software (System & Application)": {
+   "firms": 1532.0,
+   "unlevered_beta": 1.3309502549413545,
+   "de_ratio": 0.058356095044611936,
+   "sales_to_capital": 1.543213630991605,
+   "operating_margin": 0.2740887358861202
+  },
+  "Steel": {
+   "firms": 719.0,
+   "unlevered_beta": 0.929347814691143,
+   "de_ratio": 0.4733555833912187,
+   "sales_to_capital": 1.2596433723710436,
+   "operating_margin": 0.04850844690028933
+  },
+  "Telecom (Wireless)": {
+   "firms": 101.0,
+   "unlevered_beta": 0.6028420822440717,
+   "de_ratio": 0.49967519812786204,
+   "sales_to_capital": 0.7158335256276035,
+   "operating_margin": 0.15829097545602175
+  },
+  "Telecom. Equipment": {
+   "firms": 437.0,
+   "unlevered_beta": 1.2979321307103502,
+   "de_ratio": 0.09624938101189369,
+   "sales_to_capital": 2.050737897247834,
+   "operating_margin": 0.11027127992170961
+  },
+  "Telecom. Services": {
+   "firms": 283.0,
+   "unlevered_beta": 0.49625571682046693,
+   "de_ratio": 0.7318091840259973,
+   "sales_to_capital": 0.7258353360688489,
+   "operating_margin": 0.16092618869846106
+  },
+  "Tobacco": {
+   "firms": 48.0,
+   "unlevered_beta": 0.3743139650447623,
+   "de_ratio": 0.2366201258396629,
+   "sales_to_capital": 0.9566828136750641,
+   "operating_margin": 0.32668701671639694
+  },
+  "Transportation": {
+   "firms": 451.0,
+   "unlevered_beta": 0.7474630967654462,
+   "de_ratio": 0.5346982882783899,
+   "sales_to_capital": 1.4750420379334863,
+   "operating_margin": 0.07214058509980592
+  },
+  "Transportation (Railroads)": {
+   "firms": 54.0,
+   "unlevered_beta": 0.5543601703442842,
+   "de_ratio": 0.4744128747096817,
+   "sales_to_capital": 0.434711523713422,
+   "operating_margin": 0.23452345889721282
+  },
+  "Trucking": {
+   "firms": 130.0,
+   "unlevered_beta": 0.6772463794887177,
+   "de_ratio": 0.39874516502446133,
+   "sales_to_capital": 1.3690068720198663,
+   "operating_margin": 0.07445277969940023
+  },
+  "Utility (General)": {
+   "firms": 52.0,
+   "unlevered_beta": 0.3343806185124047,
+   "de_ratio": 0.7622819820690094,
+   "sales_to_capital": 0.647788200877786,
+   "operating_margin": 0.15224062619868245
+  },
+  "Utility (Water)": {
+   "firms": 106.0,
+   "unlevered_beta": 0.44533853048776256,
+   "de_ratio": 0.9127189532318376,
+   "sales_to_capital": 0.2930657217394863,
+   "operating_margin": 0.2659565753619052
+  },
+  "Total Market": {
+   "firms": 48156.0,
+   "unlevered_beta": 0.8323164345801076,
+   "de_ratio": 0.5147865905250966,
+   "sales_to_capital": 0.7614850673854209,
+   "operating_margin": 0.10560186367959247
+  },
+  "Total Market (without financials)": {
+   "firms": 43056.0,
+   "unlevered_beta": 0.9553636779709899,
+   "de_ratio": 0.25949267807029314,
+   "sales_to_capital": 1.2214305239453918,
+   "operating_margin": 0.10747662336283255
+  }
+ }
+}
