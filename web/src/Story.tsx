@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Reference, Sourced } from './api'
 import { editable, parse, show, SOURCE_LABEL } from './format'
 import { GROUPS, type Field } from './model'
@@ -10,7 +10,7 @@ export interface TipState {
   body: string
 }
 
-type ShowTip = (t: TipState | null) => void
+export type ShowTip = (t: TipState | null) => void
 
 export function Mark({ s, onTip }: { s: Sourced; onTip: ShowTip; label: string }) {
   const open = (e: React.MouseEvent | React.FocusEvent) => {
@@ -46,8 +46,15 @@ function Cell({
   onTip: ShowTip
 }) {
   const [draft, setDraft] = useState<string | null>(null)
+  // What the cell showed when it took focus: leaving it untouched must not write that back,
+  // or a value that changed meanwhile (a refetch in flight) would be overwritten.
+  const shown = useRef<string | null>(null)
   const commit = () => {
     if (draft == null) return
+    if (draft === shown.current) {
+      setDraft(null)
+      return
+    }
     const v = parse(draft, field.kind)
     setDraft(null)
     if (v != null && Math.abs(v - s.value) > 1e-12) onSet(v)
@@ -73,7 +80,8 @@ function Cell({
           className={`cell${s.source === 'user' ? ' user' : ''}`}
           value={draft ?? show(s.value, field.kind)}
           onFocus={(e) => {
-            setDraft(editable(s.value, field.kind))
+            shown.current = editable(s.value, field.kind)
+            setDraft(shown.current)
             requestAnimationFrame(() => e.target.select())
           }}
           onChange={(e) => setDraft(e.target.value)}

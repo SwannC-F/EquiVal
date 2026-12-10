@@ -29,7 +29,8 @@ Personal project, started in September 2025 during my first year at EPITA and re
 
 - *Is the story credible?* The last four reported years sit next to the forecast, in the same terms: growth, margin, tax rate, sales-to-capital and return on capital, with the gap to each of your assumptions.
 - *What does the price already assume?* A reverse DCF solves for the growth, margin, sales-to-capital or cost of capital that lands exactly on the market price.
-- *What moves the value?* A tornado chart, a two-way sensitivity grid on any pair of drivers, and a 10,000-scenario Monte Carlo.
+- *What moves the value?* A tornado chart and a two-way sensitivity grid on any pair of drivers.
+- *How good or bad could it get?* Three stories: bear and bull edges for growth, margin and sales-to-capital taken from the data (the analysts' lowest and highest revenue estimates, the company's worst and best reported years), each sourced and editable, with the value each story gives. A 10,000-draw simulation then samples each driver between its two edges; its spread is the spread of the evidence, not a width chosen by the model.
 - *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures. Suggested peers come from Yahoo's "similar companies" and the industry's largest names; only those in the same industry or sector and within ten times the size are kept, each with the reason, and the ones left out are listed with theirs. Damodaran's aggregate multiples for the industry, in the company's home region (US, Europe or global), sit underneath as a reference that does not depend on the peers you pick.
 - *What would a buyout return?* An LBO on the same operating story: sources and uses, debt schedule with cash sweep, IRR and multiple of money. The equity gain is split into EBITDA growth, multiple change and debt paydown.
 
@@ -71,7 +72,7 @@ equival/
   core/          pure functions, no I/O
     dcf.py         the FCFF engine, vectorised so Monte Carlo runs in one pass
     wacc.py        bottom-up beta, synthetic rating, cost of capital
-    analysis.py    reverse DCF, sensitivity, tornado, Monte Carlo
+    analysis.py    reverse DCF, sensitivity, tornado, simulation
     lbo.py         buyout model
     comps.py       trading comparables
     history.py     the track record, in the forecast's own terms

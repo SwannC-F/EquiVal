@@ -742,3 +742,26 @@ th.terminal {
     transition: none !important;
   }
 }
+
+/* Three stories: the edges are editable cells, your case sits between them. */
+table.stories td.edge {
+  white-space: nowrap;
+}
+
+table.stories td.edge .mark {
+  display: inline-block;
+  margin-right: var(--s1);
+  vertical-align: middle;
+}
+
+table.stories td.edge input.cell {
+  width: 88px;
+}
+
+table.stories td.edge .reset {
+  margin-left: var(--s1);
+}
+
+table.stories td.base {
+  font-weight: 600;
+}
