@@ -30,6 +30,12 @@ FILES = {
     "capex": "datasets/capexGlobal.xls",
     "margins": "datasets/marginGlobal.xls",
 }
+# Trading multiples by industry, for three regions: the benchmark row of the comparables.
+REGIONS = {"US": "", "Europe": "Europe", "Global": "Global"}
+for _region, _suffix in REGIONS.items():
+    FILES[f"ev_{_region}"] = f"datasets/vebitda{_suffix}.xls"
+    FILES[f"ps_{_region}"] = f"datasets/{'psdata' if not _suffix else 'ps' + _suffix}.xls"
+    FILES[f"pe_{_region}"] = f"datasets/{'pedata' if not _suffix else 'pe' + _suffix}.xls"
 OUT = Path(__file__).resolve().parents[1] / "equival" / "data" / "damodaran.json"
 
 
@@ -107,6 +113,32 @@ def industries(betas: bytes, capex: bytes, margins: bytes) -> dict[str, dict[str
     return out
 
 
+def _table(raw: bytes, header: int, columns: dict[str, int]) -> dict[str, dict[str, float | None]]:
+    sheet = pd.read_excel(io.BytesIO(raw), sheet_name="Industry Averages", header=None)
+    if str(sheet.iloc[header, 0]).strip() != "Industry Name":
+        raise ValueError("multiples file changed layout")
+    out: dict[str, dict[str, float | None]] = {}
+    for _, r in sheet.iloc[header + 1 :].iterrows():
+        if isinstance(r.iloc[0], str) and _num(r.iloc[1]):
+            out[r.iloc[0].strip()] = {"firms": _num(r.iloc[1]), **{k: _num(r.iloc[c]) for k, c in columns.items()}}
+    return out
+
+
+def multiples(raw: dict[str, bytes]) -> dict[str, dict[str, dict[str, float | None]]]:
+    """Aggregate multiples (sum of values over sum of earnings), only firms with positive earnings
+    for the earnings multiples: the same rule the peer table applies."""
+    out: dict[str, dict[str, dict[str, float | None]]] = {}
+    for region in REGIONS:
+        ev = _table(raw[f"ev_{region}"], 8, {"ev_ebitda": 3, "ev_ebit": 4})
+        ps = _table(raw[f"ps_{region}"], 7, {"ev_revenue": 4})
+        pe = _table(raw[f"pe_{region}"], 7, {"pe": 7})
+        out[region] = {
+            name: {**row, **ps.get(name, {}), **{k: v for k, v in pe.get(name, {}).items() if k != "firms"}}
+            for name, row in ev.items()
+        }
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", type=Path, default=None)
@@ -120,6 +152,7 @@ def main() -> None:
         "ratings": ratings(raw["ratings"]),
         "country": country(raw["ctryprem"]),
         "industries": industries(raw["betas"], raw["capex"], raw["margins"]),
+        "multiples": multiples(raw),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")

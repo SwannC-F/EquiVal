@@ -32,7 +32,11 @@ HOST = "apidojo-yahoo-finance-v1.p.rapidapi.com"  # API Dojo's "Yahu Financials"
 # How long an answer is reused. Statements change when a company publishes, a few times a
 # year; a week keeps them fresh enough while costing one request per company per week. Prices
 # and the consensus move every day.
-TTL_SECONDS = {"stock/v2/get-timeseries": 7 * 86400, "stock/get-fundamentals": 6 * 3600}
+TTL_SECONDS = {
+    "stock/v2/get-timeseries": 7 * 86400,
+    "stock/get-fundamentals": 6 * 3600,
+    "stock/v2/get-recommendations": 7 * 86400,
+}
 
 MODULES = "price,assetProfile,summaryDetail,defaultKeyStatistics,financialData,earningsTrend"
 
@@ -200,6 +204,14 @@ def statements(symbol: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, p
         frame("annual", BALANCE),
         frame("annual", CASH_FLOW),
     )
+
+
+def similar(symbol: str) -> list[str]:
+    """Yahoo's "similar companies": what its readers look at next, not an industry list."""
+    data = _get("stock/v2/get-recommendations", {"symbol": symbol})
+    result = (data.get("finance") or {}).get("result") or []
+    quotes = result[0].get("quotes") or [] if result else []
+    return [str(q["symbol"]) for q in quotes if q.get("symbol") and q.get("quoteType") == "EQUITY"]
 
 
 def quote(symbol: str) -> tuple[float, str] | None:
