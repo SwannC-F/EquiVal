@@ -10,9 +10,10 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import urllib.request
 from dataclasses import asdict, dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Any
 
@@ -20,6 +21,7 @@ import pandas as pd
 import yfinance as yf
 
 from equival.core.provenance import Source, Sourced
+from equival.data import rapidapi
 
 log = logging.getLogger(__name__)
 
@@ -86,18 +88,87 @@ NON_OPERATING = (
 )
 
 
-@lru_cache(maxsize=64)
-def snapshot(ticker: str) -> Snapshot:
-    ticker = ticker.strip().upper()
-    t = yf.Ticker(ticker)
-    info: dict[str, Any] = t.info or {}
-    if not info.get("quoteType") or info.get("quoteType") not in ("EQUITY",):
-        raise DataError(f"{ticker} is not a listed equity Yahoo Finance knows.")
+def source() -> str:
+    """`yfinance` (default) or `rapidapi`, from EQUIVAL_DATA_SOURCE.
 
-    ttm = t.get_income_stmt(freq="trailing", pretty=False)
-    annual_is = t.get_income_stmt(freq="yearly", pretty=False)
-    annual_bs = t.get_balance_sheet(freq="yearly", pretty=False)
-    annual_cf = t.get_cash_flow(freq="yearly", pretty=False)
+    yfinance talks to Yahoo directly and works from a laptop. Yahoo refuses many requests from
+    cloud servers, so a deployment sets `rapidapi` and a RAPIDAPI_KEY.
+    """
+    return os.environ.get("EQUIVAL_DATA_SOURCE", "yfinance").lower()
+
+
+def _via() -> str:
+    return "Yahoo Finance via API Dojo (RapidAPI)" if source() == "rapidapi" else "Yahoo Finance"
+
+
+def _info(ticker: str) -> dict[str, Any]:
+    try:
+        if source() == "rapidapi":
+            return rapidapi.info(ticker)
+        return dict(yf.Ticker(ticker).info or {})
+    except rapidapi.RapidAPIError as exc:
+        raise DataError(str(exc)) from exc
+    except Exception as exc:
+        log.warning("info(%s) failed: %s", ticker, exc)
+        return {}
+
+
+def _statements(ticker: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    if source() == "rapidapi":
+        try:
+            return rapidapi.statements(ticker)
+        except rapidapi.RapidAPIError as exc:
+            raise DataError(str(exc)) from exc
+    t = yf.Ticker(ticker)
+    return (
+        t.get_income_stmt(freq="trailing", pretty=False),
+        t.get_income_stmt(freq="yearly", pretty=False),
+        t.get_balance_sheet(freq="yearly", pretty=False),
+        t.get_cash_flow(freq="yearly", pretty=False),
+    )
+
+
+def _estimates_yf(ticker: str) -> dict[str, Any]:
+    estimates: dict[str, Any] = {}
+    try:
+        est = yf.Ticker(ticker).revenue_estimate
+        if est is not None and not est.empty:
+            for period_key in ("0y", "+1y"):
+                if period_key in est.index and pd.notna(est.at[period_key, "growth"]):
+                    estimates[period_key] = {
+                        "growth": float(est.at[period_key, "growth"]),
+                        "revenue": float(est.at[period_key, "avg"]),
+                        "analysts": int(est.at[period_key, "numberOfAnalysts"])
+                        if "numberOfAnalysts" in est.columns and pd.notna(est.at[period_key, "numberOfAnalysts"])
+                        else None,
+                    }
+    except Exception as exc:  # analyst data is a bonus, never a reason to fail
+        log.info("no revenue estimates for %s: %s", ticker, exc)
+    return estimates
+
+
+def _day_bucket() -> str:
+    """Part of the cache key, so a long-running server refreshes its data every few hours."""
+    now = datetime.now(UTC)
+    return f"{now.date()}-{now.hour // 6}"
+
+
+def snapshot(ticker: str) -> Snapshot:
+    return _snapshot(ticker.strip().upper(), _day_bucket(), source())
+
+
+@lru_cache(maxsize=128)
+def _snapshot(ticker: str, _bucket: str, _source: str) -> Snapshot:
+    info = _info(ticker)
+    if not info.get("quoteType"):
+        raise DataError(
+            f"{_via()} returned nothing for {ticker}. Check the ticker (Paris listings end in .PA); "
+            "if it is right, the data source is refusing this server."
+        )
+    if info.get("quoteType") != "EQUITY":
+        raise DataError(f"{ticker} is a {info.get('quoteType') or 'quote'} on {_via()}, not a listed company.")
+
+    ttm, annual_is, annual_bs, annual_cf = _statements(ticker)
     if annual_is is None or annual_is.empty or annual_bs is None or annual_bs.empty:
         raise DataError(f"Yahoo Finance has no annual statements for {ticker}.")
     income = ttm if ttm is not None and not ttm.empty else annual_is
@@ -179,18 +250,18 @@ def snapshot(ticker: str) -> Snapshot:
 
     price = info.get("currentPrice") or info.get("regularMarketPrice")
     if price:
-        f["price"] = Sourced(float(price), Source.MARKET, f"Yahoo Finance quote, {date.today().isoformat()}")
+        f["price"] = Sourced(float(price), Source.MARKET, f"{_via()} quote, {date.today().isoformat()}")
     shares = info.get("sharesOutstanding") or info.get("impliedSharesOutstanding")
     if shares:
-        f["shares"] = Sourced(float(shares), Source.MARKET, "shares outstanding, Yahoo Finance")
+        f["shares"] = Sourced(float(shares), Source.MARKET, f"shares outstanding, {_via()}")
     if info.get("marketCap"):
-        f["market_cap"] = Sourced(float(info["marketCap"]), Source.MARKET, "Yahoo Finance")
+        f["market_cap"] = Sourced(float(info["marketCap"]), Source.MARKET, _via())
     if info.get("beta") is not None:
-        f["regression_beta"] = Sourced(float(info["beta"]), Source.MARKET, "5-year monthly regression, Yahoo Finance")
+        f["regression_beta"] = Sourced(float(info["beta"]), Source.MARKET, f"5-year monthly regression, {_via()}")
 
     missing = [k for k in ("revenue", "operating_income", "price", "shares") if k not in f]
     if missing:
-        raise DataError(f"Yahoo Finance is missing {', '.join(missing)} for {ticker}.")
+        raise DataError(f"{_via()} is missing {', '.join(missing)} for {ticker}.")
 
     history: list[dict[str, Any]] = []
     for col in reversed(list(annual_is.columns)):
@@ -212,21 +283,7 @@ def snapshot(ticker: str) -> Snapshot:
             row[key] = None if got is None else got[0]
         history.append(row)
 
-    estimates: dict[str, Any] = {}
-    try:
-        est = t.revenue_estimate
-        if est is not None and not est.empty:
-            for period_key in ("0y", "+1y"):
-                if period_key in est.index and pd.notna(est.at[period_key, "growth"]):
-                    estimates[period_key] = {
-                        "growth": float(est.at[period_key, "growth"]),
-                        "revenue": float(est.at[period_key, "avg"]),
-                        "analysts": int(est.at[period_key, "numberOfAnalysts"])
-                        if "numberOfAnalysts" in est.columns and pd.notna(est.at[period_key, "numberOfAnalysts"])
-                        else None,
-                    }
-    except Exception as exc:  # analyst data is a bonus, never a reason to fail
-        log.info("no revenue estimates for %s: %s", ticker, exc)
+    estimates = info.get("_estimates") if source() == "rapidapi" else _estimates_yf(ticker)
 
     return Snapshot(
         ticker=ticker,
@@ -240,37 +297,50 @@ def snapshot(ticker: str) -> Snapshot:
         as_of=as_of,
         fields=f,
         history=history,
-        estimates=estimates,
+        estimates=estimates or {},
     )
 
 
-@lru_cache(maxsize=16)
 def fx_rate(from_currency: str, to_currency: str) -> Sourced:
     """Units of `to_currency` per unit of `from_currency`."""
+    return _fx_rate(from_currency, to_currency, _day_bucket(), source())
+
+
+@lru_cache(maxsize=32)
+def _fx_rate(from_currency: str, to_currency: str, _bucket: str, _source: str) -> Sourced:
     if from_currency == to_currency:
         return Sourced(1.0, Source.DEFAULT, "same currency")
     pair = f"{from_currency}{to_currency}=X"
-    hist = yf.Ticker(pair).history(period="5d")
-    if hist.empty:
+    q = _quote(pair)
+    if q is None:
         raise DataError(f"No exchange rate for {pair}.")
-    return Sourced(
-        float(hist["Close"].iloc[-1]),
-        Source.MARKET,
-        f"{pair}, Yahoo Finance, {_date(hist.index[-1])}",
-    )
+    return Sourced(q[0], Source.MARKET, f"{pair}, {_via()}, {q[1]}")
 
 
-@lru_cache(maxsize=16)
+def _quote(symbol: str) -> tuple[float, str] | None:
+    if source() == "rapidapi":
+        try:
+            return rapidapi.quote(symbol)
+        except rapidapi.RapidAPIError as exc:
+            log.warning("quote(%s) failed: %s", symbol, exc)
+            return None
+    hist = yf.Ticker(symbol).history(period="5d")
+    if hist.empty:
+        return None
+    return float(hist["Close"].iloc[-1]), _date(hist.index[-1])
+
+
 def risk_free(currency: str) -> Sourced:
     """Ten-year default-free rate in the currency of the cash flows."""
+    return _risk_free(currency, _day_bucket(), source())
+
+
+@lru_cache(maxsize=32)
+def _risk_free(currency: str, _bucket: str, _source: str) -> Sourced:
     if currency == "USD":
-        hist = yf.Ticker("^TNX").history(period="5d")
-        if not hist.empty:
-            return Sourced(
-                float(hist["Close"].iloc[-1]) / 100,
-                Source.MARKET,
-                f"US 10-year Treasury yield (^TNX), {_date(hist.index[-1])}",
-            )
+        q = _quote("^TNX")
+        if q is not None:
+            return Sourced(q[0] / 100, Source.MARKET, f"US 10-year Treasury yield (^TNX), {q[1]}")
     if currency == "EUR":
         try:
             with urllib.request.urlopen(ECB_EUR_10Y, timeout=20) as r:
@@ -295,7 +365,7 @@ def risk_free(currency: str) -> Sourced:
 @lru_cache(maxsize=256)
 def peer_metrics(ticker: str) -> dict[str, Any] | None:
     """The figures a comparables table needs, from Yahoo's summary (trailing twelve months)."""
-    info: dict[str, Any] = yf.Ticker(ticker.strip().upper()).info or {}
+    info = _info(ticker.strip().upper())
     if info.get("quoteType") != "EQUITY" or not info.get("marketCap"):
         return None
     revenue = info.get("totalRevenue")
@@ -318,6 +388,8 @@ def peer_metrics(ticker: str) -> dict[str, Any] | None:
 @lru_cache(maxsize=64)
 def suggested_peers(ticker: str, limit: int = 8) -> list[str]:
     """Largest companies in the same Yahoo industry: a starting list to edit, not a peer set."""
+    if source() == "rapidapi":
+        return []  # not offered by API Dojo; the user types the peers
     info: dict[str, Any] = yf.Ticker(ticker).info or {}
     key = info.get("industryKey")
     if not key:
