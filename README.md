@@ -56,7 +56,9 @@ With Docker, `docker build -t equival . && docker run -p 8000:8000 equival` runs
 
 During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run dev` in `web/`; Vite proxies `/api` to port 8000.
 
-No API key is needed: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
+No API key is needed locally: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
+
+Yahoo refuses most requests that come from cloud servers. A deployment therefore reads the same Yahoo data through [API Dojo on RapidAPI](https://rapidapi.com/apidojo/api/yahoo-finance1): set `EQUIVAL_DATA_SOURCE=rapidapi` and `RAPIDAPI_KEY`. The free plan allows 500 requests a month; a new company costs two, and answers are cached for six hours. Peer suggestions are not available through it, so you type the peers.
 
 ## How it is built
 

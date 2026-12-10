@@ -215,9 +215,14 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
             Compare
           </button>
         </form>
-        {comps.data?.suggested && (
+        {comps.data?.suggested && comps.data.peers.length > 0 && (
           <p className="sub" style={{ marginBottom: 12 }}>
             Suggested from Yahoo's largest names in the same industry. Edit the list: a good peer set is a judgment, not a lookup.
+          </p>
+        )}
+        {comps.data && comps.data.peers.length === 0 && (
+          <p className="sub" style={{ marginBottom: 12 }}>
+            Type the tickers of comparable companies, separated by commas, then compare.
           </p>
         )}
         {comps.error && <p className="error">{comps.error}</p>}
