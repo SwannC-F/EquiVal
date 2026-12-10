@@ -496,6 +496,7 @@ p {
 .panel {
   padding-top: var(--s6);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s7);
 }
 
@@ -592,6 +593,12 @@ th.terminal {
 
 /* ---------------------------------------------------------------- charts */
 
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .chart text {
   font: 11.5px var(--sans);
   fill: var(--ink-3);
@@ -664,7 +671,7 @@ th.terminal {
 
 @media (max-width: 960px) {
   .bench {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .story {
     position: static;
@@ -677,7 +684,10 @@ th.terminal {
   }
   .headline,
   .split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .verdict .big {
+    font-size: 44px;
   }
   .title-row {
     flex-direction: column;
