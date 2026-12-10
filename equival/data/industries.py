@@ -161,3 +161,20 @@ def match(yahoo_industry: str, available: list[str]) -> tuple[str, str]:
     if close:
         return close[0], "closest name"
     return FALLBACK, "no match, market average"
+
+
+# Damodaran publishes his multiples for the US, Europe and the world; a company is benchmarked
+# against its home region.
+EUROPE = frozenset({
+    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czech Republic", "Denmark", "Estonia",
+    "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia",
+    "Liechtenstein", "Lithuania", "Luxembourg", "Malta", "Monaco", "Netherlands", "Norway",
+    "Poland", "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland",
+    "United Kingdom", "Jersey", "Guernsey", "Isle of Man",
+})  # fmt: skip
+
+
+def region(country: str) -> str:
+    if country == "United States":
+        return "US"
+    return "Europe" if country in EUROPE else "Global"

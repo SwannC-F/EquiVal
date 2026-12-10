@@ -1231,5 +1231,2027 @@
    "sales_to_capital": 1.2214305239453918,
    "operating_margin": 0.10747662336283255
   }
+ },
+ "multiples": {
+  "US": {
+   "Advertising": {
+    "firms": 52.0,
+    "ev_ebitda": 11.998645075035455,
+    "ev_ebit": 20.908715533874364,
+    "ev_revenue": 2.1248944823347125,
+    "pe": 25.51118334532642
+   },
+   "Aerospace/Defense": {
+    "firms": 79.0,
+    "ev_ebitda": 21.583912765181378,
+    "ev_ebit": 34.78792620620136,
+    "ev_revenue": 3.570706581908985,
+    "pe": 35.26893480580791
+   },
+   "Air Transport": {
+    "firms": 23.0,
+    "ev_ebitda": 7.57525768425806,
+    "ev_ebit": 19.31868974315794,
+    "ev_revenue": 1.0259549224502678,
+    "pe": 12.871012104630436
+   },
+   "Apparel": {
+    "firms": 35.0,
+    "ev_ebitda": 10.304886321816396,
+    "ev_ebit": 16.086521568825084,
+    "ev_revenue": 1.594209821413011,
+    "pe": 27.08893894027509
+   },
+   "Auto & Truck": {
+    "firms": 33.0,
+    "ev_ebitda": 47.755842428808094,
+    "ev_ebit": 160.31625531932139,
+    "ev_revenue": 3.883020426885024,
+    "pe": 119.61563250717758
+   },
+   "Auto Parts": {
+    "firms": 35.0,
+    "ev_ebitda": 6.428093985050202,
+    "ev_ebit": 12.382869040734903,
+    "ev_revenue": 0.822835978588616,
+    "pe": 20.23376583993345
+   },
+   "Bank (Money Center)": {
+    "firms": 15.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 8.30955725045144,
+    "pe": 14.169971702924542
+   },
+   "Banks (Regional)": {
+    "firms": 568.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 4.276272252419073,
+    "pe": 12.595547864671627
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 14.0,
+    "ev_ebitda": 8.60547949225314,
+    "ev_ebit": 10.752355231085623,
+    "ev_revenue": 2.4539198950027634,
+    "pe": 16.570088718799976
+   },
+   "Beverage (Soft)": {
+    "firms": 27.0,
+    "ev_ebitda": 16.90424497023079,
+    "ev_ebit": 20.14057031238029,
+    "ev_revenue": 4.156113450493375,
+    "pe": 26.253745601214924
+   },
+   "Broadcasting": {
+    "firms": 24.0,
+    "ev_ebitda": 7.84701463710848,
+    "ev_ebit": 11.15839660891767,
+    "ev_revenue": 1.395140428325257,
+    "pe": 13.469782874708516
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 32.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 5.782260395845316,
+    "pe": 19.80041343871481
+   },
+   "Building Materials": {
+    "firms": 41.0,
+    "ev_ebitda": 11.607041141993484,
+    "ev_ebit": 15.974601047170596,
+    "ev_revenue": 2.0460612293412557,
+    "pe": 17.117196635212427
+   },
+   "Business & Consumer Services": {
+    "firms": 155.0,
+    "ev_ebitda": 14.257163978296907,
+    "ev_ebit": 20.14557296198789,
+    "ev_revenue": 2.5297327118936694,
+    "pe": 24.147696309649877
+   },
+   "Cable TV": {
+    "firms": 9.0,
+    "ev_ebitda": 6.2077663815507576,
+    "ev_ebit": 11.267462566320914,
+    "ev_revenue": 2.055485525649577,
+    "pe": 5.059150686706401
+   },
+   "Chemical (Basic)": {
+    "firms": 29.0,
+    "ev_ebitda": 8.56734060962358,
+    "ev_ebit": 28.976525915260947,
+    "ev_revenue": 0.8452190200844562,
+    "pe": 18.404143899249245
+   },
+   "Chemical (Diversified)": {
+    "firms": 4.0,
+    "ev_ebitda": 8.385060138547514,
+    "ev_ebit": 24.686651750693933,
+    "ev_revenue": 0.8416904259876704,
+    "pe": null
+   },
+   "Chemical (Specialty)": {
+    "firms": 59.0,
+    "ev_ebitda": 13.359261031056754,
+    "ev_ebit": 21.30004179169416,
+    "ev_revenue": 2.6476145494545156,
+    "pe": 23.17957388758034
+   },
+   "Coal & Related Energy": {
+    "firms": 16.0,
+    "ev_ebitda": 10.368996250268257,
+    "ev_ebit": null,
+    "ev_revenue": 2.5369156934745063,
+    "pe": 19.74592561638111
+   },
+   "Computer Services": {
+    "firms": 64.0,
+    "ev_ebitda": 14.095049694774538,
+    "ev_ebit": 19.251985478998566,
+    "ev_revenue": 1.477094248399097,
+    "pe": 26.05590568363997
+   },
+   "Computers/Peripherals": {
+    "firms": 36.0,
+    "ev_ebitda": 25.424491644255795,
+    "ev_ebit": 29.358881300093113,
+    "ev_revenue": 6.629803188728592,
+    "pe": 34.32804142393875
+   },
+   "Construction Supplies": {
+    "firms": 40.0,
+    "ev_ebitda": 16.81867012821988,
+    "ev_ebit": 21.145401988791974,
+    "ev_revenue": 3.231777696009379,
+    "pe": 25.799507356114795
+   },
+   "Diversified": {
+    "firms": 20.0,
+    "ev_ebitda": 11.415462094849877,
+    "ev_ebit": 13.486470588876516,
+    "ev_revenue": 3.0801449685443743,
+    "pe": 16.80311963247858
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 496.0,
+    "ev_ebitda": 15.778971602812438,
+    "ev_ebit": 68.97132135165363,
+    "ev_revenue": 7.918045526205239,
+    "pe": 32.05284963653252
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 228.0,
+    "ev_ebitda": 15.247996808426507,
+    "ev_ebit": 20.323167412087336,
+    "ev_revenue": 6.239336284469536,
+    "pe": 24.947186344396485
+   },
+   "Education": {
+    "firms": 32.0,
+    "ev_ebitda": 9.26128390279208,
+    "ev_ebit": 14.486877977037272,
+    "ev_revenue": 1.9902138121744768,
+    "pe": 15.039090484458537
+   },
+   "Electrical Equipment": {
+    "firms": 112.0,
+    "ev_ebitda": 24.586304133467152,
+    "ev_ebit": 43.193318228584296,
+    "ev_revenue": 4.420754883373023,
+    "pe": 47.24536559488373
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 8.0,
+    "ev_ebitda": 30.69739733032995,
+    "ev_ebit": null,
+    "ev_revenue": 0.9098334859666329,
+    "pe": null
+   },
+   "Electronics (General)": {
+    "firms": 114.0,
+    "ev_ebitda": 19.991142489797852,
+    "ev_ebit": 29.75669159380908,
+    "ev_revenue": 3.206162776853793,
+    "pe": 40.19722613317185
+   },
+   "Engineering/Construction": {
+    "firms": 48.0,
+    "ev_ebitda": 17.179436268509424,
+    "ev_ebit": 25.17122209401257,
+    "ev_revenue": 1.7350431497835168,
+    "pe": 24.832797901226215
+   },
+   "Entertainment": {
+    "firms": 92.0,
+    "ev_ebitda": 19.41126270013048,
+    "ev_ebit": 38.91956102277865,
+    "ev_revenue": 4.333824657929714,
+    "pe": 32.4568551994246
+   },
+   "Environmental & Waste Services": {
+    "firms": 53.0,
+    "ev_ebitda": 15.613078673514586,
+    "ev_ebit": 24.826655138317854,
+    "ev_revenue": 3.7006750073018577,
+    "pe": 34.290349743441155
+   },
+   "Farming/Agriculture": {
+    "firms": 35.0,
+    "ev_ebitda": 16.037699474903555,
+    "ev_ebit": 23.73567634647184,
+    "ev_revenue": 1.3401504823361046,
+    "pe": 21.9825861635111
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 176.0,
+    "ev_ebitda": 57.52355973366111,
+    "ev_ebit": 69.3963708178762,
+    "ev_revenue": 18.9059051763244,
+    "pe": 22.080210153827434
+   },
+   "Food Processing": {
+    "firms": 78.0,
+    "ev_ebitda": 10.01197493847315,
+    "ev_ebit": 13.605211290558298,
+    "ev_revenue": 1.4683157254855188,
+    "pe": 16.502739038520367
+   },
+   "Food Wholesalers": {
+    "firms": 13.0,
+    "ev_ebitda": 11.075252232041779,
+    "ev_ebit": 17.944483002972046,
+    "ev_revenue": 0.45685204851364397,
+    "pe": 24.657043235704325
+   },
+   "Furn/Home Furnishings": {
+    "firms": 27.0,
+    "ev_ebitda": 11.273819550114272,
+    "ev_ebit": 19.14514049519137,
+    "ev_revenue": 1.3327990096564892,
+    "pe": 25.176966216760135
+   },
+   "Green & Renewable Energy": {
+    "firms": 15.0,
+    "ev_ebitda": 13.443716808217077,
+    "ev_ebit": 42.625568373279656,
+    "ev_revenue": 7.865692969599145,
+    "pe": 25.950415241817296
+   },
+   "Healthcare Products": {
+    "firms": 204.0,
+    "ev_ebitda": 19.778036576870928,
+    "ev_ebit": 29.989275458843494,
+    "ev_revenue": 4.762600760397512,
+    "pe": 30.34680531029458
+   },
+   "Healthcare Support Services": {
+    "firms": 104.0,
+    "ev_ebitda": 11.16882502236794,
+    "ev_ebit": 15.022049555900349,
+    "ev_revenue": 0.45778331362617514,
+    "pe": 21.06913909383527
+   },
+   "Heathcare Information and Technology": {
+    "firms": 115.0,
+    "ev_ebitda": 21.272127158112443,
+    "ev_ebit": 34.7621607960374,
+    "ev_revenue": 5.3091884213580105,
+    "pe": 37.27451805277639
+   },
+   "Homebuilding": {
+    "firms": 30.0,
+    "ev_ebitda": 8.918125636141264,
+    "ev_ebit": 9.431920504743353,
+    "ev_revenue": 1.1916269386724603,
+    "pe": 11.252412542002109
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 31.0,
+    "ev_ebitda": 8.864021416745029,
+    "ev_ebit": 13.11546361352196,
+    "ev_revenue": 1.6887450167827869,
+    "pe": 15.613407413033796
+   },
+   "Hotel/Gaming": {
+    "firms": 63.0,
+    "ev_ebitda": 14.932670744376049,
+    "ev_ebit": 25.710681771598953,
+    "ev_revenue": 4.327076142389566,
+    "pe": 24.714568261843564
+   },
+   "Household Products": {
+    "firms": 110.0,
+    "ev_ebitda": 13.173520164126762,
+    "ev_ebit": 16.25491325421328,
+    "ev_revenue": 3.059468148726035,
+    "pe": 19.655271835460486
+   },
+   "Information Services": {
+    "firms": 15.0,
+    "ev_ebitda": 11.498322009159963,
+    "ev_ebit": 17.766516582087498,
+    "ev_revenue": 2.2125353891144477,
+    "pe": 23.560979799367868
+   },
+   "Insurance (General)": {
+    "firms": 21.0,
+    "ev_ebitda": 15.757904857302774,
+    "ev_ebit": 20.09990608407696,
+    "ev_revenue": 4.324047602881805,
+    "pe": 27.338810447753218
+   },
+   "Insurance (Life)": {
+    "firms": 20.0,
+    "ev_ebitda": 12.522466672718679,
+    "ev_ebit": 11.695609541397138,
+    "ev_revenue": 1.2838249224747278,
+    "pe": 11.81644731983821
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 57.0,
+    "ev_ebitda": 8.4356789458995,
+    "ev_ebit": 9.639962545096123,
+    "ev_revenue": 1.4887819132240936,
+    "pe": 11.778436604130466
+   },
+   "Investments & Asset Management": {
+    "firms": 283.0,
+    "ev_ebitda": 38.02880057904406,
+    "ev_ebit": 20.399919490559814,
+    "ev_revenue": 5.486045625728951,
+    "pe": 22.9875738174361
+   },
+   "Machinery": {
+    "firms": 105.0,
+    "ev_ebitda": 16.217470562270965,
+    "ev_ebit": 21.036330264618158,
+    "ev_revenue": 3.426131130289686,
+    "pe": 26.6423820505974
+   },
+   "Metals & Mining": {
+    "firms": 73.0,
+    "ev_ebitda": 11.3906369554613,
+    "ev_ebit": 15.721898982280555,
+    "ev_revenue": 4.0344825480569595,
+    "pe": 29.447481367724556
+   },
+   "Office Equipment & Services": {
+    "firms": 14.0,
+    "ev_ebitda": 8.594854468833645,
+    "ev_ebit": 13.026288799224101,
+    "ev_revenue": 1.433663742966214,
+    "pe": 18.181857790170792
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 4.0,
+    "ev_ebitda": 8.163021611107265,
+    "ev_ebit": 15.156703973353256,
+    "ev_revenue": 1.7531762327331943,
+    "pe": 19.02479110865909
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 142.0,
+    "ev_ebitda": 5.14585933864515,
+    "ev_ebit": 10.277443744334771,
+    "ev_revenue": 2.6825885994843817,
+    "pe": 12.683828420752915
+   },
+   "Oil/Gas Distribution": {
+    "firms": 23.0,
+    "ev_ebitda": 11.562396589541736,
+    "ev_ebit": 16.480576799916097,
+    "ev_revenue": 4.371783781882893,
+    "pe": 18.54858373261871
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 97.0,
+    "ev_ebitda": 8.629760666747599,
+    "ev_ebit": 14.904129004234006,
+    "ev_revenue": 0.7413518369384341,
+    "pe": 19.407958618881725
+   },
+   "Packaging & Container": {
+    "firms": 19.0,
+    "ev_ebitda": 9.709567233288313,
+    "ev_ebit": 15.778450350932102,
+    "ev_revenue": 1.5482237405985284,
+    "pe": 13.937837796457062
+   },
+   "Paper/Forest Products": {
+    "firms": 6.0,
+    "ev_ebitda": 8.183282663311115,
+    "ev_ebit": 15.510405513934987,
+    "ev_revenue": 1.0203986001754877,
+    "pe": 14.49739873652917
+   },
+   "Power": {
+    "firms": 46.0,
+    "ev_ebitda": 12.381410319081745,
+    "ev_ebit": 21.85908592325744,
+    "ev_revenue": 4.695806461850637,
+    "pe": 20.977682213443757
+   },
+   "Precious Metals": {
+    "firms": 56.0,
+    "ev_ebitda": 10.676341144431332,
+    "ev_ebit": 14.28466837764744,
+    "ev_revenue": 5.981737028870388,
+    "pe": 18.551066806575726
+   },
+   "Publishing & Newspapers": {
+    "firms": 19.0,
+    "ev_ebitda": 11.237817589409497,
+    "ev_ebit": 17.16106357418429,
+    "ev_revenue": 1.6994070024135182,
+    "pe": 16.724780610927297
+   },
+   "R.E.I.T.": {
+    "firms": 190.0,
+    "ev_ebitda": 19.871176003410046,
+    "ev_ebit": 42.72529234608724,
+    "ev_revenue": 10.650570831822968,
+    "pe": 28.101560397575465
+   },
+   "Real Estate (Development)": {
+    "firms": 14.0,
+    "ev_ebitda": 10.23049851021993,
+    "ev_ebit": 13.491460902121418,
+    "ev_revenue": 3.033511815931911,
+    "pe": 13.383782589482987
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 12.0,
+    "ev_ebitda": 17.286870078907647,
+    "ev_ebit": 26.873684093715536,
+    "ev_revenue": 6.826157864808295,
+    "pe": 19.374142661179697
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 54.0,
+    "ev_ebitda": 21.95100173629954,
+    "ev_ebit": 49.592274969808194,
+    "ev_revenue": 1.463930180972637,
+    "pe": 43.8383511374889
+   },
+   "Recreation": {
+    "firms": 49.0,
+    "ev_ebitda": 10.390872319428379,
+    "ev_ebit": 23.957324617946625,
+    "ev_revenue": 1.94042778252431,
+    "pe": 18.180042046693956
+   },
+   "Reinsurance": {
+    "firms": 1.0,
+    "ev_ebitda": 8.670902949469651,
+    "ev_ebit": 9.021948392609385,
+    "ev_revenue": 0.6526502811858702,
+    "pe": 15.421107266435987
+   },
+   "Restaurant/Dining": {
+    "firms": 64.0,
+    "ev_ebitda": 17.494296052782147,
+    "ev_ebit": 30.151189707954675,
+    "ev_revenue": 4.165514392232257,
+    "pe": 32.79040785126188
+   },
+   "Retail (Automotive)": {
+    "firms": 34.0,
+    "ev_ebitda": 14.787289857638292,
+    "ev_ebit": 21.72632852434372,
+    "ev_revenue": 1.2705674096880286,
+    "pe": 24.01535093543431
+   },
+   "Retail (Building Supply)": {
+    "firms": 14.0,
+    "ev_ebitda": 14.422181645255634,
+    "ev_ebit": 19.102771953139438,
+    "ev_revenue": 2.2589926761243846,
+    "pe": 22.30575669883504
+   },
+   "Retail (Distributors)": {
+    "firms": 62.0,
+    "ev_ebitda": 13.708307327996817,
+    "ev_ebit": 17.109089618224083,
+    "ev_revenue": 1.894802191775475,
+    "pe": 22.43174977999482
+   },
+   "Retail (General)": {
+    "firms": 23.0,
+    "ev_ebitda": 17.37850333571857,
+    "ev_ebit": 32.437651793285305,
+    "ev_revenue": 2.109214581658399,
+    "pe": 33.48921536445488
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 15.0,
+    "ev_ebitda": 8.941596612794147,
+    "ev_ebit": 26.53328940759531,
+    "ev_revenue": 0.49009499125669137,
+    "pe": 25.23196701299406
+   },
+   "Retail (REITs)": {
+    "firms": 26.0,
+    "ev_ebitda": 16.726861437702844,
+    "ev_ebit": 31.16527146395935,
+    "ev_revenue": 12.043634861795587,
+    "pe": 31.097464966872128
+   },
+   "Retail (Special Lines)": {
+    "firms": 94.0,
+    "ev_ebitda": 11.467549343074285,
+    "ev_ebit": 20.01779594667462,
+    "ev_revenue": 1.6260838705735732,
+    "pe": 24.913962328286768
+   },
+   "Rubber& Tires": {
+    "firms": 3.0,
+    "ev_ebitda": 6.744024716994881,
+    "ev_ebit": 22.841628600788916,
+    "ev_revenue": 0.5884475951540894,
+    "pe": null
+   },
+   "Semiconductor": {
+    "firms": 66.0,
+    "ev_ebitda": 34.75309880575283,
+    "ev_ebit": 44.298630998346304,
+    "ev_revenue": 15.70064938278062,
+    "pe": 48.81006575747112
+   },
+   "Semiconductor Equip": {
+    "firms": 31.0,
+    "ev_ebitda": 24.7432463754865,
+    "ev_ebit": 28.81067195233642,
+    "ev_revenue": 7.607009043397782,
+    "pe": 34.17582553706748
+   },
+   "Shipbuilding & Marine": {
+    "firms": 8.0,
+    "ev_ebitda": 7.953007498779779,
+    "ev_ebit": 12.812285375545873,
+    "ev_revenue": 1.7362537616576743,
+    "pe": 13.672923322683708
+   },
+   "Shoe": {
+    "firms": 11.0,
+    "ev_ebitda": 16.864739523873123,
+    "ev_ebit": 22.318821685004988,
+    "ev_revenue": 2.0409765218719707,
+    "pe": 30.467134511329913
+   },
+   "Software (Entertainment)": {
+    "firms": 77.0,
+    "ev_ebitda": 22.01423459051252,
+    "ev_ebit": 26.97606060908115,
+    "ev_revenue": 9.12764468187753,
+    "pe": 29.62126254902193
+   },
+   "Software (Internet)": {
+    "firms": 29.0,
+    "ev_ebitda": 30.26060384626827,
+    "ev_ebit": 172.98954205996642,
+    "ev_revenue": 9.561036618683037,
+    "pe": 34.8240752482042
+   },
+   "Software (System & Application)": {
+    "firms": 309.0,
+    "ev_ebitda": 24.483535769825444,
+    "ev_ebit": 32.41233949136116,
+    "ev_revenue": 11.408763673096576,
+    "pe": 37.517631212652624
+   },
+   "Steel": {
+    "firms": 19.0,
+    "ev_ebitda": 11.590977789930404,
+    "ev_ebit": 24.559637652919093,
+    "ev_revenue": 1.1692375062240556,
+    "pe": 24.06517502674947
+   },
+   "Telecom (Wireless)": {
+    "firms": 12.0,
+    "ev_ebitda": 8.974175092717237,
+    "ev_ebit": 18.830186727379285,
+    "ev_revenue": 3.717039475911651,
+    "pe": 19.49163222099002
+   },
+   "Telecom. Equipment": {
+    "firms": 57.0,
+    "ev_ebitda": 24.073936204375784,
+    "ev_ebit": 30.863292873841207,
+    "ev_revenue": 6.5160940958665385,
+    "pe": 35.07695473251028
+   },
+   "Telecom. Services": {
+    "firms": 39.0,
+    "ev_ebitda": 6.535199474016229,
+    "ev_ebit": 12.216620378929447,
+    "ev_revenue": 2.614800563000675,
+    "pe": 8.021309798716766
+   },
+   "Tobacco": {
+    "firms": 10.0,
+    "ev_ebitda": 13.460903542148296,
+    "ev_ebit": 14.631780590251608,
+    "ev_revenue": 6.395192946988778,
+    "pe": 19.80949081307772
+   },
+   "Transportation": {
+    "firms": 19.0,
+    "ev_ebitda": 12.549963074582672,
+    "ev_ebit": 21.450133764458144,
+    "ev_revenue": 1.6396952282383208,
+    "pe": 13.345669889869011
+   },
+   "Transportation (Railroads)": {
+    "firms": 4.0,
+    "ev_ebitda": 13.48817865261892,
+    "ev_ebit": 17.806399782875044,
+    "ev_revenue": 6.665559703504334,
+    "pe": 20.865058841746674
+   },
+   "Trucking": {
+    "firms": 26.0,
+    "ev_ebitda": 10.412600818449748,
+    "ev_ebit": 23.81223099936394,
+    "ev_revenue": 1.7429114121474771,
+    "pe": 32.66526689589088
+   },
+   "Utility (General)": {
+    "firms": 14.0,
+    "ev_ebitda": 13.72701503876966,
+    "ev_ebit": 22.630883778618987,
+    "ev_revenue": 5.251606084018362,
+    "pe": 20.477225123253305
+   },
+   "Utility (Water)": {
+    "firms": 14.0,
+    "ev_ebitda": 14.1380037482983,
+    "ev_ebit": 21.084502922439725,
+    "ev_revenue": 7.156354779193479,
+    "pe": 20.22003753607535
+   },
+   "Total Market": {
+    "firms": 5994.0,
+    "ev_ebitda": 19.731927657530765,
+    "ev_ebit": 29.124353529113705,
+    "ev_revenue": 3.966336026067594,
+    "pe": 26.557891166863232
+   },
+   "Total Market (without financials)": {
+    "firms": 4822.0,
+    "ev_ebitda": 16.954952138077893,
+    "ev_ebit": 25.69673869799494,
+    "ev_revenue": 3.460309277512211,
+    "pe": 28.859634284925868
+   }
+  },
+  "Europe": {
+   "Advertising": {
+    "firms": 83.0,
+    "ev_ebitda": 8.411678369856356,
+    "ev_ebit": 11.139197019140877,
+    "ev_revenue": 1.2679644876936245,
+    "pe": 16.106465632957946
+   },
+   "Aerospace/Defense": {
+    "firms": 67.0,
+    "ev_ebitda": 21.62451194936197,
+    "ev_ebit": 28.243773538061337,
+    "ev_revenue": 2.946327563442651,
+    "pe": 29.044912014579456
+   },
+   "Air Transport": {
+    "firms": 33.0,
+    "ev_ebitda": 7.648508070829411,
+    "ev_ebit": 11.678569959971465,
+    "ev_revenue": 1.231607592947047,
+    "pe": 10.523373668897616
+   },
+   "Apparel": {
+    "firms": 109.0,
+    "ev_ebitda": 15.226275864915706,
+    "ev_ebit": 18.062942345493386,
+    "ev_revenue": 3.4089224655426746,
+    "pe": 30.636382291680523
+   },
+   "Auto & Truck": {
+    "firms": 31.0,
+    "ev_ebitda": 11.57007925962604,
+    "ev_ebit": 22.42710364477743,
+    "ev_revenue": 0.8866071681486282,
+    "pe": 12.153027238137946
+   },
+   "Auto Parts": {
+    "firms": 58.0,
+    "ev_ebitda": 5.810645344163822,
+    "ev_ebit": 11.163979731122682,
+    "ev_revenue": 0.5468604301686457,
+    "pe": 19.358776272257874
+   },
+   "Bank (Money Center)": {
+    "firms": 113.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 9.602390493735324,
+    "pe": 10.906618007354307
+   },
+   "Banks (Regional)": {
+    "firms": 69.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 11.602242132746214,
+    "pe": 12.271454259127426
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 52.0,
+    "ev_ebitda": 9.748909548188273,
+    "ev_ebit": 12.31245145990643,
+    "ev_revenue": 2.419899683727297,
+    "pe": 18.73537186321783
+   },
+   "Beverage (Soft)": {
+    "firms": 14.0,
+    "ev_ebitda": 12.383601667978333,
+    "ev_ebit": 15.565680028537294,
+    "ev_revenue": 1.9289144225632289,
+    "pe": 20.464048218426584
+   },
+   "Broadcasting": {
+    "firms": 18.0,
+    "ev_ebitda": 7.508811741110088,
+    "ev_ebit": 10.237431117440645,
+    "ev_revenue": 0.8455714739890072,
+    "pe": 12.285569674500742
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 69.0,
+    "ev_ebitda": 26.618957023274557,
+    "ev_ebit": 28.056812933643663,
+    "ev_revenue": 1.3818085872099415,
+    "pe": 13.706580214274814
+   },
+   "Building Materials": {
+    "firms": 84.0,
+    "ev_ebitda": 14.336336128481847,
+    "ev_ebit": 18.632230191355365,
+    "ev_revenue": 2.331489359756182,
+    "pe": 23.07815123931327
+   },
+   "Business & Consumer Services": {
+    "firms": 176.0,
+    "ev_ebitda": 12.81369735751866,
+    "ev_ebit": 17.45377842849383,
+    "ev_revenue": 1.5122485324465424,
+    "pe": 22.429343209462044
+   },
+   "Cable TV": {
+    "firms": 2.0,
+    "ev_ebitda": 8.47819349858653,
+    "ev_ebit": null,
+    "ev_revenue": 3.2011334431964995,
+    "pe": null
+   },
+   "Chemical (Basic)": {
+    "firms": 58.0,
+    "ev_ebitda": 10.71387834203227,
+    "ev_ebit": 41.73273322648905,
+    "ev_revenue": 1.5027127411716459,
+    "pe": 15.937286184926064
+   },
+   "Chemical (Diversified)": {
+    "firms": 7.0,
+    "ev_ebitda": 9.340355372595145,
+    "ev_ebit": 20.987868734086714,
+    "ev_revenue": 0.9331279736243878,
+    "pe": 69.7648592077722
+   },
+   "Chemical (Specialty)": {
+    "firms": 92.0,
+    "ev_ebitda": 12.763824392777023,
+    "ev_ebit": 21.53690994629238,
+    "ev_revenue": 2.3415912178795395,
+    "pe": 21.437384775822338
+   },
+   "Coal & Related Energy": {
+    "firms": 15.0,
+    "ev_ebitda": 2.4918307497855725,
+    "ev_ebit": 13.779250232528609,
+    "ev_revenue": 2.0086353074319176,
+    "pe": 18.710704337445286
+   },
+   "Computer Services": {
+    "firms": 210.0,
+    "ev_ebitda": 12.027567622469675,
+    "ev_ebit": 14.937105020791732,
+    "ev_revenue": 1.2889637341078588,
+    "pe": 18.001395042657975
+   },
+   "Computers/Peripherals": {
+    "firms": 38.0,
+    "ev_ebitda": 14.444990686308003,
+    "ev_ebit": 19.908419918420666,
+    "ev_revenue": 2.3514174823600382,
+    "pe": 25.768721232096507
+   },
+   "Construction Supplies": {
+    "firms": 119.0,
+    "ev_ebitda": 11.013388616790092,
+    "ev_ebit": 15.837322727086315,
+    "ev_revenue": 1.5138545227305875,
+    "pe": 11.891208406690843
+   },
+   "Diversified": {
+    "firms": 72.0,
+    "ev_ebitda": 14.473617308298461,
+    "ev_ebit": 19.136725871548876,
+    "ev_revenue": 2.261604771622568,
+    "pe": 17.723113783121857
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 199.0,
+    "ev_ebitda": 16.169350451731706,
+    "ev_ebit": 78.45385089206978,
+    "ev_revenue": 6.4726793811422745,
+    "pe": 20.701640630419632
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 115.0,
+    "ev_ebitda": 11.962194353849911,
+    "ev_ebit": 14.921302188227552,
+    "ev_revenue": 3.9503482634840807,
+    "pe": 20.609075953947904
+   },
+   "Education": {
+    "firms": 18.0,
+    "ev_ebitda": 10.450875443167593,
+    "ev_ebit": 12.155141034027716,
+    "ev_revenue": 1.6477011675107949,
+    "pe": 14.768303732094664
+   },
+   "Electrical Equipment": {
+    "firms": 146.0,
+    "ev_ebitda": 18.944518722078882,
+    "ev_ebit": 24.339000871638184,
+    "ev_revenue": 2.8141922352549384,
+    "pe": 31.509134046520913
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 17.0,
+    "ev_ebitda": 17.34864326355157,
+    "ev_ebit": 25.203058174621404,
+    "ev_revenue": 2.9981527541014605,
+    "pe": 24.513134505234046
+   },
+   "Electronics (General)": {
+    "firms": 142.0,
+    "ev_ebitda": 17.269244673373926,
+    "ev_ebit": 24.776643331997146,
+    "ev_revenue": 3.245987729409738,
+    "pe": 34.6077138443523
+   },
+   "Engineering/Construction": {
+    "firms": 160.0,
+    "ev_ebitda": 9.711346915639837,
+    "ev_ebit": 14.341804995335528,
+    "ev_revenue": 0.8513967947471853,
+    "pe": 14.86341575572203
+   },
+   "Entertainment": {
+    "firms": 199.0,
+    "ev_ebitda": 22.564817133806724,
+    "ev_ebit": 39.48230899643439,
+    "ev_revenue": 3.586472430428536,
+    "pe": 28.0590116316916
+   },
+   "Environmental & Waste Services": {
+    "firms": 48.0,
+    "ev_ebitda": 10.3746830027146,
+    "ev_ebit": 17.72637634416753,
+    "ev_revenue": 1.167610365405212,
+    "pe": 27.853352239885897
+   },
+   "Farming/Agriculture": {
+    "firms": 46.0,
+    "ev_ebitda": 12.313073079389834,
+    "ev_ebit": 17.609362508783843,
+    "ev_revenue": 1.340344291594316,
+    "pe": 14.314819071823703
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 146.0,
+    "ev_ebitda": 17.012540159424592,
+    "ev_ebit": 20.113245293584306,
+    "ev_revenue": 7.258115754279162,
+    "pe": 7.301935503679771
+   },
+   "Food Processing": {
+    "firms": 173.0,
+    "ev_ebitda": 12.43404956723879,
+    "ev_ebit": 16.37118527013273,
+    "ev_revenue": 1.5637147004285352,
+    "pe": 19.522123422759496
+   },
+   "Food Wholesalers": {
+    "firms": 11.0,
+    "ev_ebitda": 10.570942028323854,
+    "ev_ebit": 22.03164725584228,
+    "ev_revenue": 0.23091893336631075,
+    "pe": 14.75187849077832
+   },
+   "Furn/Home Furnishings": {
+    "firms": 53.0,
+    "ev_ebitda": 9.45266833743719,
+    "ev_ebit": 18.15876724145136,
+    "ev_revenue": 0.690569749276935,
+    "pe": 17.99370211081891
+   },
+   "Green & Renewable Energy": {
+    "firms": 60.0,
+    "ev_ebitda": 11.905945949018024,
+    "ev_ebit": 21.660423953907785,
+    "ev_revenue": 3.5543983435582223,
+    "pe": 12.66444318240487
+   },
+   "Healthcare Products": {
+    "firms": 163.0,
+    "ev_ebitda": 16.997882694587695,
+    "ev_ebit": 24.832640752400845,
+    "ev_revenue": 3.454624859953759,
+    "pe": 33.198758926469935
+   },
+   "Healthcare Support Services": {
+    "firms": 47.0,
+    "ev_ebitda": 12.590145872597809,
+    "ev_ebit": 17.940146549154335,
+    "ev_revenue": 1.2689054547973253,
+    "pe": 21.774592946855478
+   },
+   "Heathcare Information and Technology": {
+    "firms": 89.0,
+    "ev_ebitda": 15.915988357635332,
+    "ev_ebit": 25.26095716546767,
+    "ev_revenue": 3.4964861034996813,
+    "pe": 34.98527765884732
+   },
+   "Homebuilding": {
+    "firms": 36.0,
+    "ev_ebitda": 10.602955922344666,
+    "ev_ebit": 11.092468911621063,
+    "ev_revenue": 1.123495665356565,
+    "pe": 18.879744089281008
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 29.0,
+    "ev_ebitda": 10.226737182900944,
+    "ev_ebit": 23.368459755561535,
+    "ev_revenue": 1.3971491954006727,
+    "pe": 18.843875858801237
+   },
+   "Hotel/Gaming": {
+    "firms": 103.0,
+    "ev_ebitda": 10.91827728653995,
+    "ev_ebit": 14.84577923966828,
+    "ev_revenue": 2.130699140846528,
+    "pe": 15.002127401067355
+   },
+   "Household Products": {
+    "firms": 65.0,
+    "ev_ebitda": 14.699810215137283,
+    "ev_ebit": 16.620562538274616,
+    "ev_revenue": 2.9366485868057093,
+    "pe": 25.8104191094857
+   },
+   "Information Services": {
+    "firms": 6.0,
+    "ev_ebitda": 5.3525165430118316,
+    "ev_ebit": 7.429384938886331,
+    "ev_revenue": 0.6993477820354023,
+    "pe": 8.25253316530713
+   },
+   "Insurance (General)": {
+    "firms": 34.0,
+    "ev_ebitda": 8.066615736868478,
+    "ev_ebit": 7.552715157623994,
+    "ev_revenue": 1.359006494126043,
+    "pe": 14.501717155030045
+   },
+   "Insurance (Life)": {
+    "firms": 15.0,
+    "ev_ebitda": 8.548772951314643,
+    "ev_ebit": 8.08627161172389,
+    "ev_revenue": 1.4986258974177908,
+    "pe": 16.596075672169032
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 19.0,
+    "ev_ebitda": 10.65864735643733,
+    "ev_ebit": 11.204697291956096,
+    "ev_revenue": 2.2991606898197836,
+    "pe": 12.983155814506766
+   },
+   "Investments & Asset Management": {
+    "firms": 338.0,
+    "ev_ebitda": 10.431910573456937,
+    "ev_ebit": 11.163288086488784,
+    "ev_revenue": 4.644570467419909,
+    "pe": 12.643279371541972
+   },
+   "Machinery": {
+    "firms": 210.0,
+    "ev_ebitda": 14.980532406240457,
+    "ev_ebit": 19.048905236946585,
+    "ev_revenue": 2.2576214663535,
+    "pe": 25.797405412862478
+   },
+   "Metals & Mining": {
+    "firms": 118.0,
+    "ev_ebitda": 8.775473366203418,
+    "ev_ebit": 14.791160357007513,
+    "ev_revenue": 1.0969525113776262,
+    "pe": 16.079205432237735
+   },
+   "Office Equipment & Services": {
+    "firms": 20.0,
+    "ev_ebitda": 7.963452347311005,
+    "ev_ebit": 10.851855299969332,
+    "ev_revenue": 0.9373851157894306,
+    "pe": 12.179423199109992
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 12.0,
+    "ev_ebitda": 5.938902078976677,
+    "ev_ebit": 7.75338562252339,
+    "ev_revenue": 1.6565387710095947,
+    "pe": 15.201433103975564
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 83.0,
+    "ev_ebitda": 2.659760553058777,
+    "ev_ebit": 4.545593309874145,
+    "ev_revenue": 1.7771363087903178,
+    "pe": 13.352839451524005
+   },
+   "Oil/Gas Distribution": {
+    "firms": 30.0,
+    "ev_ebitda": 9.501763607759907,
+    "ev_ebit": 15.129535808343068,
+    "ev_revenue": 2.93847801225826,
+    "pe": 11.747625633739753
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 58.0,
+    "ev_ebitda": 5.695293120641159,
+    "ev_ebit": 9.122208459375738,
+    "ev_revenue": 0.6472964733758243,
+    "pe": 12.025835828857842
+   },
+   "Packaging & Container": {
+    "firms": 42.0,
+    "ev_ebitda": 8.344123102873311,
+    "ev_ebit": 16.611543684845948,
+    "ev_revenue": 1.2688793248589076,
+    "pe": 22.172686509003704
+   },
+   "Paper/Forest Products": {
+    "firms": 36.0,
+    "ev_ebitda": 11.126128752443352,
+    "ev_ebit": 23.51386995283484,
+    "ev_revenue": 1.4658577550089902,
+    "pe": 26.813756271833284
+   },
+   "Power": {
+    "firms": 69.0,
+    "ev_ebitda": 8.821247532499953,
+    "ev_ebit": 13.319121847956458,
+    "ev_revenue": 1.9168369822031919,
+    "pe": 17.501099200821827
+   },
+   "Precious Metals": {
+    "firms": 39.0,
+    "ev_ebitda": 7.129200551037636,
+    "ev_ebit": 14.706182471834959,
+    "ev_revenue": 3.1666820070475223,
+    "pe": 22.55103445563247
+   },
+   "Publishing & Newspapers": {
+    "firms": 59.0,
+    "ev_ebitda": 7.520678799329446,
+    "ev_ebit": 12.405574211032972,
+    "ev_revenue": 0.9582654081713938,
+    "pe": 17.432570651096025
+   },
+   "R.E.I.T.": {
+    "firms": 138.0,
+    "ev_ebitda": 18.830894211370666,
+    "ev_ebit": 19.164335905919206,
+    "ev_revenue": 10.074830575250981,
+    "pe": 10.4749587306533
+   },
+   "Real Estate (Development)": {
+    "firms": 61.0,
+    "ev_ebitda": 13.007075463350319,
+    "ev_ebit": 16.552300888948086,
+    "ev_revenue": 1.3550472610563282,
+    "pe": 11.318100995054595
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 45.0,
+    "ev_ebitda": 24.11145035903123,
+    "ev_ebit": 50.86361130968016,
+    "ev_revenue": 8.149734111464422,
+    "pe": 9.501428619617375
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 219.0,
+    "ev_ebitda": 24.54995322387352,
+    "ev_ebit": 25.936542039947728,
+    "ev_revenue": 10.461319101353633,
+    "pe": 10.661627003495175
+   },
+   "Recreation": {
+    "firms": 59.0,
+    "ev_ebitda": 13.51979473255652,
+    "ev_ebit": 19.92246693960709,
+    "ev_revenue": 2.3388629740229843,
+    "pe": 21.057354051444122
+   },
+   "Reinsurance": {
+    "firms": 4.0,
+    "ev_ebitda": 7.606058803850872,
+    "ev_ebit": 4.241177762946812,
+    "ev_revenue": 1.1230102049902935,
+    "pe": 10.88822343053657
+   },
+   "Restaurant/Dining": {
+    "firms": 38.0,
+    "ev_ebitda": 12.149672080153529,
+    "ev_ebit": 16.167001114800943,
+    "ev_revenue": 0.9004280789071801,
+    "pe": 19.785368388968944
+   },
+   "Retail (Automotive)": {
+    "firms": 22.0,
+    "ev_ebitda": 12.355395677302417,
+    "ev_ebit": 17.966216963861786,
+    "ev_revenue": 0.45492110601860825,
+    "pe": 23.719712107397132
+   },
+   "Retail (Building Supply)": {
+    "firms": 26.0,
+    "ev_ebitda": 9.278993946166509,
+    "ev_ebit": 12.32412873706355,
+    "ev_revenue": 0.6934298732867246,
+    "pe": 19.535080459770114
+   },
+   "Retail (Distributors)": {
+    "firms": 117.0,
+    "ev_ebitda": 11.636208179205001,
+    "ev_ebit": 15.20409920230666,
+    "ev_revenue": 1.2976004726421797,
+    "pe": 14.875333334295842
+   },
+   "Retail (General)": {
+    "firms": 31.0,
+    "ev_ebitda": 23.641536693855443,
+    "ev_ebit": 34.16623242441137,
+    "ev_revenue": 1.49072622207596,
+    "pe": 12.073794604163888
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 34.0,
+    "ev_ebitda": 9.732037742962355,
+    "ev_ebit": 15.312662332901017,
+    "ev_revenue": 0.5448438779866371,
+    "pe": 18.662562458553055
+   },
+   "Retail (REITs)": {
+    "firms": 28.0,
+    "ev_ebitda": 15.593395796672734,
+    "ev_ebit": 15.910669378215923,
+    "ev_revenue": 10.047976138956708,
+    "pe": 12.543818401609652
+   },
+   "Retail (Special Lines)": {
+    "firms": 105.0,
+    "ev_ebitda": 14.0634266433686,
+    "ev_ebit": 18.768369312856546,
+    "ev_revenue": 1.5182623840536555,
+    "pe": 24.91353090341859
+   },
+   "Rubber& Tires": {
+    "firms": 10.0,
+    "ev_ebitda": 6.057389333841595,
+    "ev_ebit": 11.271399791772817,
+    "ev_revenue": 0.7291125463967167,
+    "pe": 16.76515008495375
+   },
+   "Semiconductor": {
+    "firms": 36.0,
+    "ev_ebitda": 13.510910030017426,
+    "ev_ebit": 22.992898037374655,
+    "ev_revenue": 3.432697462708842,
+    "pe": 35.126487002407096
+   },
+   "Semiconductor Equip": {
+    "firms": 21.0,
+    "ev_ebitda": 27.93326041746913,
+    "ev_ebit": 31.540052556211815,
+    "ev_revenue": 10.021009589707882,
+    "pe": 38.18380262460446
+   },
+   "Shipbuilding & Marine": {
+    "firms": 65.0,
+    "ev_ebitda": 6.6532869587882155,
+    "ev_ebit": 10.28449565792054,
+    "ev_revenue": 1.026072773912886,
+    "pe": 8.495167736563255
+   },
+   "Shoe": {
+    "firms": 9.0,
+    "ev_ebitda": 18.177470202042755,
+    "ev_ebit": 22.74634974414899,
+    "ev_revenue": 1.8335150376396059,
+    "pe": 33.769496669758034
+   },
+   "Software (Entertainment)": {
+    "firms": 51.0,
+    "ev_ebitda": 17.639602262849827,
+    "ev_ebit": 21.06726039668029,
+    "ev_revenue": 5.414164324407777,
+    "pe": 21.74260505193578
+   },
+   "Software (Internet)": {
+    "firms": 23.0,
+    "ev_ebitda": 9.33647480731999,
+    "ev_ebit": 17.45817135162981,
+    "ev_revenue": 2.377367018117404,
+    "pe": 22.82469442132092
+   },
+   "Software (System & Application)": {
+    "firms": 290.0,
+    "ev_ebitda": 20.854830668930575,
+    "ev_ebit": 25.25019593037846,
+    "ev_revenue": 5.306957292378376,
+    "pe": 31.964767714686502
+   },
+   "Steel": {
+    "firms": 57.0,
+    "ev_ebitda": 8.26880882070412,
+    "ev_ebit": 32.84465368854969,
+    "ev_revenue": 0.547374668152873,
+    "pe": 15.844466293066011
+   },
+   "Telecom (Wireless)": {
+    "firms": 11.0,
+    "ev_ebitda": 8.33248484848485,
+    "ev_ebit": 16.61336971519693,
+    "ev_revenue": 2.17065313799237,
+    "pe": 19.698772043805835
+   },
+   "Telecom. Equipment": {
+    "firms": 50.0,
+    "ev_ebitda": 13.285394702958877,
+    "ev_ebit": 19.495850663826335,
+    "ev_revenue": 1.426326403184723,
+    "pe": 19.359354349547246
+   },
+   "Telecom. Services": {
+    "firms": 62.0,
+    "ev_ebitda": 7.186808798814744,
+    "ev_ebit": 13.659414563676547,
+    "ev_revenue": 2.270302380685817,
+    "pe": 14.61654912519487
+   },
+   "Tobacco": {
+    "firms": 5.0,
+    "ev_ebitda": 9.440814165178725,
+    "ev_ebit": 11.171107808462487,
+    "ev_revenue": 3.4007629893417946,
+    "pe": 21.798981328865956
+   },
+   "Transportation": {
+    "firms": 56.0,
+    "ev_ebitda": 12.604445065420267,
+    "ev_ebit": 17.711665299977508,
+    "ev_revenue": 1.2956722138594634,
+    "pe": 19.638497068054683
+   },
+   "Transportation (Railroads)": {
+    "firms": 8.0,
+    "ev_ebitda": 6.965550704934329,
+    "ev_ebit": 60.27194537426403,
+    "ev_revenue": 1.6281924750978902,
+    "pe": 30.393778069275733
+   },
+   "Trucking": {
+    "firms": 7.0,
+    "ev_ebitda": 9.14722396993555,
+    "ev_ebit": 16.71927070868442,
+    "ev_revenue": 0.6193177291410018,
+    "pe": 15.102650132284905
+   },
+   "Utility (General)": {
+    "firms": 18.0,
+    "ev_ebitda": 7.57794667987031,
+    "ev_ebit": 11.055250812549357,
+    "ev_revenue": 1.3034400841111295,
+    "pe": 13.986422128216356
+   },
+   "Utility (Water)": {
+    "firms": 12.0,
+    "ev_ebitda": 14.661632007813663,
+    "ev_ebit": 23.493728823130795,
+    "ev_revenue": 6.463984730208359,
+    "pe": 25.47506313131313
+   },
+   "Total Market": {
+    "firms": 6560.0,
+    "ev_ebitda": 10.732457089486473,
+    "ev_ebit": 14.611403334379334
+   },
+   "Total Market (without financials)": {
+    "firms": 5757.0,
+    "ev_ebitda": 10.773111221164218,
+    "ev_ebit": 15.100999382026059,
+    "ev_revenue": 1.86178456579602,
+    "pe": 19.155013238628403
+   }
+  },
+  "Global": {
+   "Advertising": {
+    "firms": 419.0,
+    "ev_ebitda": 11.079833641430142,
+    "ev_ebit": 16.45856942463147,
+    "ev_revenue": 1.5220187046906082,
+    "pe": 21.195211068488977
+   },
+   "Aerospace/Defense": {
+    "firms": 319.0,
+    "ev_ebitda": 22.398823127832127,
+    "ev_ebit": 33.084863167071894,
+    "ev_revenue": 3.385246124413623,
+    "pe": 34.06461148965251
+   },
+   "Air Transport": {
+    "firms": 150.0,
+    "ev_ebitda": 9.070637277664346,
+    "ev_ebit": 16.92162740052879,
+    "ev_revenue": 1.39780767934131,
+    "pe": 12.963892718735254
+   },
+   "Apparel": {
+    "firms": 1207.0,
+    "ev_ebitda": 14.048028010549844,
+    "ev_ebit": 17.703043308257335,
+    "ev_revenue": 2.3109205198120835,
+    "pe": 26.229399471491973
+   },
+   "Auto & Truck": {
+    "firms": 165.0,
+    "ev_ebitda": 17.287729349085854,
+    "ev_ebit": 33.70303535892507,
+    "ev_revenue": 1.5038988593371825,
+    "pe": 23.697362595582565
+   },
+   "Auto Parts": {
+    "firms": 797.0,
+    "ev_ebitda": 9.234581285045799,
+    "ev_ebit": 16.773404607297795,
+    "ev_revenue": 0.9601357791579264,
+    "pe": 21.167598952103518
+   },
+   "Bank (Money Center)": {
+    "firms": 604.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 8.915344526636781,
+    "pe": 10.939313385080824
+   },
+   "Banks (Regional)": {
+    "firms": 825.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 6.853213297701307,
+    "pe": 10.521622472108934
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 217.0,
+    "ev_ebitda": 12.21587017546518,
+    "ev_ebit": 14.665541081923488,
+    "ev_revenue": 3.3175622496528163,
+    "pe": 21.914447146691572
+   },
+   "Beverage (Soft)": {
+    "firms": 94.0,
+    "ev_ebitda": 15.969846233550323,
+    "ev_ebit": 19.568469857833357,
+    "ev_revenue": 3.4794284639412982,
+    "pe": 25.792842913236534
+   },
+   "Broadcasting": {
+    "firms": 127.0,
+    "ev_ebitda": 8.470985533530179,
+    "ev_ebit": 12.461419383062184,
+    "ev_revenue": 1.2839663479903904,
+    "pe": 12.6468487991949
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 623.0,
+    "ev_ebitda": null,
+    "ev_ebit": null,
+    "ev_revenue": 6.425086045280601,
+    "pe": 17.196898374977938
+   },
+   "Building Materials": {
+    "firms": 469.0,
+    "ev_ebitda": 12.410490288236952,
+    "ev_ebit": 17.772730860599516,
+    "ev_revenue": 1.8851036615872645,
+    "pe": 20.6523313070133
+   },
+   "Business & Consumer Services": {
+    "firms": 994.0,
+    "ev_ebitda": 14.086673380144674,
+    "ev_ebit": 19.47730673518671,
+    "ev_revenue": 2.038494152735544,
+    "pe": 24.026503046662363
+   },
+   "Cable TV": {
+    "firms": 42.0,
+    "ev_ebitda": 6.577342258822858,
+    "ev_ebit": 12.47474740791351,
+    "ev_revenue": 2.161055912071605,
+    "pe": 6.113570642161092
+   },
+   "Chemical (Basic)": {
+    "firms": 909.0,
+    "ev_ebitda": 13.707313205373254,
+    "ev_ebit": 36.46457577473927,
+    "ev_revenue": 1.4303560409443392,
+    "pe": 26.445251457337328
+   },
+   "Chemical (Diversified)": {
+    "firms": 63.0,
+    "ev_ebitda": 8.654862706456012,
+    "ev_ebit": 16.003235204459298,
+    "ev_revenue": 1.0953319594007704,
+    "pe": 20.081760831373742
+   },
+   "Chemical (Specialty)": {
+    "firms": 952.0,
+    "ev_ebitda": 13.104221203667324,
+    "ev_ebit": 21.132217065343454,
+    "ev_revenue": 2.369147221270728,
+    "pe": 21.943334992560168
+   },
+   "Coal & Related Energy": {
+    "firms": 212.0,
+    "ev_ebitda": 7.963502495488167,
+    "ev_ebit": 12.44827555769511,
+    "ev_revenue": 2.1384940877969125,
+    "pe": 15.477590211914281
+   },
+   "Computer Services": {
+    "firms": 1225.0,
+    "ev_ebitda": 14.621894105031677,
+    "ev_ebit": 18.50678978918463,
+    "ev_revenue": 1.4626915316517466,
+    "pe": 23.124152010182303
+   },
+   "Computers/Peripherals": {
+    "firms": 343.0,
+    "ev_ebitda": 20.176313962525622,
+    "ev_ebit": 26.728441918882766,
+    "ev_revenue": 3.401964501723067,
+    "pe": 30.85398017580284
+   },
+   "Construction Supplies": {
+    "firms": 804.0,
+    "ev_ebitda": 12.309508846975056,
+    "ev_ebit": 18.06629251210746,
+    "ev_revenue": 1.8011433977328009,
+    "pe": 17.501157613387132
+   },
+   "Diversified": {
+    "firms": 329.0,
+    "ev_ebitda": 10.935986179692073,
+    "ev_ebit": 13.877965650418261,
+    "ev_revenue": 2.1426108602457274,
+    "pe": 16.696208756723525
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 1193.0,
+    "ev_ebitda": 16.713925584235497,
+    "ev_ebit": 77.6872538057531,
+    "ev_revenue": 7.941242537185091,
+    "pe": 30.675261326924442
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 1260.0,
+    "ev_ebitda": 13.84795033944487,
+    "ev_ebit": 18.252498342627682,
+    "ev_revenue": 4.396216010054473,
+    "pe": 23.23295685217572
+   },
+   "Education": {
+    "firms": 281.0,
+    "ev_ebitda": 8.96222721383151,
+    "ev_ebit": 12.638623410429103,
+    "ev_revenue": 2.0598126754360035,
+    "pe": 13.454509712217114
+   },
+   "Electrical Equipment": {
+    "firms": 1158.0,
+    "ev_ebitda": 20.85572741582318,
+    "ev_ebit": 31.704509802256045,
+    "ev_revenue": 2.7734521369698855,
+    "pe": 33.52319426946303
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 122.0,
+    "ev_ebitda": 10.741688959550116,
+    "ev_ebit": 16.901404128814693,
+    "ev_revenue": 1.0392607057341356,
+    "pe": 20.261959141719867
+   },
+   "Electronics (General)": {
+    "firms": 1481.0,
+    "ev_ebitda": 18.73319590271263,
+    "ev_ebit": 33.642287848667124,
+    "ev_revenue": 2.228538017319137,
+    "pe": 34.22026917945979
+   },
+   "Engineering/Construction": {
+    "firms": 1390.0,
+    "ev_ebitda": 11.256761786655979,
+    "ev_ebit": 15.732477012202912,
+    "ev_revenue": 0.8331417163904553,
+    "pe": 14.605278350325424
+   },
+   "Entertainment": {
+    "firms": 733.0,
+    "ev_ebitda": 18.651096019779597,
+    "ev_ebit": 32.79646400983268,
+    "ev_revenue": 4.086008084246441,
+    "pe": 27.797708740482708
+   },
+   "Environmental & Waste Services": {
+    "firms": 397.0,
+    "ev_ebitda": 14.735941956636887,
+    "ev_ebit": 24.955856451735265,
+    "ev_revenue": 2.939585935446154,
+    "pe": 27.32038317817763
+   },
+   "Farming/Agriculture": {
+    "firms": 428.0,
+    "ev_ebitda": 12.908282333994162,
+    "ev_ebit": 18.578626634648224,
+    "ev_revenue": 1.22078861958216,
+    "pe": 17.481657868787945
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 1138.0,
+    "ev_ebitda": 43.42140928005367,
+    "ev_ebit": 52.9149409569078,
+    "ev_revenue": 13.715456497959272,
+    "pe": 15.536930427853497
+   },
+   "Food Processing": {
+    "firms": 1450.0,
+    "ev_ebitda": 11.072075959562463,
+    "ev_ebit": 15.460106212089006,
+    "ev_revenue": 1.3434507919660956,
+    "pe": 18.108573641987306
+   },
+   "Food Wholesalers": {
+    "firms": 183.0,
+    "ev_ebitda": 10.430921814187219,
+    "ev_ebit": 16.010708077169035,
+    "ev_revenue": 0.4063924519185299,
+    "pe": 19.803846558817238
+   },
+   "Furn/Home Furnishings": {
+    "firms": 383.0,
+    "ev_ebitda": 10.626401957357944,
+    "ev_ebit": 14.661645402454408,
+    "ev_revenue": 1.1591419602560977,
+    "pe": 14.725723225090155
+   },
+   "Green & Renewable Energy": {
+    "firms": 258.0,
+    "ev_ebitda": 14.174838356803006,
+    "ev_ebit": 23.76529429542548,
+    "ev_revenue": 7.384570471196588,
+    "pe": 24.44708225275077
+   },
+   "Healthcare Products": {
+    "firms": 842.0,
+    "ev_ebitda": 18.549204606694463,
+    "ev_ebit": 28.09761418039386,
+    "ev_revenue": 4.172189416209838,
+    "pe": 30.744547820254926
+   },
+   "Healthcare Support Services": {
+    "firms": 478.0,
+    "ev_ebitda": 11.287496549214437,
+    "ev_ebit": 15.306775306380244,
+    "ev_revenue": 0.49023075724184895,
+    "pe": 20.67743832102167
+   },
+   "Heathcare Information and Technology": {
+    "firms": 430.0,
+    "ev_ebitda": 20.95699362062974,
+    "ev_ebit": 33.85826118783636,
+    "ev_revenue": 5.322439521482191,
+    "pe": 33.16812486571611
+   },
+   "Homebuilding": {
+    "firms": 160.0,
+    "ev_ebitda": 9.429707449467426,
+    "ev_ebit": 11.072664966899424,
+    "ev_revenue": 1.1420542969778964,
+    "pe": 11.825900959212367
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 249.0,
+    "ev_ebitda": 11.887709487104136,
+    "ev_ebit": 17.798320930207474,
+    "ev_revenue": 2.1339760362843805,
+    "pe": 20.73703853720931
+   },
+   "Hotel/Gaming": {
+    "firms": 656.0,
+    "ev_ebitda": 13.86818190370077,
+    "ev_ebit": 22.122563237973843,
+    "ev_revenue": 3.4487041203919846,
+    "pe": 21.921314159104977
+   },
+   "Household Products": {
+    "firms": 588.0,
+    "ev_ebitda": 14.555484890232774,
+    "ev_ebit": 17.738636226195467,
+    "ev_revenue": 2.9023577342007028,
+    "pe": 23.611564937690925
+   },
+   "Information Services": {
+    "firms": 86.0,
+    "ev_ebitda": 10.769732154027876,
+    "ev_ebit": 15.450292918568586,
+    "ev_revenue": 1.8827178508168099,
+    "pe": 20.7336997356591
+   },
+   "Insurance (General)": {
+    "firms": 204.0,
+    "ev_ebitda": 9.002254770293247,
+    "ev_ebit": 8.903954847142833,
+    "ev_revenue": 1.5635385296312037,
+    "pe": 14.79740739015946
+   },
+   "Insurance (Life)": {
+    "firms": 143.0,
+    "ev_ebitda": 7.32719050483297,
+    "ev_ebit": 7.522962961223579,
+    "ev_revenue": 1.3194612032749615,
+    "pe": 11.161465922232573
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 248.0,
+    "ev_ebitda": 7.815288923578121,
+    "ev_ebit": 8.577821890251895,
+    "ev_revenue": 1.3174858318730795,
+    "pe": 10.99681498729305
+   },
+   "Investments & Asset Management": {
+    "firms": 1315.0,
+    "ev_ebitda": 19.002308845120492,
+    "ev_ebit": 16.954572438751413,
+    "ev_revenue": 5.44543410788268,
+    "pe": 19.509642588285434
+   },
+   "Machinery": {
+    "firms": 1553.0,
+    "ev_ebitda": 16.88408979648814,
+    "ev_ebit": 23.606058762209912,
+    "ev_revenue": 2.6137494417994116,
+    "pe": 27.922477227896284
+   },
+   "Metals & Mining": {
+    "firms": 1874.0,
+    "ev_ebitda": 10.69072789917057,
+    "ev_ebit": 15.978244984223554,
+    "ev_revenue": 1.843836632024247,
+    "pe": 21.762356176790767
+   },
+   "Office Equipment & Services": {
+    "firms": 139.0,
+    "ev_ebitda": 9.1443038159521,
+    "ev_ebit": 13.485343836416577,
+    "ev_revenue": 1.0768467034939373,
+    "pe": 17.01940179917054
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 34.0,
+    "ev_ebitda": 6.1816708567061935,
+    "ev_ebit": 9.250182366422518,
+    "ev_revenue": 1.326182060868225,
+    "pe": 15.458653333591494
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 539.0,
+    "ev_ebitda": 4.836568561786052,
+    "ev_ebit": 8.925890687545323,
+    "ev_revenue": 2.588774210580685,
+    "pe": 11.122072067528094
+   },
+   "Oil/Gas Distribution": {
+    "firms": 186.0,
+    "ev_ebitda": 11.782530005913099,
+    "ev_ebit": 17.43060399517669,
+    "ev_revenue": 3.0539573938566664,
+    "pe": 17.919236268576956
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 431.0,
+    "ev_ebitda": 8.83033678983486,
+    "ev_ebit": 14.493304714400686,
+    "ev_revenue": 0.7598678616813682,
+    "pe": 16.427521084591305
+   },
+   "Packaging & Container": {
+    "firms": 438.0,
+    "ev_ebitda": 9.56236673989638,
+    "ev_ebit": 17.04124353827975,
+    "ev_revenue": 1.3795754214035487,
+    "pe": 16.197273212423642
+   },
+   "Paper/Forest Products": {
+    "firms": 271.0,
+    "ev_ebitda": 10.479050222353669,
+    "ev_ebit": 28.66267022415286,
+    "ev_revenue": 1.3043312577076893,
+    "pe": 16.637391976297682
+   },
+   "Power": {
+    "firms": 486.0,
+    "ev_ebitda": 10.100173928212719,
+    "ev_ebit": 16.79084763050131,
+    "ev_revenue": 2.5519559062360764,
+    "pe": 16.17870440308061
+   },
+   "Precious Metals": {
+    "firms": 777.0,
+    "ev_ebitda": 12.736512669240044,
+    "ev_ebit": 17.837739228253213,
+    "ev_revenue": 4.753381526569258,
+    "pe": 25.227321707192786
+   },
+   "Publishing & Newspapers": {
+    "firms": 307.0,
+    "ev_ebitda": 10.231798109248684,
+    "ev_ebit": 16.492230504795497,
+    "ev_revenue": 1.2980663886957393,
+    "pe": 17.646636462441197
+   },
+   "R.E.I.T.": {
+    "firms": 643.0,
+    "ev_ebitda": 19.69582875946651,
+    "ev_ebit": 31.751049384797813,
+    "ev_revenue": 10.834231956782414,
+    "pe": 21.74132414017115
+   },
+   "Real Estate (Development)": {
+    "firms": 895.0,
+    "ev_ebitda": 14.081809927678158,
+    "ev_ebit": 40.1909309194856,
+    "ev_revenue": 2.0824973941586102,
+    "pe": 12.389859991850939
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 312.0,
+    "ev_ebitda": 15.016439100015704,
+    "ev_ebit": 22.456563378408056,
+    "ev_revenue": 3.785734191005333,
+    "pe": 16.90902721909987
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 752.0,
+    "ev_ebitda": 18.46448433542004,
+    "ev_ebit": 22.198187805969134,
+    "ev_revenue": 4.149271620392574,
+    "pe": 14.465928603910365
+   },
+   "Recreation": {
+    "firms": 332.0,
+    "ev_ebitda": 11.441176119853257,
+    "ev_ebit": 19.905470428537026,
+    "ev_revenue": 2.0375794169216057,
+    "pe": 21.422258766217794
+   },
+   "Reinsurance": {
+    "firms": 32.0,
+    "ev_ebitda": 7.91825806910534,
+    "ev_ebit": 5.315568476665034,
+    "ev_revenue": 1.0504612103592934,
+    "pe": 10.548107046770879
+   },
+   "Restaurant/Dining": {
+    "firms": 410.0,
+    "ev_ebitda": 16.596544444347053,
+    "ev_ebit": 27.876632058383535,
+    "ev_revenue": 2.4732234030954965,
+    "pe": 29.40771004504283
+   },
+   "Retail (Automotive)": {
+    "firms": 212.0,
+    "ev_ebitda": 12.282330260020291,
+    "ev_ebit": 17.56290961731483,
+    "ev_revenue": 0.8779024077303554,
+    "pe": 20.421879752622036
+   },
+   "Retail (Building Supply)": {
+    "firms": 121.0,
+    "ev_ebitda": 13.481950418489197,
+    "ev_ebit": 18.19498298108233,
+    "ev_revenue": 1.909106375749557,
+    "pe": 21.611198064921076
+   },
+   "Retail (Distributors)": {
+    "firms": 1079.0,
+    "ev_ebitda": 14.4145828448941,
+    "ev_ebit": 19.444777167355095,
+    "ev_revenue": 0.9714873432401605,
+    "pe": 16.656772370590932
+   },
+   "Retail (General)": {
+    "firms": 252.0,
+    "ev_ebitda": 17.096735631135832,
+    "ev_ebit": 30.665896199902637,
+    "ev_revenue": 1.932230896170613,
+    "pe": 29.726290927711016
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 215.0,
+    "ev_ebitda": 10.342816737252068,
+    "ev_ebit": 17.8028409483595,
+    "ev_revenue": 0.6677380811373366,
+    "pe": 21.945305245559254
+   },
+   "Retail (REITs)": {
+    "firms": 113.0,
+    "ev_ebitda": 16.763791528538736,
+    "ev_ebit": 21.14748926434133,
+    "ev_revenue": 11.50206315471085,
+    "pe": 21.0929720255233
+   },
+   "Retail (Special Lines)": {
+    "firms": 649.0,
+    "ev_ebitda": 13.109713328023139,
+    "ev_ebit": 19.337395786161547,
+    "ev_revenue": 1.4949799924145044,
+    "pe": 25.1722376866493
+   },
+   "Rubber& Tires": {
+    "firms": 91.0,
+    "ev_ebitda": 6.817684759642478,
+    "ev_ebit": 12.123346855141962,
+    "ev_revenue": 0.8990840662030828,
+    "pe": 15.593716144974312
+   },
+   "Semiconductor": {
+    "firms": 675.0,
+    "ev_ebitda": 26.976543476676436,
+    "ev_ebit": 38.24251439073223,
+    "ev_revenue": 10.621894238291468,
+    "pe": 40.351642002247445
+   },
+   "Semiconductor Equip": {
+    "firms": 391.0,
+    "ev_ebitda": 25.66213960211013,
+    "ev_ebit": 32.99726451885536,
+    "ev_revenue": 6.9400795375132756,
+    "pe": 36.723035697120736
+   },
+   "Shipbuilding & Marine": {
+    "firms": 359.0,
+    "ev_ebitda": 7.474116154633957,
+    "ev_ebit": 10.974488436518177,
+    "ev_revenue": 1.616065969453053,
+    "pe": 9.524351567940426
+   },
+   "Shoe": {
+    "firms": 84.0,
+    "ev_ebitda": 14.66784277019671,
+    "ev_ebit": 19.56630235116958,
+    "ev_revenue": 1.7476230502879,
+    "pe": 25.025901573888817
+   },
+   "Software (Entertainment)": {
+    "firms": 298.0,
+    "ev_ebitda": 21.4288117410939,
+    "ev_ebit": 26.066702546734756,
+    "ev_revenue": 8.328991136213514,
+    "pe": 28.345896178316462
+   },
+   "Software (Internet)": {
+    "firms": 150.0,
+    "ev_ebitda": 40.55071889794711,
+    "ev_ebit": 104.42991508872967,
+    "ev_revenue": 7.728498123638001,
+    "pe": 60.25395658825491
+   },
+   "Software (System & Application)": {
+    "firms": 1532.0,
+    "ev_ebitda": 24.639465121107065,
+    "ev_ebit": 33.19339627195448,
+    "ev_revenue": 9.912802757717099,
+    "pe": 37.36132152143501
+   },
+   "Steel": {
+    "firms": 719.0,
+    "ev_ebitda": 8.99375202753227,
+    "ev_ebit": 18.369667213951505,
+    "ev_revenue": 0.9491330627667011,
+    "pe": 17.994916445855438
+   },
+   "Telecom (Wireless)": {
+    "firms": 101.0,
+    "ev_ebitda": 8.424129392830098,
+    "ev_ebit": 16.524688335616098,
+    "ev_revenue": 2.607189379129544,
+    "pe": 14.12535661401751
+   },
+   "Telecom. Equipment": {
+    "firms": 437.0,
+    "ev_ebitda": 24.950975209490192,
+    "ev_ebit": 34.43393810986509,
+    "ev_revenue": 4.106000735586163,
+    "pe": 35.90351934442238
+   },
+   "Telecom. Services": {
+    "firms": 283.0,
+    "ev_ebitda": 7.054086222833386,
+    "ev_ebit": 13.704725917404614,
+    "ev_revenue": 2.2630077844458714,
+    "pe": 11.745508722592753
+   },
+   "Tobacco": {
+    "firms": 48.0,
+    "ev_ebitda": 11.996607921625035,
+    "ev_ebit": 13.573941984098196,
+    "ev_revenue": 4.446776627478958,
+    "pe": 19.220769483336547
+   },
+   "Transportation": {
+    "firms": 451.0,
+    "ev_ebitda": 11.1838533241064,
+    "ev_ebit": 17.935603791439455,
+    "ev_revenue": 1.318488523602003,
+    "pe": 15.114370243251209
+   },
+   "Transportation (Railroads)": {
+    "firms": 54.0,
+    "ev_ebitda": 10.935332135748723,
+    "ev_ebit": 15.895816902878812,
+    "ev_revenue": 3.7779635233455604,
+    "pe": 16.669316468068097
+   },
+   "Trucking": {
+    "firms": 130.0,
+    "ev_ebitda": 9.612106472581209,
+    "ev_ebit": 19.425430733092426,
+    "ev_revenue": 1.5056926980189795,
+    "pe": 28.363143226025908
+   },
+   "Utility (General)": {
+    "firms": 52.0,
+    "ev_ebitda": 10.79665716175252,
+    "ev_ebit": 16.77322715552353,
+    "ev_revenue": 2.54379132105459,
+    "pe": 18.63101257678394
+   },
+   "Utility (Water)": {
+    "firms": 106.0,
+    "ev_ebitda": 11.893866658724095,
+    "ev_ebit": 17.673806782188773,
+    "ev_revenue": 4.762558110589225,
+    "pe": 16.810890970060527
+   },
+   "Total Market": {
+    "firms": 48156.0,
+    "ev_ebitda": 14.735093271131959,
+    "ev_ebit": 21.711350238108253,
+    "ev_revenue": 2.8171081882790276,
+    "pe": 20.250295603918172
+   },
+   "Total Market (without financials)": {
+    "firms": 43056.0,
+    "ev_ebitda": 13.697248529324332,
+    "ev_ebit": 20.826400832535036,
+    "ev_revenue": 2.3303940540541204,
+    "pe": 23.2662539587704
+   }
+  }
  }
 }

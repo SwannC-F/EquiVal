@@ -48,7 +48,9 @@ HEAD_FILL = PatternFill("solid", fgColor=BAND)
 # name in the workbook → (assumption key, label, number format)
 INPUTS: list[tuple[str, str, str, str]] = [
     ("Revenue_LTM", "revenue", "Revenue, last twelve months", NUM),
-    ("EBIT_LTM", "operating_income", "Operating income, last twelve months", NUM),
+    ("EBIT_LTM", "operating_income", "Operating income, last twelve months, as reported", NUM),
+    ("Leases", "leases", "Lease liability, included in debt", NUM),
+    ("Lease_Adjust", "lease_adjustment", "Add lease interest back to operating income (1 = yes, US GAAP)", "0"),
     ("Capital_LTM", "invested_capital", "Invested capital", NUM),
     ("Growth_Y1", "growth_next_year", "Revenue growth, year 1", PCT),
     ("Growth_Y2to5", "growth_years_2_5", "Revenue growth, years 2-5", PCT),
@@ -183,8 +185,8 @@ def _dcf(wb: Workbook) -> None:
     base = 2
     ws.cell(R["Year"], base, 0)
     ws.cell(R["Revenue"], base, "=Revenue_LTM")
-    ws.cell(R["Operating income"], base, "=EBIT_LTM")
-    ws.cell(R["Operating margin"], base, "=EBIT_LTM/Revenue_LTM")
+    ws.cell(R["Operating income"], base, "=EBIT_LTM+Leases*Kd_PreTax*Lease_Adjust")
+    ws.cell(R["Operating margin"], base, f"={ref('Operating income', base)}/Revenue_LTM")
     ws.cell(R["Loss carried forward, end"], base, "=NOL_Start")
     ws.cell(R["Invested capital"], base, "=Capital_LTM")
     ws.cell(R["Discount factor"], base, 1)
