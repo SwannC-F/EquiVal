@@ -89,7 +89,7 @@ export const SOURCE_LABEL: Record<string, string> = {
   reported: 'Reported',
   market: 'Market',
   derived: 'Derived',
-  reference: 'Damodaran',
+  reference: 'Reference data',
   default: 'Convention',
   user: 'You',
 }
