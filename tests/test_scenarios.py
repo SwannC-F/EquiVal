@@ -59,3 +59,25 @@ def test_monte_carlo_stays_between_the_stories(rich: Snapshot) -> None:
     mc = analysis.monte_carlo(case.drivers, case.bridge, analysis.scenario_distributions(out["drivers"]), n=4000)
     assert out["values"]["bear"]["value_per_share"] <= mc["percentiles"]["p5"]
     assert mc["percentiles"]["p95"] <= out["values"]["bull"]["value_per_share"]
+
+
+def test_scenarios_sheet_in_the_export(rich: Snapshot) -> None:
+    import io
+
+    import openpyxl
+
+    from equival.report.excel import workbook
+
+    case = build(rich)
+    out = scenarios(case, {"bull.target_margin": 0.30})
+    ws = openpyxl.load_workbook(io.BytesIO(workbook(case, stories=out)))["Scenarios"]
+    labels = [ws.cell(r, 1).value for r in range(5, 10)]
+    assert labels[:4] == [
+        "Revenue growth, next year",
+        "Revenue growth, years 2-5",
+        "Target operating margin",
+        "Sales to capital",
+    ]
+    assert ws.cell(7, 5).value == pytest.approx(0.30)
+    assert str(ws.cell(7, 6).value).startswith("user")
+    assert ws.cell(9, 5).value == pytest.approx(out["values"]["bull"]["value_per_share"])

@@ -333,7 +333,48 @@ def _static(wb: Workbook, title: str, note: str, table: list[list[Any]], fmt: st
     _widths(ws, {**widths, "A": 22.0})
 
 
-def workbook(case: Case, sensitivity: dict[str, Any] | None = None) -> bytes:
+STORY_ROWS = [
+    ("growth_next_year", "Revenue growth, next year", PCT),
+    ("growth_years_2_5", "Revenue growth, years 2-5", PCT),
+    ("target_margin", "Target operating margin", PCT),
+    ("sales_to_capital_1_5", "Sales to capital", NUM2),
+]
+
+
+def _stories(wb: Workbook, stories: dict[str, Any]) -> None:
+    ws = wb.create_sheet("Scenarios")
+    ws["A1"], ws["A1"].font = "Three stories", TITLE
+    ws["A2"] = (
+        "Bear and bull edges from the data (analyst ranges, worst and best reported years); the cost of capital "
+        "is held. Values computed by EquiVal for the inputs as exported; this sheet does not recalculate."
+    )
+    ws["A2"].font = NOTE
+    for letter, text in zip(
+        "ABCDEF", ("Driver", "Bear", "Bear source", "Your case", "Bull", "Bull source"), strict=True
+    ):
+        c = ws[f"{letter}4"]
+        c.value, c.font, c.fill, c.border = text, H, HEAD_FILL, THIN
+    row = 5
+    for key, label, fmt in STORY_ROWS:
+        d = stories["drivers"].get(key)
+        if d is None:
+            continue
+        ws.cell(row, 1, label).font = CALC
+        for col, value in ((2, d["bear"]["value"]), (4, d["base"]), (5, d["bull"]["value"])):
+            c = ws.cell(row, col, value)
+            c.number_format, c.font = fmt, CALC
+        for col, edge in ((3, d["bear"]), (6, d["bull"])):
+            c = ws.cell(row, col, f"{edge['source']}: {edge['note']}")
+            c.font, c.data_type = NOTE, "s"
+        row += 1
+    ws.cell(row, 1, "Value per share").font = H
+    for col, name in ((2, "bear"), (4, "base"), (5, "bull")):
+        c = ws.cell(row, col, stories["values"][name].get("value_per_share"))
+        c.number_format, c.font, c.border = NUM2, H, TOP
+    _widths(ws, {"A": 30.0, "B": 12.0, "C": 60.0, "D": 12.0, "E": 12.0, "F": 60.0})
+
+
+def workbook(case: Case, sensitivity: dict[str, Any] | None = None, stories: dict[str, Any] | None = None) -> bytes:
     wb = Workbook()
     _inputs(wb, case)
     _wacc(wb)
@@ -349,6 +390,8 @@ def workbook(case: Case, sensitivity: dict[str, Any] | None = None) -> bytes:
             [header, *body],
             NUM2,
         )
+    if stories:
+        _stories(wb, stories)
     # Cost of capital years 1-5 follows the inputs unless the user fixed it in EquiVal.
     if case.assumptions["wacc_initial"].source == "user":
         ws = wb["Cost of capital"]

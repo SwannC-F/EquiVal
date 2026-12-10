@@ -42,6 +42,9 @@ MAX_GROWTH_2_5 = 0.25
 # A convention, not data: an industry average over fewer firms than this, in the company's home
 # region, is noise; the global average is used instead.
 MIN_INDUSTRY_FIRMS = 20
+# A convention, not data: a ratio whose highest reported year is within 1.5 times its lowest is
+# steady enough to carry forward, however high or low it is.
+STEADY_RATIO_SPREAD = 1.5
 SMALL_FIRM_MARKET_CAP_USD = 5e9  # Damodaran's split between his "large" and "small" rating tables
 # A convention, not data: Yahoo gives no accounting standard, so a US domicile stands for US GAAP.
 # Under US GAAP the whole operating lease cost stays in operating income; under IFRS 16 it is
@@ -375,7 +378,22 @@ def build(
         "year the target margin is reached",
     )
 
-    if invested > 0 and 0.2 <= revenue / invested <= 10:
+    # The company's own ratio when its record is steady: a retailer paid before it pays its
+    # suppliers (Costco: 13) is not an outlier to replace by its industry's (2.7).
+    past = [
+        r["sales_to_capital"]
+        for r in track_record(snap.history, lease_interest and coc.pre_tax_cost_of_debt)["rows"]
+        if r["sales_to_capital"] is not None
+    ]
+    if len(past) >= 3 and max(past) / min(past) <= STEADY_RATIO_SPREAD:
+        years = [h["year"][:4] for h in snap.history if h.get("revenue")]
+        s2c = Sourced(
+            sum(past) / len(past),
+            Source.DERIVED,
+            f"average revenue / invested capital, {years[0]}-{years[-1]}, steady between "
+            f"{min(past):.2f} and {max(past):.2f} ({group} average: {ind['sales_to_capital']:.2f})",
+        )
+    elif invested > 0 and 0.2 <= revenue / invested <= 10:
         s2c = Sourced(
             revenue / invested,
             Source.DERIVED,

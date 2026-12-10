@@ -37,10 +37,11 @@ def main(argv: list[str] | None = None) -> int:
     case = build(snapshot(args.ticker), overrides)
 
     if args.command == "export":
+        from equival.build import scenarios
         from equival.report.excel import workbook
 
         out = args.output or Path(f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx")
-        out.write_bytes(workbook(case))
+        out.write_bytes(workbook(case, stories=scenarios(case, overrides)))
         print(out)
         return 0
 
