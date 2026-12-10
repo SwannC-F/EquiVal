@@ -52,6 +52,8 @@ equival value AAPL --set growth_years_2_5=0.06       # with your own story
 equival export NVDA -o nvda.xlsx                     # the live Excel model
 ```
 
+With Docker, `docker build -t equival . && docker run -p 8000:8000 equival` runs the same image Render deploys (`render.yaml`: New → Blueprint on render.com, pick the repository).
+
 During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run dev` in `web/`; Vite proxies `/api` to port 8000.
 
 No API key is needed: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
