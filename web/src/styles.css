@@ -567,6 +567,17 @@ tr.muted td {
   color: var(--ink-3);
 }
 
+td.actual,
+th.actual {
+  color: var(--ink-2);
+  background: var(--rule-2);
+}
+
+td.actual.last,
+th.actual.last {
+  border-right: 1px solid var(--ink-3);
+}
+
 td.terminal,
 th.terminal {
   background: var(--rule-2);

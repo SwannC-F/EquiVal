@@ -26,6 +26,7 @@ Personal project, started in September 2025 during my first year at EPITA and re
 
 **Questions an investor asks of a valuation:**
 
+- *Is the story credible?* The last four reported years sit next to the forecast, in the same terms: growth, margin, tax rate, sales-to-capital and return on capital, with the gap to each of your assumptions.
 - *What does the price already assume?* A reverse DCF solves for the growth, margin, sales-to-capital or cost of capital that lands exactly on the market price.
 - *What moves the value?* A tornado chart, a two-way sensitivity grid on any pair of drivers, and a 10,000-scenario Monte Carlo.
 - *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures.
@@ -58,7 +59,9 @@ During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run 
 
 No API key is needed locally: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
 
-Yahoo refuses most requests that come from cloud servers. A deployment therefore reads the same Yahoo data through [API Dojo on RapidAPI](https://rapidapi.com/apidojo/api/yahoo-finance1): set `EQUIVAL_DATA_SOURCE=rapidapi` and `RAPIDAPI_KEY`. The free plan allows 500 requests a month; a new company costs two, and answers are cached for six hours. Peer suggestions are not available through it, so you type the peers.
+Yahoo refuses most requests that come from cloud servers. A deployment therefore reads the same Yahoo data through [API Dojo on RapidAPI](https://rapidapi.com/apidojo/api/yahoo-finance1): set `EQUIVAL_DATA_SOURCE=rapidapi` and `RAPIDAPI_KEY`. The free plan allows 500 requests a month; a new company costs two or three. Peer suggestions are not available through it, so you type the peers.
+
+Answers are kept so they are not asked twice: statements for a week, prices and consensus for six hours. Render's free plan wipes memory and disk when the service sleeps, so a deployment keeps them in [Upstash Redis](https://upstash.com) (set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Locally, `EQUIVAL_CACHE_DIR` keeps them in a folder instead.
 
 ## How it is built
 
@@ -70,9 +73,12 @@ equival/
     analysis.py    reverse DCF, sensitivity, tornado, Monte Carlo
     lbo.py         buyout model
     comps.py       trading comparables
+    history.py     the track record, in the forecast's own terms
     provenance.py  a value and where it came from
   data/
     yahoo.py       statements, quotes, consensus (yfinance), ECB euro yield
+    rapidapi.py    the same Yahoo data through API Dojo, for servers Yahoo refuses
+    store.py       answers kept across restarts: Upstash Redis, a folder, or memory
     industries.py  Yahoo industry → Damodaran industry group
     damodaran.json dated snapshot of Damodaran's datasets
   build.py       turns a company snapshot into a case: the default rule for every assumption

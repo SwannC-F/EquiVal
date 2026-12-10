@@ -1,0 +1,78 @@
+"""The company's track record, in the same terms as the story the DCF tells about its future.
+
+Every forecast driver has a past counterpart: revenue growth, operating margin, tax rate,
+sales-to-capital and return on capital. Putting them side by side is the quickest way to see
+whether an assumption extends the record or breaks with it.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def _ratio(a: float | None, b: float | None) -> float | None:
+    if a is None or b is None or b == 0:
+        return None
+    return a / b
+
+
+def track_record(history: list[dict[str, Any]]) -> dict[str, Any]:
+    """Year-by-year ratios (oldest first) and their averages over the period."""
+    rows: list[dict[str, Any]] = []
+    prev: dict[str, Any] | None = None
+    for h in history:
+        revenue = h.get("revenue")
+        ebit = h.get("operating_income")
+        pretax, tax = h.get("pretax_income"), h.get("tax_provision")
+        tax_rate = _ratio(tax, pretax) if pretax and pretax > 0 else None
+        equity, debt, cash = h.get("book_equity"), h.get("debt") or 0.0, h.get("cash") or 0.0
+        capital = equity + debt - cash if equity is not None else None
+        nopat = ebit * (1 - min(max(tax_rate, 0.0), 1.0)) if ebit is not None and tax_rate is not None else None
+        growth = None
+        if prev and prev.get("revenue") and revenue is not None:
+            growth = revenue / prev["revenue"] - 1
+        rows.append(
+            {
+                "year": h["year"],
+                "revenue": revenue,
+                "growth": growth,
+                "operating_income": ebit,
+                "margin": _ratio(ebit, revenue),
+                "tax_rate": tax_rate,
+                "invested_capital": capital,
+                "sales_to_capital": _ratio(revenue, capital) if capital and capital > 0 else None,
+                "roic": _ratio(nopat, capital) if capital and capital > 0 else None,
+            }
+        )
+        prev = h
+
+    def mean(key: str) -> float | None:
+        values = [r[key] for r in rows if r[key] is not None]
+        return sum(values) / len(values) if values else None
+
+    first = next((r for r in rows if r["revenue"]), None)
+    last = next((r for r in reversed(rows) if r["revenue"]), None)
+    cagr = None
+    if first and last and first is not last and first["revenue"] > 0 and last["revenue"] > 0:
+        years = rows.index(last) - rows.index(first)
+        cagr = (last["revenue"] / first["revenue"]) ** (1 / years) - 1
+
+    # The model's sales-to-capital is incremental: extra revenue per extra unit of capital.
+    incremental = None
+    if first and last and first is not last:
+        d_capital = (last["invested_capital"] or 0) - (first["invested_capital"] or 0)
+        if first["invested_capital"] is not None and last["invested_capital"] is not None and d_capital > 0:
+            incremental = (last["revenue"] - first["revenue"]) / d_capital
+
+    return {
+        "rows": rows,
+        "summary": {
+            "years": len(rows),
+            "revenue_cagr": cagr,
+            "average_margin": mean("margin"),
+            "average_tax_rate": mean("tax_rate"),
+            "average_sales_to_capital": mean("sales_to_capital"),
+            "incremental_sales_to_capital": incremental,
+            "average_roic": mean("roic"),
+        },
+    }
