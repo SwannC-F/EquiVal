@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
-import { api, type CaseRequest, type CompsResponse, type TrackRow, type Implied, type LBOResponse, type MonteCarlo, type Sensitivity, type ValueResponse } from './api'
+import { useEffect, useRef, useState } from 'react'
+import { api, type CaseRequest, type CompsResponse, type TrackRow, type Implied, type LBOResponse, type MonteCarlo, type Scenarios, type Sensitivity, type Sourced, type ValueResponse } from './api'
 import { Histogram, ProjectionChart, Tornado } from './charts'
 import { axisText, heatColor } from './heat'
-import { money, num, pct, show } from './format'
+import { editable, money, num, parse, pct, show, type Kind } from './format'
 import { DRIVER_KIND, DRIVER_LABEL } from './model'
+import { Mark, type ShowTip } from './Story'
 
 /** Fetch something that depends on the case, cancel it when the case changes. */
 function useCase<T>(req: CaseRequest, load: (r: CaseRequest, s: AbortSignal) => Promise<T>, extra = ''): { data: T | null; error: string | null; busy: boolean } {
@@ -430,7 +431,75 @@ const AXES = [
   ['sales_to_capital_1_5', 'Sales to capital'],
 ] as const
 
-export function RiskTab({ req, v, mc }: { req: CaseRequest; v: ValueResponse; mc: MonteCarlo | null }) {
+const STORY_ROWS: [string, string, Kind][] = [
+  ['growth_next_year', 'Revenue growth, next year', 'pct'],
+  ['growth_years_2_5', 'Revenue growth, years 2–5', 'pct'],
+  ['target_margin', 'Target operating margin', 'pct'],
+  ['sales_to_capital_1_5', 'Sales to capital', 'ratio'],
+]
+
+function EdgeCell({ s, kind, label, onSet, onReset, onTip }: { s: Sourced; kind: Kind; label: string; onSet: (v: number) => void; onReset: () => void; onTip: ShowTip }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  // What the cell showed when it took focus: leaving it untouched must not write that back,
+  // or a value that changed meanwhile (a refetch in flight) would be overwritten.
+  const shown = useRef<string | null>(null)
+  const commit = () => {
+    if (draft == null) return
+    if (draft === shown.current) {
+      setDraft(null)
+      return
+    }
+    const v = parse(draft, kind)
+    setDraft(null)
+    if (v != null && Math.abs(v - s.value) > 1e-12) onSet(v)
+  }
+  return (
+    <td className="edge">
+      <Mark s={s} onTip={onTip} label={label} />
+      <input
+        aria-label={label}
+        className={`cell${s.source === 'user' ? ' user' : ''}`}
+        value={draft ?? show(s.value, kind)}
+        onFocus={(e) => {
+          shown.current = editable(s.value, kind)
+          setDraft(shown.current)
+          requestAnimationFrame(() => e.target.select())
+        }}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+          if (e.key === 'Escape') {
+            setDraft(null)
+            ;(e.target as HTMLInputElement).blur()
+          }
+        }}
+        inputMode="decimal"
+        spellCheck={false}
+      />
+      {s.source === 'user' && (
+        <button className="reset" onClick={onReset} title="Back to the edge the data gives">
+          reset
+        </button>
+      )}
+    </td>
+  )
+}
+
+export function RiskTab({
+  req,
+  v,
+  mc,
+  onTip,
+  onSet,
+}: {
+  req: CaseRequest
+  v: ValueResponse
+  mc: MonteCarlo | null
+  onTip: ShowTip
+  onSet: (key: string, value: number | null) => void
+}) {
+  const stories = useCase<Scenarios>(req, api.scenarios)
   const [x, setX] = useState<string>('wacc')
   const [y, setY] = useState<string>('terminal_growth')
   const sens = useCase<Sensitivity>(req, (r, s) => api.sensitivity({ ...r, x, y }, s), x + y)
@@ -495,8 +564,73 @@ export function RiskTab({ req, v, mc }: { req: CaseRequest; v: ValueResponse; mc
       </Section>
 
       <Section
-        title="Ten thousand versions of your story"
-        sub="Growth, target margin, sales to capital and cost of capital drawn at random around your case. The spread is how wrong the point estimate could reasonably be."
+        title="Three stories"
+        sub="The bear and bull edges come from the data: the analysts' lowest and highest revenue estimates, the company's worst and best years. Hover a mark for its source, type to change an edge. The cost of capital stays as in your case; the grid above moves it."
+      >
+        {stories.error && <p className="error">{stories.error}</p>}
+        {stories.data && (
+          <div className={`table-wrap${stories.busy ? ' busy' : ''}`}>
+            <table className="stories">
+              <thead>
+                <tr>
+                  <th />
+                  <th>Bear</th>
+                  <th>Your case</th>
+                  <th>Bull</th>
+                </tr>
+              </thead>
+              <tbody>
+                {STORY_ROWS.map(([key, label, kind]) => {
+                  const row = stories.data!.drivers[key]
+                  if (!row) return null
+                  return (
+                    <tr key={key}>
+                      <td>{label}</td>
+                      {(['bear', 'base', 'bull'] as const).map((name) =>
+                        name === 'base' ? (
+                          <td key={name} className="base">
+                            {show(row.base, kind)}
+                          </td>
+                        ) : (
+                          <EdgeCell
+                            key={name}
+                            s={row[name]}
+                            kind={kind}
+                            label={`${label}, ${name}`}
+                            onSet={(x) => onSet(`${name}.${key}`, x)}
+                            onReset={() => onSet(`${name}.${key}`, null)}
+                            onTip={onTip}
+                          />
+                        ),
+                      )}
+                    </tr>
+                  )
+                })}
+                <tr className="total">
+                  <td>Value per share</td>
+                  {(['bear', 'base', 'bull'] as const).map((name) => (
+                    <td key={name} title={stories.data!.values[name]?.message}>
+                      {num(stories.data!.values[name]?.value_per_share)}
+                    </td>
+                  ))}
+                </tr>
+                <tr className="muted">
+                  <td>Against today's price</td>
+                  {(['bear', 'base', 'bull'] as const).map((name) => {
+                    const x = stories.data!.values[name]?.value_per_share
+                    return <td key={name}>{x == null || !price ? '–' : `${x >= price ? '+' : '−'}${pct(Math.abs(x / price - 1), 0)}`}</td>
+                  })}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+        {stories.busy && !stories.data && <p className="loading">Reading the analysts' ranges…</p>}
+      </Section>
+
+      <Section
+        title="Ten thousand draws between the two stories"
+        sub="Each driver is drawn on its own between its bear and bull edge, most often near your case. The spread shows how far the evidence lets the value move; it is not a probability of anything."
       >
         {mc ? (
           <>
@@ -509,11 +643,11 @@ export function RiskTab({ req, v, mc }: { req: CaseRequest; v: ValueResponse; mc
                 Middle half <b>{num(mc.percentiles.p25)}</b> to <b>{num(mc.percentiles.p75)}</b>
               </span>
               <span>
-                90 % of outcomes <b>{num(mc.percentiles.p5)}</b> to <b>{num(mc.percentiles.p95)}</b>
+                90 % of draws <b>{num(mc.percentiles.p5)}</b> to <b>{num(mc.percentiles.p95)}</b>
               </span>
               {mc.probability_above_price != null && (
                 <span>
-                  Worth more than the price in <b>{pct(mc.probability_above_price, 0)}</b> of cases
+                  Above today's price in <b>{pct(mc.probability_above_price, 0)}</b> of draws
                 </span>
               )}
             </div>
