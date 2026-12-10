@@ -1,0 +1,64 @@
+"""Command line: `equival value MC.PA`, `equival export MC.PA`, `equival serve`."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="equival", description="Intrinsic valuation with sourced assumptions.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    v = sub.add_parser("value", help="value a ticker and print the case")
+    v.add_argument("ticker")
+    v.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override an assumption")
+    e = sub.add_parser("export", help="write the live Excel model")
+    e.add_argument("ticker")
+    e.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    e.add_argument("-o", "--output", type=Path)
+    s = sub.add_parser("serve", help="run the web app")
+    s.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args(argv)
+
+    if args.command == "serve":
+        import uvicorn
+
+        uvicorn.run("equival.api.main:app", port=args.port)
+        return 0
+
+    from equival.build import build
+    from equival.data.yahoo import snapshot
+
+    overrides = {}
+    for item in args.set:
+        key, _, raw = item.partition("=")
+        overrides[key.strip()] = float(raw)
+    case = build(snapshot(args.ticker), overrides)
+
+    if args.command == "export":
+        from equival.report.excel import workbook
+
+        out = args.output or Path(f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx")
+        out.write_bytes(workbook(case))
+        print(out)
+        return 0
+
+    val = case.valuation()
+    cur = case.snapshot.financial_currency
+    print(f"{case.snapshot.name} ({case.snapshot.ticker}), {case.industry}")
+    print(f"  value per share  {val.value_per_share:>12,.2f} {cur}")
+    if val.price:
+        print(f"  price            {val.price:>12,.2f} {cur}   ({val.upside:+.1%})")
+    print(f"  terminal share   {val.terminal_share:>12.0%}")
+    print()
+    width = max(len(k) for k in case.assumptions)
+    for key, sourced in case.assumptions.items():
+        print(f"  {key:<{width}}  {sourced.value:>16,.4f}  {sourced.source:<9}  {sourced.note}")
+    for check in [*case.notes, *val.checks]:
+        print(f"! {check['message']}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

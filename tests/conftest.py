@@ -1,0 +1,55 @@
+"""A company invented for the tests, so that nothing here touches the network."""
+
+import pytest
+
+from equival import build as build_module
+from equival.core.provenance import Source, Sourced
+from equival.data.yahoo import Snapshot
+
+
+def _r(v: float, note: str = "fixture") -> Sourced:
+    return Sourced(v, Source.REPORTED, note)
+
+
+@pytest.fixture
+def snap() -> Snapshot:
+    return Snapshot(
+        ticker="TEST",
+        name="Test Industries",
+        currency="USD",
+        financial_currency="USD",
+        country="United States",
+        sector="Industrials",
+        industry="Specialty Industrial Machinery",
+        summary="",
+        as_of="2026-09-30",
+        fields={
+            "revenue": _r(10_000.0),
+            "operating_income": _r(1_500.0),
+            "interest_expense": _r(150.0),
+            "tax_provision": _r(300.0),
+            "pretax_income": _r(1_350.0),
+            "net_income": _r(1_050.0),
+            "ebitda": _r(2_000.0),
+            "debt": _r(3_000.0),
+            "cash": _r(800.0),
+            "book_equity": _r(5_000.0),
+            "da": _r(500.0),
+            "capex": _r(-600.0),
+            "price": Sourced(50.0, Source.MARKET, "fixture"),
+            "shares": Sourced(400.0, Source.MARKET, "fixture"),
+        },
+        history=[
+            {"year": "2023-09-30", "revenue": 8_000.0},
+            {"year": "2024-09-30", "revenue": 8_800.0},
+            {"year": "2025-09-30", "revenue": 9_400.0},
+            {"year": "2026-09-30", "revenue": 10_000.0},
+        ],
+        estimates={"0y": {"growth": 0.06, "analysts": 12}, "+1y": {"growth": 0.05, "analysts": 10}},
+    )
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(build_module, "risk_free", lambda cur: Sourced(0.04, Source.MARKET, "fixture"))
+    monkeypatch.setattr(build_module, "fx_rate", lambda a, b: Sourced(1.0, Source.DEFAULT, "fixture"))

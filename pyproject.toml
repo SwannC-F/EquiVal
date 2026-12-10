@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equival"
+version = "0.2.0"
+description = "Intrinsic valuation workbench: Damodaran-style FCFF DCF, reverse DCF, Monte Carlo, LBO and comparables, with every assumption traced to its source."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Swann Charlery-Fontes" }]
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "yfinance>=0.2.50",
+  "openpyxl>=3.1",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27", "formulas>=1.2"]
+
+[project.scripts]
+equival = "equival.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["equival*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+packages = ["equival"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: hits Yahoo Finance (deselect with -m 'not network')"]
+
+[tool.ruff.lint.per-file-ignores]
+"equival/report/excel.py" = ["E501"]  # Excel formulas read better unbroken
+"equival/build.py" = ["E501"]  # provenance notes are prose, kept on one line to grep
+
+[tool.setuptools.package-data]
+"equival.data" = ["*.json"]

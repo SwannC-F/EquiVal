@@ -1,25 +1,37 @@
 # EquiVal
 
-A valuation workbench for listed companies (DCF, LBO, trading multiples), plus a set of scripts that track newly created French companies from public registries.
+An intrinsic valuation workbench for listed companies. Type a ticker and EquiVal builds a discounted cash flow valuation from the company's filings, market data and Aswath Damodaran's industry datasets. It then tells you where every number came from, so you can argue with a specific assumption instead of with "the model".
 
-Personal project, built September–December 2025 during my first year at EPITA.
+Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026.
 
 ## What it does
 
-**Valuation app (Streamlit, `src/app.py`)**
-- Pulls a company's financial statements from Financial Modeling Prep and Yahoo Finance, then cleans them.
-- **DCF**: WACC, projected free cash flows, terminal value, with a WACC × growth sensitivity table.
-- **LBO simulator**: purchase price, equity share, interest and repayment rates, exit multiple. It returns IRR and money multiple across a grid of scenarios.
-- **DCF vs LBO**: both results side by side.
-- **Trading comparables**: EV/EBITDA, EV/Sales, P/E against a peer list.
-- **Market context**: earnings volatility and price momentum.
-- **Export**: a full valuation report to Excel.
+**A Damodaran-style DCF.** Free cash flow to the firm over ten years, then stable growth:
 
-**Company sourcing scripts (`src/sourcing/scripts/`)**
-A small pipeline (`main.py`) that does three things:
-1. It downloads and normalises the French **Sirene** company register.
-2. It compares two monthly dumps to find **new entities**.
-3. It enriches them through the **Pappers** API, which adds legal filings, officers and published accounts.
+- **Growth** comes from analyst consensus or the company's own history. It holds for five years, then fades in a straight line to the stable rate.
+- **Margins** move from today's level to a target.
+- **Reinvestment** is tied to growth through a sales-to-capital ratio. Growth the company has to pay for is not free: it lowers the cash flow the model discounts.
+- **Taxes** move from the effective rate to the marginal rate. Losses carried forward are used up before any tax is paid.
+- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment.
+- **Risk of failure** can be added as a probability of distress with a recovery value.
+
+**A bottom-up cost of capital.**
+
+- The beta is the industry's unlevered beta, relevered at the company's own debt.
+- The cost of debt comes from a synthetic rating read off the interest coverage ratio.
+- The risk-free rate is the US 10-year Treasury yield for dollar figures and the ECB's AAA 10-year yield for euro figures.
+- The equity and country risk premiums come from Damodaran's January 2026 data.
+
+**Every assumption is sourced.** Each input is tagged with where it came from: *reported* (filings), *market* (quotes, consensus), *derived* (computed from those), *Damodaran* (a dated published dataset), *convention* (a modelling rule with no data behind it) or *you*. The tag and a one-line note follow the number into the web app, the API and the Excel export.
+
+**Questions an investor asks of a valuation:**
+
+- *What does the price already assume?* A reverse DCF solves for the growth, margin, sales-to-capital or cost of capital that lands exactly on the market price.
+- *What moves the value?* A tornado chart, a two-way sensitivity grid on any pair of drivers, and a 10,000-scenario Monte Carlo.
+- *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures.
+- *What would a buyout return?* An LBO on the same operating story: sources and uses, debt schedule with cash sweep, IRR and multiple of money. The equity gain is split into EBITDA growth, multiple change and debt paydown.
+
+**A live Excel model.** The export is a real model, not a dump of values. Every cell on the DCF, cost-of-capital and valuation sheets is a formula that points back to the Inputs sheet: change the beta in Excel and the value per share moves. Inputs are blue and formulas black, and each input keeps its source next to it. The test suite recalculates the exported workbook with an independent engine and checks that it lands on the same value per share as the Python code.
 
 ## Run it
 
@@ -27,30 +39,67 @@ A small pipeline (`main.py`) that does three things:
 git clone https://github.com/SwannC-F/EquiVal
 cd EquiVal
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # add your FMP and Pappers keys
-streamlit run src/app.py
+pip install -e ".[dev]"
+(cd web && npm ci && npm run build)
+equival serve            # http://localhost:8000
 ```
 
-## Layout
+From the command line:
 
-```
-src/
-  app.py                  Streamlit app
-  financial_analysis/     statements, ratios, projections, LBO cash flows
-  valuation/              WACC, DCF, sensitivity, comparables, Excel export
-  data_ingestion/         loading
-  data_preparation/       cleaning
-  sourcing/scripts/       Sirene + Pappers pipeline
-tests/                    DCF, LBO, financials and data-loading tests
+```bash
+equival value MC.PA                                  # the case, assumption by assumption
+equival value AAPL --set growth_years_2_5=0.06       # with your own story
+equival export NVDA -o nvda.xlsx                     # the live Excel model
 ```
 
-## Status
+During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run dev` in `web/`; Vite proxies `/api` to port 8000.
 
-- It is a prototype, not a product.
-- Valuation works on listed tickers. The sourcing scripts run as separate steps and aren't wired into the app yet.
-- The `architecture` branch, by [Tanguy Ducrocq](https://github.com/tanguydcq), sets up the infrastructure for a next version: Docker Compose, MinIO, Postgres, Airflow, MLflow and DVC.
+No API key is needed: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
 
-## Stack
+## How it is built
 
-Python 3.12 · pandas · NumPy · numpy-financial · Streamlit · Plotly · yfinance · FMP · Pappers API · openpyxl
+```
+equival/
+  core/          pure functions, no I/O
+    dcf.py         the FCFF engine, vectorised so Monte Carlo runs in one pass
+    wacc.py        bottom-up beta, synthetic rating, cost of capital
+    analysis.py    reverse DCF, sensitivity, tornado, Monte Carlo
+    lbo.py         buyout model
+    comps.py       trading comparables
+    provenance.py  a value and where it came from
+  data/
+    yahoo.py       statements, quotes, consensus (yfinance), ECB euro yield
+    industries.py  Yahoo industry → Damodaran industry group
+    damodaran.json dated snapshot of Damodaran's datasets
+  build.py       turns a company snapshot into a case: the default rule for every assumption
+  report/excel.py  the live Excel model
+  api/main.py    FastAPI, also serves the built web app
+  cli.py
+web/             React + TypeScript (Vite), charts drawn in SVG by hand
+scripts/refresh_damodaran.py   rebuilds damodaran.json each January
+tests/           hand-computed cases, offline fixtures, Excel recalculation
+```
+
+The engine never fetches anything and the data layer never decides an assumption. `build.py` is the one place where defaults are chosen, and each rule is written next to its value.
+
+## Tests
+
+```bash
+pytest -m "not network"   # offline: engine, defaults, Excel recalculation, LBO, comps
+pytest -m network         # one end-to-end run on live data
+ruff check . && mypy      # mypy runs in strict mode
+```
+
+The engine tests use cases worked out by hand: a no-growth company is a perpetuity, stable growth at a return equal to the cost of capital adds no value, losses carried forward delay tax, and so on.
+
+## Limits
+
+- **Financial firms.** Free cash flow to the firm means little for a bank. EquiVal says so when it detects one, but it does not ship an equity model yet.
+- **Operating leases.** Lease liabilities are counted as debt as Yahoo reports them; operating income is not adjusted for US GAAP operating leases. R&D is not capitalised.
+- **Data gaps in Yahoo.** Losses carried forward and employee options are not available; enter them from the annual report.
+- **Risk-free rate outside USD and EUR.** It falls back to the US Treasury yield, flagged as a proxy for you to override.
+- **Suggested peers.** They are Yahoo's largest names in the same industry, often US-only. Edit the list.
+
+## Credits
+
+Method and reference data: Aswath Damodaran (NYU Stern), whose datasets are public at [pages.stern.nyu.edu/~adamodar](https://pages.stern.nyu.edu/~adamodar/). The first version's infrastructure branch (`architecture`) is by [Tanguy Ducrocq](https://github.com/tanguydcq).
