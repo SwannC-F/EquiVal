@@ -174,14 +174,18 @@ class Distribution:
         return rng.uniform(self.a, self.b, n)
 
 
-def default_distributions(d: Drivers) -> dict[str, Distribution]:
-    """A starting point, not a forecast: symmetric uncertainty around the base case."""
-    return {
-        "growth_years_2_5": Distribution("normal", d.growth_years_2_5, 0.04),
-        "target_margin": Distribution("triangular", d.target_margin - 0.06, d.target_margin, d.target_margin + 0.04),
-        "sales_to_capital_1_5": Distribution("uniform", d.sales_to_capital_1_5 * 0.7, d.sales_to_capital_1_5 * 1.3),
-        "wacc_initial": Distribution("normal", d.wacc_initial, 0.0075),
-    }  # fmt: skip
+def scenario_distributions(drivers: dict[str, dict[str, Any]]) -> dict[str, Distribution]:
+    """Each operating driver drawn between its bear and bull edges, most often near your case.
+
+    The edges come from the data (analyst ranges, the company's own record), so the spread of the
+    simulation is the spread of the evidence, not a width picked by the model."""
+    out: dict[str, Distribution] = {}
+    for key, row in drivers.items():
+        lo, mode, hi = row["bear"]["value"], row["base"], row["bull"]["value"]
+        lo, hi = min(lo, hi), max(lo, hi)
+        mode = min(max(mode, lo), hi)
+        out[key] = Distribution("triangular", lo, mode, hi) if hi > lo else Distribution("uniform", mode, mode)
+    return out
 
 
 def monte_carlo(
@@ -192,7 +196,8 @@ def monte_carlo(
     seed: int = 7,
     bins: int = 40,
 ) -> dict[str, Any]:
-    distributions = distributions or default_distributions(drivers)
+    if not distributions:
+        raise ModelError("No distributions to draw from.")
     rng = np.random.default_rng(seed)
     overrides = {name: dist.sample(rng, n) for name, dist in distributions.items()}
     if "growth_years_2_5" in overrides and "growth_next_year" not in overrides:

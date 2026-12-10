@@ -11,7 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field, fields, replace
 from typing import Any
 
-from equival.core.dcf import Bridge, Drivers, Valuation, engine, to_arrays, value
+from equival.core.dcf import Bridge, Drivers, ModelError, Valuation, engine, to_arrays, value
+from equival.core.history import track_record
 from equival.core.lbo import LBOInputs
 from equival.core.provenance import Source, Sourced
 from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference
@@ -506,3 +507,96 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
         years=max(1, min(years, 10)),
     )
     return inputs, a
+
+
+# --- scenarios ------------------------------------------------------------------------------------
+# Three stories told with the same model: only the operating drivers move, each to an edge that
+# the data supplies (the analysts' lowest and highest estimates, the company's worst and best
+# years). The cost of capital stays put; the sensitivity grid covers it.
+SCENARIO_DRIVERS = ("growth_next_year", "growth_years_2_5", "target_margin", "sales_to_capital_1_5")
+SCENARIOS = ("bear", "bull")
+
+
+def _edges(values: list[float], years: list[str], what: str) -> tuple[tuple[float, str], tuple[float, str]] | None:
+    if len(values) < 2:
+        return None
+    span = f"{years[0][:4]}-{years[-1][:4]}"
+    lo, hi = min(values), max(values)
+    return (lo, f"lowest {what}, {span}"), (hi, f"highest {what}, {span}")
+
+
+def scenarios(case: Case, overrides: dict[str, float] | None = None) -> dict[str, Any]:
+    """Bear and bull edges for each operating driver, sourced, and the value each story gives.
+
+    The user's edits arrive as overrides named `bear.<driver>` or `bull.<driver>`."""
+    overrides = overrides or {}
+    d, snap, a = case.drivers, case.snapshot, case.assumptions
+    lease_rate = a["pre_tax_cost_of_debt"].value if a["lease_interest"].value else 0.0
+    rows = track_record(snap.history, lease_rate)["rows"]
+
+    def past(key: str, what: str) -> tuple[tuple[float, str], tuple[float, str]] | None:
+        got = [(r[key], r["year"]) for r in rows if r[key] is not None]
+        return _edges([v for v, _ in got], [y for _, y in got], what)
+
+    def analysts(
+        period: str, label: str, cap: float | None = None
+    ) -> tuple[tuple[float, str], tuple[float, str]] | None:
+        e = snap.estimates.get(period) or {}
+        if "growth_low" not in e or "growth_high" not in e:
+            return None
+        n = f"{e.get('analysts') or '?'} analysts"
+        high, note = e["growth_high"], f"highest analyst estimate, {label} ({n})"
+        if cap is not None and high > cap:
+            high, note = cap, note + f", capped at {cap:.0%}"
+        return (e["growth_low"], f"lowest analyst estimate, {label} ({n})"), (high, note)
+
+    found: dict[str, tuple[tuple[float, str], tuple[float, str], Source] | None] = {}
+    for key, market, history_key, what in (
+        ("growth_next_year", analysts("0y", "current fiscal year"), "growth", "annual revenue growth"),
+        ("growth_years_2_5", analysts("+1y", "next fiscal year", MAX_GROWTH_2_5), "growth", "annual revenue growth"),
+        ("target_margin", None, "margin", "operating margin"),
+        ("sales_to_capital_1_5", None, "sales_to_capital", "revenue / invested capital"),
+    ):
+        if market is not None:
+            found[key] = (*market, Source.MARKET)
+        else:
+            hist = past(history_key, what)
+            found[key] = (*hist, Source.DERIVED) if hist is not None else None
+
+    fallback = {  # conventions, used only when the data has nothing to say
+        "growth_next_year": (-0.03, 0.03, "base ± 3 points"),
+        "growth_years_2_5": (-0.03, 0.03, "base ± 3 points"),
+        "target_margin": (-0.03, 0.03, "base ± 3 points"),
+        "sales_to_capital_1_5": (-0.25, 0.25, "base ± 25 %"),
+    }
+    out_drivers: dict[str, dict[str, Any]] = {}
+    for key in SCENARIO_DRIVERS:
+        base = float(getattr(d, key))
+        f = found[key]
+        if f is not None:
+            (lo, lo_note), (hi, hi_note), src = f
+            bear, bull = Sourced(min(lo, base), src, lo_note), Sourced(max(hi, base), src, hi_note)
+        else:
+            dl, dh, why = fallback[key]
+            scale = base if key == "sales_to_capital_1_5" else 1.0
+            bear = Sourced(base + dl * scale, Source.DEFAULT, f"no data: {why}")
+            bull = Sourced(base + dh * scale, Source.DEFAULT, f"no data: {why}")
+        edges = {"bear": bear, "bull": bull}
+        for name in SCENARIOS:
+            if f"{name}.{key}" in overrides:
+                edges[name] = edges[name].override(float(overrides[f"{name}.{key}"]))
+        out_drivers[key] = {"bear": edges["bear"].to_dict(), "base": base, "bull": edges["bull"].to_dict()}
+
+    rf = a["risk_free"].value
+    values: dict[str, dict[str, Any]] = {"base": {"value_per_share": case.valuation().value_per_share}}
+    for name in SCENARIOS:
+        story = {k: out_drivers[k][name]["value"] for k in SCENARIO_DRIVERS}
+        story["sales_to_capital_6_10"] = (
+            d.sales_to_capital_6_10 * story["sales_to_capital_1_5"] / d.sales_to_capital_1_5
+        )
+        try:
+            v = value(replace(d, **story), case.bridge, risk_free=rf)
+            values[name] = {"value_per_share": v.value_per_share}
+        except ModelError as exc:
+            values[name] = {"value_per_share": None, "message": str(exc)}
+    return {"drivers": out_drivers, "values": values, "price": case.bridge.price}

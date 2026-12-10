@@ -125,6 +125,12 @@ export interface Sensitivity {
   values: (number | null)[][]
 }
 
+export interface Scenarios {
+  drivers: Record<string, { bear: Sourced; base: number; bull: Sourced }>
+  values: Record<'bear' | 'base' | 'bull', { value_per_share: number | null; message?: string }>
+  price: number | null
+}
+
 export interface MonteCarlo {
   n: number
   mean: number
@@ -203,6 +209,7 @@ export const api = {
   reverse: (r: CaseRequest, s?: AbortSignal) => post<Implied[]>('reverse', r, s),
   sensitivity: (r: CaseRequest & { x: string; y: string }, s?: AbortSignal) => post<Sensitivity>('sensitivity', r, s),
   montecarlo: (r: CaseRequest & { n: number }, s?: AbortSignal) => post<MonteCarlo>('montecarlo', r, s),
+  scenarios: (r: CaseRequest, s?: AbortSignal) => post<Scenarios>('scenarios', r, s),
   lbo: (r: CaseRequest & { lbo: Record<string, number> }, s?: AbortSignal) => post<LBOResponse>('lbo', r, s),
   comps: (r: CaseRequest & { peers: string[] | null }, s?: AbortSignal) => post<CompsResponse>('comps', r, s),
   reference: async (): Promise<Reference> => (await fetch('/api/reference')).json(),

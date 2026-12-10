@@ -135,7 +135,14 @@ def _estimates_yf(ticker: str) -> dict[str, Any]:
         if est is not None and not est.empty:
             for period_key in ("0y", "+1y"):
                 if period_key in est.index and pd.notna(est.at[period_key, "growth"]):
+                    base = est.at[period_key, "yearAgoRevenue"] if "yearAgoRevenue" in est.columns else None
+                    spread = {}
+                    if base is not None and pd.notna(base) and float(base) > 0:
+                        for edge in ("low", "high"):
+                            if edge in est.columns and pd.notna(est.at[period_key, edge]):
+                                spread[f"growth_{edge}"] = float(est.at[period_key, edge]) / float(base) - 1
                     estimates[period_key] = {
+                        **spread,
                         "growth": float(est.at[period_key, "growth"]),
                         "revenue": float(est.at[period_key, "avg"]),
                         "analysts": int(est.at[period_key, "numberOfAnalysts"])
