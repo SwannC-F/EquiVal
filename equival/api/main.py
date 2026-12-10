@@ -1,0 +1,265 @@
+"""HTTP API for the web app. Run with `uvicorn equival.api.main:app --reload`."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from equival.build import Case, build, lbo_case
+from equival.core import analysis, comps, lbo
+from equival.core.dcf import ModelError
+from equival.core.wacc import reference
+from equival.data import yahoo
+from equival.report.excel import workbook
+
+app = FastAPI(title="EquiVal", version="0.2.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def clean(x: Any) -> Any:
+    """JSON has no NaN or infinity: send them as null."""
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [clean(v) for v in x]
+    return x
+
+
+class CaseRequest(BaseModel):
+    ticker: str
+    overrides: dict[str, float] = Field(default_factory=dict)
+    industry: str | None = None
+
+
+def load(req: CaseRequest) -> Case:
+    try:
+        return build(yahoo.snapshot(req.ticker), req.overrides, req.industry)
+    except yahoo.DataError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except (ModelError, ValueError, ZeroDivisionError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+def guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
+    try:
+        return fn(*args, **kwargs)
+    except ModelError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/reference")
+def reference_data() -> Any:
+    ref = reference()
+    return clean({
+        "source": ref["source"],
+        "updated": ref["country"]["updated"],
+        "mature_erp": ref["country"]["mature_erp"],
+        "industries": ref["industries"],
+    })  # fmt: skip
+
+
+@app.post("/api/value")
+def value(req: CaseRequest) -> JSONResponse:
+    case = load(req)
+    v = guard(case.valuation)
+    snap = case.snapshot
+    body = {
+        "company": {
+            "ticker": snap.ticker,
+            "name": snap.name,
+            "currency": snap.currency,
+            "financial_currency": snap.financial_currency,
+            "country": snap.country,
+            "sector": snap.sector,
+            "industry": snap.industry,
+            "summary": snap.summary,
+            "as_of": snap.as_of,
+            "history": snap.history,
+            "fields": {k: s.to_dict() for k, s in snap.fields.items()},
+        },
+        "case": case.to_dict(),
+        "valuation": v.to_dict(),
+        "tornado": guard(analysis.tornado, case.drivers, case.bridge),
+    }
+    return JSONResponse(clean(body))
+
+
+class ReverseRequest(CaseRequest):
+    solve_for: Literal["growth", "target_margin", "sales_to_capital", "wacc"] = "growth"
+
+
+@app.post("/api/reverse")
+def reverse(req: ReverseRequest) -> JSONResponse:
+    case = load(req)
+    out = [
+        guard(analysis.reverse_dcf, case.drivers, case.bridge, key)
+        for key in ("growth", "target_margin", "sales_to_capital", "wacc")
+    ]
+    return JSONResponse(clean([asdict(o) for o in out]))
+
+
+class SensitivityRequest(CaseRequest):
+    x: str = "wacc"
+    x_values: list[float] | None = None
+    y: str = "terminal_growth"
+    y_values: list[float] | None = None
+
+
+def _around(center: float, step: float, n: int = 2) -> list[float]:
+    return [round(center + step * i, 6) for i in range(-n, n + 1)]
+
+
+def _default_axis(case: Case, name: str) -> list[float]:
+    d = case.drivers
+    centers = {
+        "wacc": (d.wacc_initial, 0.01),
+        "terminal_growth": (d.terminal_growth, 0.005),
+        "growth": (d.growth_years_2_5, 0.03),
+        "target_margin": (d.target_margin, 0.03),
+        "sales_to_capital_1_5": (d.sales_to_capital_1_5, d.sales_to_capital_1_5 * 0.2),
+    }
+    center, step = centers.get(name, (getattr(d, name, 0.0), 0.01))
+    return _around(center, step)
+
+
+@app.post("/api/sensitivity")
+def sensitivity(req: SensitivityRequest) -> JSONResponse:
+    case = load(req)
+    xs = req.x_values or _default_axis(case, req.x)
+    ys = req.y_values or _default_axis(case, req.y)
+    return JSONResponse(clean(guard(analysis.sensitivity, case.drivers, case.bridge, req.x, xs, req.y, ys)))
+
+
+class DistributionIn(BaseModel):
+    kind: Literal["normal", "triangular", "uniform"]
+    a: float
+    b: float
+    c: float = 0.0
+
+
+class MonteCarloRequest(CaseRequest):
+    n: int = Field(10_000, ge=100, le=100_000)
+    seed: int = 7
+    distributions: dict[str, DistributionIn] | None = None
+
+
+@app.post("/api/montecarlo")
+def montecarlo(req: MonteCarloRequest) -> JSONResponse:
+    case = load(req)
+    dists = (
+        {k: analysis.Distribution(v.kind, v.a, v.b, v.c) for k, v in req.distributions.items()}
+        if req.distributions
+        else None
+    )
+    return JSONResponse(clean(guard(analysis.monte_carlo, case.drivers, case.bridge, dists, req.n, req.seed)))
+
+
+class LBORequest(CaseRequest):
+    lbo: dict[str, float] = Field(default_factory=dict)
+
+
+@app.post("/api/lbo")
+def run_lbo(req: LBORequest) -> JSONResponse:
+    case = load(req)
+    inputs, assumptions = lbo_case(case, req.lbo)
+    result = lbo.run(inputs)
+    e = inputs.entry_multiple
+    grid = lbo.grid(
+        inputs,
+        [round(e + s, 2) for s in (-2, -1, 0, 1, 2)],
+        [round(e + s, 2) for s in (-2, -1, 0, 1, 2)],
+    )
+    return JSONResponse(
+        clean(
+            {
+                "assumptions": {k: v.to_dict() for k, v in assumptions.items()},
+                "result": result.to_dict(),
+                "grid": grid,
+                "ltm_ebitda": inputs.ltm_ebitda,
+            }
+        )
+    )
+
+
+class CompsRequest(CaseRequest):
+    peers: list[str] | None = None
+
+
+@app.post("/api/comps")
+def run_comps(req: CompsRequest) -> JSONResponse:
+    case = load(req)
+    tickers = req.peers if req.peers is not None else yahoo.suggested_peers(case.snapshot.ticker)
+    peers = []
+    for t in tickers[:15]:
+        m = yahoo.peer_metrics(t)
+        if m:
+            m.pop("currency", None)
+            peers.append(comps.Peer(**m))
+    snap = case.snapshot
+    target = comps.Peer(
+        ticker=snap.ticker,
+        name=snap.name,
+        market_cap=case.bridge.price * case.bridge.shares if case.bridge.price else 0.0,
+        enterprise_value=0.0,
+        revenue=snap.get("revenue"),
+        ebitda=snap.get("ebitda"),
+        ebit=snap.get("operating_income"),
+        net_income=snap.get("net_income"),
+    )
+    net_debt = case.bridge.debt + case.bridge.minority_interest - case.bridge.cash - case.bridge.non_operating_assets
+    out = comps.analyse(target, peers, net_debt, case.bridge.shares)
+    out["suggested"] = req.peers is None
+    out["note"] = (
+        "Peer multiples are Yahoo Finance trailing figures in each peer's own currency; "
+        "multiples are currency-free, the implied values are in "
+        f"{snap.financial_currency}."
+    )
+    return JSONResponse(clean(out))
+
+
+@app.post("/api/export")
+def export(req: SensitivityRequest) -> Response:
+    case = load(req)
+    sens = guard(
+        analysis.sensitivity, case.drivers, case.bridge,
+        req.x, req.x_values or _default_axis(case, req.x),
+        req.y, req.y_values or _default_axis(case, req.y),
+    )  # fmt: skip
+    data = workbook(case, sens)
+    name = f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx"
+    return Response(
+        data,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+# The built web app, when present, is served from the same origin.
+WEB = Path(__file__).resolve().parents[2] / "web" / "dist"
+if WEB.exists():
+    app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        target = WEB / path
+        return FileResponse(target if target.is_file() else WEB / "index.html")

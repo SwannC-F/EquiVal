@@ -1,24 +1,25 @@
-# Secrets
-.env
-*.env
-!.env.example
-
 # Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+*.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Web
+web/node_modules/
+web/dist/
 
 # IDE / OS
 .idea/
 .vscode/
 .DS_Store
 
-# Generated data and reports
-src/sourcing/raw/
-src/sourcing/processed/
-tests/data/outputs/
-*_lbo_scenarios.xlsx
-lbo_analysis_*.xlsx
-*_valuation.xlsx
+# Secrets, if any are ever added
+.env
+*.env
+
+# Exports
+EquiVal_*.xlsx

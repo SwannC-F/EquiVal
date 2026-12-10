@@ -1,0 +1,185 @@
+export type Source = 'reported' | 'market' | 'derived' | 'reference' | 'default' | 'user'
+
+export interface Sourced {
+  value: number
+  source: Source
+  note: string
+}
+
+export interface Check {
+  level: 'high' | 'medium' | 'low'
+  code?: string
+  message: string
+}
+
+export interface Valuation {
+  years: Record<string, (number | null)[]>
+  terminal: Record<string, number | null>
+  pv_cash_flows: number
+  pv_terminal_value: number
+  operating_value: number
+  operating_value_after_failure: number
+  equity_value: number
+  common_equity_value: number
+  value_per_share: number
+  price: number | null
+  upside: number | null
+  terminal_share: number | null
+  checks: Check[]
+}
+
+export interface CostOfCapital {
+  risk_free: number
+  equity_risk_premium: number
+  country_risk_premium: number
+  unlevered_beta: number
+  levered_beta: number
+  cost_of_equity: number
+  interest_coverage: number | null
+  rating: string
+  default_spread: number
+  pre_tax_cost_of_debt: number
+  after_tax_cost_of_debt: number
+  equity_weight: number
+  debt_weight: number
+  wacc: number
+}
+
+export interface Company {
+  ticker: string
+  name: string
+  currency: string
+  financial_currency: string
+  country: string
+  sector: string
+  industry: string
+  summary: string
+  as_of: string
+  history: Record<string, number | string | null>[]
+  fields: Record<string, Sourced>
+}
+
+export interface TornadoRow {
+  driver: string
+  low_input: number
+  high_input: number
+  low_value: number | null
+  high_value: number | null
+  base: number
+  range: number | null
+}
+
+export interface ValueResponse {
+  company: Company
+  case: {
+    industry: string
+    industry_match: string
+    assumptions: Record<string, Sourced>
+    cost_of_capital: CostOfCapital
+    fx_to_price_currency: Sourced
+    notes: Check[]
+  }
+  valuation: Valuation
+  tornado: TornadoRow[]
+}
+
+export interface Implied {
+  driver: string
+  implied: number | null
+  current: number
+  price: number
+  message: string
+}
+
+export interface Sensitivity {
+  x: string
+  y: string
+  x_values: number[]
+  y_values: number[]
+  values: (number | null)[][]
+}
+
+export interface MonteCarlo {
+  n: number
+  mean: number
+  std: number
+  percentiles: Record<string, number>
+  probability_above_price: number | null
+  histogram: { edges: number[]; counts: number[] }
+}
+
+export interface LBOResponse {
+  assumptions: Record<string, Sourced>
+  ltm_ebitda: number
+  result: {
+    sources: Record<string, number>
+    uses: Record<string, number>
+    years: Record<string, (number | null)[]>
+    exit: Record<string, number>
+    irr: number | null
+    moic: number | null
+    checks: string[]
+  }
+  grid: { entry: number[]; exit: number[]; irr: (number | null)[][] }
+}
+
+export interface CompsResponse {
+  peers: Record<string, number | string | null>[]
+  stats: Record<string, { label: string; n: number; q1: number | null; median: number | null; q3: number | null }>
+  implied_per_share: Record<string, { low: number | null; mid: number | null; high: number | null }>
+  suggested: boolean
+  note: string
+}
+
+export interface Reference {
+  source: string
+  updated: string
+  industries: Record<string, { firms: number; unlevered_beta: number; sales_to_capital: number; operating_margin: number }>
+}
+
+export interface CaseRequest {
+  ticker: string
+  overrides: Record<string, number>
+  industry: string | null
+}
+
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(`/api/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`
+    try {
+      const j = await res.json()
+      if (typeof j.detail === 'string') detail = j.detail
+    } catch {
+      /* keep the status text */
+    }
+    throw new Error(detail)
+  }
+  return res.json() as Promise<T>
+}
+
+export const api = {
+  value: (r: CaseRequest, s?: AbortSignal) => post<ValueResponse>('value', r, s),
+  reverse: (r: CaseRequest, s?: AbortSignal) => post<Implied[]>('reverse', r, s),
+  sensitivity: (r: CaseRequest & { x: string; y: string }, s?: AbortSignal) => post<Sensitivity>('sensitivity', r, s),
+  montecarlo: (r: CaseRequest & { n: number }, s?: AbortSignal) => post<MonteCarlo>('montecarlo', r, s),
+  lbo: (r: CaseRequest & { lbo: Record<string, number> }, s?: AbortSignal) => post<LBOResponse>('lbo', r, s),
+  comps: (r: CaseRequest & { peers: string[] | null }, s?: AbortSignal) => post<CompsResponse>('comps', r, s),
+  reference: async (): Promise<Reference> => (await fetch('/api/reference')).json(),
+  async exportXlsx(r: CaseRequest): Promise<{ blob: Blob; name: string }> {
+    const res = await fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(r),
+    })
+    if (!res.ok) throw new Error(`Export failed: ${res.status}`)
+    const cd = res.headers.get('Content-Disposition') ?? ''
+    const name = /filename="([^"]+)"/.exec(cd)?.[1] ?? 'EquiVal.xlsx'
+    return { blob: await res.blob(), name }
+  },
+}

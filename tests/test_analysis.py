@@ -1,0 +1,76 @@
+import numpy as np
+import pytest
+
+from equival.core import analysis, comps, lbo
+from equival.core.dcf import value
+from equival.core.wacc import cost_of_capital, relever, synthetic_rating
+from tests.test_dcf import BRIDGE, FLAT
+
+GROWING = FLAT.with_(
+    growth_next_year=0.08,
+    growth_years_2_5=0.08,
+    terminal_growth=0.03,
+    wacc_terminal=0.09,
+    terminal_roic=0.12,
+)
+
+
+def test_reverse_dcf_lands_on_the_price() -> None:
+    bridge = BRIDGE.__class__(debt=30, cash=10, shares=10, price=20.0)
+    implied = analysis.reverse_dcf(GROWING, bridge, "growth")
+    assert implied.implied is not None
+    d = GROWING.with_(growth_next_year=implied.implied, growth_years_2_5=implied.implied)
+    assert value(d, bridge).value_per_share == pytest.approx(20.0, abs=1e-6)
+
+
+def test_reverse_dcf_says_when_nothing_works() -> None:
+    bridge = BRIDGE.__class__(debt=30, cash=10, shares=10, price=1e9)
+    assert analysis.reverse_dcf(GROWING, bridge, "target_margin").implied is None
+
+
+def test_sensitivity_centre_is_the_base_case() -> None:
+    grid = analysis.sensitivity(GROWING, BRIDGE, "wacc", [0.09, 0.10, 0.11], "terminal_growth", [0.02, 0.03, 0.04])
+    assert grid["values"][1][1] == pytest.approx(value(GROWING, BRIDGE).value_per_share)
+
+
+def test_monte_carlo_is_reproducible_and_centred() -> None:
+    a = analysis.monte_carlo(GROWING, BRIDGE, n=4000, seed=1)
+    b = analysis.monte_carlo(GROWING, BRIDGE, n=4000, seed=1)
+    assert a["percentiles"] == b["percentiles"]
+    base = value(GROWING, BRIDGE).value_per_share
+    assert a["percentiles"]["p5"] < base < a["percentiles"]["p95"]
+
+
+def test_vectorised_engine_matches_scalar() -> None:
+    values = analysis.per_share_many(GROWING, BRIDGE, {"target_margin": np.array([0.15, 0.25])})
+    for m, v in zip((0.15, 0.25), values, strict=True):
+        assert v == pytest.approx(value(GROWING.with_(target_margin=m), BRIDGE).value_per_share)
+
+
+def test_wacc_building_blocks() -> None:
+    assert relever(1.0, 0.5, 0.25) == pytest.approx(1.375)
+    assert synthetic_rating(10.0) == ("AAA", 0.004)
+    assert synthetic_rating(0.1)[0] == "D"
+    coc = cost_of_capital(
+        risk_free=0.04, equity_risk_premium=0.05, unlevered_beta=1.0, market_cap=750, debt=250,
+        marginal_tax=0.25, ebit=100, interest_expense=10,
+    )  # fmt: skip
+    beta = 1.0 * (1 + 0.75 * 250 / 750)
+    ke = 0.04 + beta * 0.05
+    kd = (0.04 + 0.004) * 0.75
+    assert coc.wacc == pytest.approx(0.75 * ke + 0.25 * kd)
+
+
+def test_irr_of_a_doubling_in_five_years() -> None:
+    assert lbo.irr([-100, 0, 0, 0, 0, 200]) == pytest.approx(2 ** (1 / 5) - 1, abs=1e-9)
+
+
+def test_comps_ignore_negative_denominators() -> None:
+    peers = [
+        comps.Peer("A", "A", 100, 120, 100, 20, 10, 5),
+        comps.Peer("B", "B", 100, 150, 100, 30, 15, -5),
+    ]
+    target = comps.Peer("T", "T", 0, 0, 50, 10, 5, 4)
+    out = comps.analyse(target, peers, net_debt=10, shares=10)
+    assert out["stats"]["pe"]["n"] == 1
+    assert out["implied_per_share"]["ev_ebitda"]["mid"] == pytest.approx((5.5 * 10 - 10) / 10)
