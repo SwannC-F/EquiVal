@@ -1,5 +1,10 @@
 """A company invented for the tests, so that nothing here touches the network."""
 
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
+
+import formulas
 import pytest
 
 from equival import build as build_module
@@ -53,3 +58,21 @@ def snap() -> Snapshot:
 def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(build_module, "risk_free", lambda cur: Sourced(0.04, Source.MARKET, "fixture"))
     monkeypatch.setattr(build_module, "fx_rate", lambda a, b: Sourced(1.0, Source.DEFAULT, "fixture"))
+
+
+Recalc = Callable[[bytes], float]
+
+
+def _recalculate(data: bytes) -> float:
+    """Recalculate a workbook with an engine independent of Excel and return the value per share."""
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "model.xlsx"
+        path.write_bytes(data)
+        solution = formulas.ExcelModel().loads(str(path)).finish().calculate()
+    cell = next(v for k, v in solution.items() if k.upper().endswith("VALUATION'!B15"))
+    return float(cell.value[0, 0])
+
+
+@pytest.fixture
+def recalculate() -> Recalc:
+    return _recalculate

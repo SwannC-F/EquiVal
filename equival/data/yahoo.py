@@ -275,6 +275,7 @@ def _snapshot(ticker: str, _bucket: str, _source: str) -> Snapshot:
             ("pretax_income", ("PretaxIncome",), annual_is),
             ("book_equity", ("StockholdersEquity", "CommonStockEquity"), annual_bs),
             ("debt", DEBT, annual_bs),
+            ("leases", ("CapitalLeaseObligations",), annual_bs),
             ("cash", CASH, annual_bs),
             ("da", ("DepreciationAndAmortization", "DepreciationAmortizationDepletion"), annual_cf),
             ("capex", ("CapitalExpenditure",), annual_cf),
@@ -382,22 +383,83 @@ def peer_metrics(ticker: str) -> dict[str, Any] | None:
         "net_income": float(info["netIncomeToCommon"]) if info.get("netIncomeToCommon") else None,
         "revenue_growth": info.get("revenueGrowth"),
         "operating_margin": margin,
+        "sector": str(info.get("sector") or ""),
+        "industry": str(info.get("industry") or ""),
     }
 
 
-@lru_cache(maxsize=64)
-def suggested_peers(ticker: str, limit: int = 8) -> list[str]:
-    """Largest companies in the same Yahoo industry: a starting list to edit, not a peer set."""
+RECOMMENDATIONS = "https://query2.finance.yahoo.com/v6/finance/recommendationsbysymbol/"
+
+
+def _similar(ticker: str) -> list[str]:
     if source() == "rapidapi":
-        return []  # not offered by API Dojo; the user types the peers
-    info: dict[str, Any] = yf.Ticker(ticker).info or {}
-    key = info.get("industryKey")
-    if not key:
+        return rapidapi.similar(ticker)
+    try:  # yfinance has no wrapper for this endpoint; its session carries Yahoo's cookie
+        data = yf.Ticker(ticker)._data.get_raw_json(RECOMMENDATIONS + ticker)
+        return [str(r["symbol"]) for r in data["finance"]["result"][0]["recommendedSymbols"]]
+    except Exception as exc:
+        log.warning("similar companies unavailable for %s: %s", ticker, exc)
+        return []
+
+
+def _industry_leaders(ticker: str) -> list[str]:
+    """Largest companies in the same Yahoo industry, often American: only offered by yfinance."""
+    if source() == "rapidapi":
         return []
     try:
-        top = yf.Industry(key).top_companies
+        key = (yf.Ticker(ticker).info or {}).get("industryKey")
+        top = yf.Industry(key).top_companies if key else None
     except Exception:
         return []
-    if top is None or top.empty:
-        return []
-    return [str(s) for s in top.index if str(s).upper() != ticker.upper()][:limit]
+    return [] if top is None or top.empty else [str(s) for s in top.index]
+
+
+# A convention, not data: a peer more than ten times larger or smaller trades on other things
+# (liquidity, index weight, diversification) than the business being valued.
+SIZE_BAND = 10.0
+
+
+def usd(amount: float, currency: str | None) -> float:
+    if not currency or currency == "USD":
+        return amount
+    try:
+        return amount * fx_rate(currency, "USD").value
+    except Exception:
+        return amount
+
+
+@lru_cache(maxsize=64)
+def suggested_peers(
+    ticker: str, sector: str, industry: str, market_cap_usd: float, limit: int = 8
+) -> dict[str, list[dict[str, str]]]:
+    """A starting list to edit, not a peer set. Candidates come from Yahoo's "similar companies"
+    (what readers look at next) and, locally, the industry's largest names; only those in the same
+    industry, then the same sector, and within a factor of ten in size are kept. Each carries the
+    reason it is there, or the reason it was left out."""
+    ticker = ticker.upper()
+    seen: set[str] = {ticker}
+    candidates: list[tuple[str, str]] = []
+    for symbol, origin in [(s, "Yahoo's similar companies") for s in _similar(ticker)] + [
+        (s, "largest in the industry") for s in _industry_leaders(ticker)
+    ]:
+        if symbol.upper() not in seen:
+            seen.add(symbol.upper())
+            candidates.append((symbol.upper(), origin))
+    same_industry: list[dict[str, str]] = []
+    same_sector: list[dict[str, str]] = []
+    left_out: list[dict[str, str]] = []
+    for symbol, origin in candidates[: limit * 3]:
+        m = peer_metrics(symbol)
+        if m is None:
+            continue
+        entry = {"ticker": symbol, "name": m["name"]}
+        size = usd(m["market_cap"], m["currency"]) / market_cap_usd if market_cap_usd > 0 else 1.0
+        if not 1 / SIZE_BAND <= size <= SIZE_BAND:
+            left_out.append({**entry, "why": f"{size:.0f}x larger" if size > 1 else f"{1 / size:.0f}x smaller"})
+        elif industry and m["industry"] == industry:
+            same_industry.append({**entry, "why": f"same industry, {origin}"})
+        elif sector and m["sector"] == sector:
+            same_sector.append({**entry, "why": f"same sector ({m['industry']}), {origin}"})
+        else:
+            left_out.append({**entry, "why": m["sector"] or "sector unknown"})
+    return {"peers": (same_industry + same_sector)[:limit], "left_out": left_out}

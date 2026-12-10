@@ -29,6 +29,12 @@ export const GROUPS: Group[] = [
     fields: [
       { key: 'target_margin', label: 'Target operating margin', kind: 'pct' },
       { key: 'margin_convergence_year', label: 'Reached in', kind: 'year' },
+      {
+        key: 'lease_adjustment',
+        label: 'Add back lease interest',
+        kind: 'flag',
+        hint: 'US GAAP leaves the whole rent in operating income while the lease liability counts as debt. Yes adds the interest part back.',
+      },
     ],
   },
   {
@@ -75,6 +81,7 @@ export const GROUPS: Group[] = [
     question: 'What sits between the business and the shareholder?',
     fields: [
       { key: 'debt', label: 'Debt, with leases', kind: 'money' },
+      { key: 'leases', label: 'of which leases', kind: 'money' },
       { key: 'cash', label: 'Cash', kind: 'money' },
       { key: 'non_operating_assets', label: 'Non-operating assets', kind: 'money' },
       { key: 'minority_interest', label: 'Minority interests', kind: 'money' },
