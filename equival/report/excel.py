@@ -111,7 +111,9 @@ def _inputs(wb: Workbook, case: Case) -> None:
         cell = ws.cell(row, 2, sourced.value)
         cell.font, cell.number_format = INPUT, fmt
         ws.cell(row, 3, str(sourced.source)).font = NOTE
-        ws.cell(row, 4, sourced.note).font = NOTE
+        note = ws.cell(row, 4, sourced.note)
+        note.font = NOTE
+        note.data_type = "s"  # a note such as "= risk-free rate" is text, not a formula
         _name(wb, name, f"Inputs!$B${row}")
         row += 1
     _widths(ws, {"A": 40, "B": 18, "C": 12, "D": 110})

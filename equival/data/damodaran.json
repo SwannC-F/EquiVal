@@ -3253,5 +3253,1453 @@
     "pe": 23.2662539587704
    }
   }
+ },
+ "returns": {
+  "US": {
+   "Advertising": {
+    "firms": 52.0,
+    "roc": 0.2772269074749548,
+    "cost_of_capital": 0.07806123736168302
+   },
+   "Aerospace/Defense": {
+    "firms": 79.0,
+    "roc": 0.16012360749257398,
+    "cost_of_capital": 0.07601499077840683
+   },
+   "Air Transport": {
+    "firms": 23.0,
+    "roc": 0.07929312533704834,
+    "cost_of_capital": 0.06724495139171459
+   },
+   "Apparel": {
+    "firms": 35.0,
+    "roc": 0.15768515602445898,
+    "cost_of_capital": 0.07133569923061227
+   },
+   "Auto & Truck": {
+    "firms": 33.0,
+    "roc": 0.022474128513756082,
+    "cost_of_capital": 0.0938009413632943
+   },
+   "Auto Parts": {
+    "firms": 35.0,
+    "roc": 0.08975948273328078,
+    "cost_of_capital": 0.08178348625932404
+   },
+   "Bank (Money Center)": {
+    "firms": 15.0,
+    "roc": null,
+    "cost_of_capital": 0.049849161250959236
+   },
+   "Banks (Regional)": {
+    "firms": 568.0,
+    "roc": null,
+    "cost_of_capital": 0.04980706468584031
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 14.0,
+    "roc": 0.15744765776572892,
+    "cost_of_capital": 0.06483618264591318
+   },
+   "Beverage (Soft)": {
+    "firms": 27.0,
+    "roc": 0.2902563541349132,
+    "cost_of_capital": 0.06325671579570011
+   },
+   "Broadcasting": {
+    "firms": 24.0,
+    "roc": 0.14567294791803095,
+    "cost_of_capital": 0.05088211935972416
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 32.0,
+    "roc": null,
+    "cost_of_capital": 0.06081766824925591
+   },
+   "Building Materials": {
+    "firms": 41.0,
+    "roc": 0.20164568716545334,
+    "cost_of_capital": 0.07853655745549157
+   },
+   "Business & Consumer Services": {
+    "firms": 155.0,
+    "roc": 0.28297691435712685,
+    "cost_of_capital": 0.0723350904186299
+   },
+   "Cable TV": {
+    "firms": 9.0,
+    "roc": 0.12062120565621212,
+    "cost_of_capital": 0.05198848097183416
+   },
+   "Chemical (Basic)": {
+    "firms": 29.0,
+    "roc": 0.037245953068641535,
+    "cost_of_capital": 0.06223833727993208
+   },
+   "Chemical (Diversified)": {
+    "firms": 4.0,
+    "roc": 0.040542644509719825,
+    "cost_of_capital": 0.05228720198169101
+   },
+   "Chemical (Specialty)": {
+    "firms": 59.0,
+    "roc": 0.10949443918503624,
+    "cost_of_capital": 0.07245679943533023
+   },
+   "Coal & Related Energy": {
+    "firms": 16.0,
+    "roc": -0.04759627013362316,
+    "cost_of_capital": 0.0840941403647961
+   },
+   "Computer Services": {
+    "firms": 64.0,
+    "roc": 0.26348563236851774,
+    "cost_of_capital": 0.07832070198141003
+   },
+   "Computers/Peripherals": {
+    "firms": 36.0,
+    "roc": 0.4476035274383902,
+    "cost_of_capital": 0.09707073132665844
+   },
+   "Construction Supplies": {
+    "firms": 40.0,
+    "roc": 0.16706062867511484,
+    "cost_of_capital": 0.08289517926725504
+   },
+   "Diversified": {
+    "firms": 20.0,
+    "roc": 0.14821356557111473,
+    "cost_of_capital": 0.07296118587169716
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 496.0,
+    "roc": 0.03525374326558564,
+    "cost_of_capital": 0.08494335246520258
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 228.0,
+    "roc": 0.16949548287090127,
+    "cost_of_capital": 0.07848751166460263
+   },
+   "Education": {
+    "firms": 32.0,
+    "roc": 0.15944153901851482,
+    "cost_of_capital": 0.06753811810806143
+   },
+   "Electrical Equipment": {
+    "firms": 112.0,
+    "roc": 0.15595603913111394,
+    "cost_of_capital": 0.08992520361989992
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 8.0,
+    "roc": -0.0834551474050309,
+    "cost_of_capital": 0.07631357052138382
+   },
+   "Electronics (General)": {
+    "firms": 114.0,
+    "roc": 0.17911725405258233,
+    "cost_of_capital": 0.0785483150088035
+   },
+   "Engineering/Construction": {
+    "firms": 48.0,
+    "roc": 0.2531760347582192,
+    "cost_of_capital": 0.08685545161468271
+   },
+   "Entertainment": {
+    "firms": 92.0,
+    "roc": 0.12420599801084616,
+    "cost_of_capital": 0.07127529087570077
+   },
+   "Environmental & Waste Services": {
+    "firms": 53.0,
+    "roc": 0.31754796538384716,
+    "cost_of_capital": 0.07425419573500486
+   },
+   "Farming/Agriculture": {
+    "firms": 35.0,
+    "roc": 0.07277942934792668,
+    "cost_of_capital": 0.07272847417372198
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 176.0,
+    "roc": null,
+    "cost_of_capital": 0.05002808150982288
+   },
+   "Food Processing": {
+    "firms": 78.0,
+    "roc": 0.15949707214923414,
+    "cost_of_capital": 0.05789381991348973
+   },
+   "Food Wholesalers": {
+    "firms": 13.0,
+    "roc": 0.17837019301943033,
+    "cost_of_capital": 0.06532155653709673
+   },
+   "Furn/Home Furnishings": {
+    "firms": 27.0,
+    "roc": 0.1058742891265975,
+    "cost_of_capital": 0.06534852566141613
+   },
+   "Green & Renewable Energy": {
+    "firms": 15.0,
+    "roc": 0.036367416094179386,
+    "cost_of_capital": 0.06041822528094039
+   },
+   "Healthcare Products": {
+    "firms": 204.0,
+    "roc": 0.16980778635574598,
+    "cost_of_capital": 0.07544927539941833
+   },
+   "Healthcare Support Services": {
+    "firms": 104.0,
+    "roc": 0.3119296654846798,
+    "cost_of_capital": 0.06826462981764432
+   },
+   "Heathcare Information and Technology": {
+    "firms": 115.0,
+    "roc": 0.13716783348113318,
+    "cost_of_capital": 0.08223388617482975
+   },
+   "Homebuilding": {
+    "firms": 30.0,
+    "roc": 0.1490812879349228,
+    "cost_of_capital": 0.07270658292621202
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 31.0,
+    "roc": 0.22163970318779982,
+    "cost_of_capital": 0.06187135479202335
+   },
+   "Hotel/Gaming": {
+    "firms": 63.0,
+    "roc": 0.14575119045322596,
+    "cost_of_capital": 0.07355342501803572
+   },
+   "Household Products": {
+    "firms": 110.0,
+    "roc": 0.34419837512001855,
+    "cost_of_capital": 0.07031359655279625
+   },
+   "Information Services": {
+    "firms": 15.0,
+    "roc": 0.2217430042193927,
+    "cost_of_capital": 0.06995815698857832
+   },
+   "Insurance (General)": {
+    "firms": 21.0,
+    "roc": 0.4450609958826383,
+    "cost_of_capital": 0.06339397763978913
+   },
+   "Insurance (Life)": {
+    "firms": 20.0,
+    "roc": 0.1076576568830416,
+    "cost_of_capital": 0.056021405832597446
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 57.0,
+    "roc": 0.18488979223477825,
+    "cost_of_capital": 0.057783745996990626
+   },
+   "Investments & Asset Management": {
+    "firms": 283.0,
+    "roc": 0.14253207300518655,
+    "cost_of_capital": 0.06130173831332419
+   },
+   "Machinery": {
+    "firms": 105.0,
+    "roc": 0.24408325788322105,
+    "cost_of_capital": 0.07699565637316959
+   },
+   "Metals & Mining": {
+    "firms": 73.0,
+    "roc": 0.2704361776786952,
+    "cost_of_capital": 0.08197386647097057
+   },
+   "Office Equipment & Services": {
+    "firms": 14.0,
+    "roc": 0.18260160203320722,
+    "cost_of_capital": 0.07919785997210449
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 4.0,
+    "roc": 0.0844906040235468,
+    "cost_of_capital": 0.05073966589573278
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 142.0,
+    "roc": 0.13731095270967508,
+    "cost_of_capital": 0.06247619033696484
+   },
+   "Oil/Gas Distribution": {
+    "firms": 23.0,
+    "roc": 0.12351055159122301,
+    "cost_of_capital": 0.057775581011015355
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 97.0,
+    "roc": 0.11937951003115008,
+    "cost_of_capital": 0.07043638484807473
+   },
+   "Packaging & Container": {
+    "firms": 19.0,
+    "roc": 0.14816927195835602,
+    "cost_of_capital": 0.06745596737321397
+   },
+   "Paper/Forest Products": {
+    "firms": 6.0,
+    "roc": 0.1041420566237548,
+    "cost_of_capital": 0.0692912835074329
+   },
+   "Power": {
+    "firms": 46.0,
+    "roc": 0.06921872420290816,
+    "cost_of_capital": 0.050143407587657896
+   },
+   "Precious Metals": {
+    "firms": 56.0,
+    "roc": 0.25451637862422194,
+    "cost_of_capital": 0.0746615642309349
+   },
+   "Publishing & Newspapers": {
+    "firms": 19.0,
+    "roc": 0.17632773244458913,
+    "cost_of_capital": 0.059470957360467105
+   },
+   "R.E.I.T.": {
+    "firms": 190.0,
+    "roc": 0.03203080280639824,
+    "cost_of_capital": 0.05317666020925714
+   },
+   "Real Estate (Development)": {
+    "firms": 14.0,
+    "roc": 0.07043355884782262,
+    "cost_of_capital": 0.058234228427467324
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 12.0,
+    "roc": 0.05194923071492735,
+    "cost_of_capital": 0.06250344665390668
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 54.0,
+    "roc": 0.059426974075348735,
+    "cost_of_capital": 0.07408434049119778
+   },
+   "Recreation": {
+    "firms": 49.0,
+    "roc": 0.08024512691065157,
+    "cost_of_capital": 0.0675772489837691
+   },
+   "Reinsurance": {
+    "firms": 1.0,
+    "roc": 0.10144338115914428,
+    "cost_of_capital": 0.05635389895782815
+   },
+   "Restaurant/Dining": {
+    "firms": 64.0,
+    "roc": 0.18360436293768279,
+    "cost_of_capital": 0.07157604548474453
+   },
+   "Retail (Automotive)": {
+    "firms": 34.0,
+    "roc": 0.12190476293616061,
+    "cost_of_capital": 0.06775334495577662
+   },
+   "Retail (Building Supply)": {
+    "firms": 14.0,
+    "roc": 0.3494656524485739,
+    "cost_of_capital": 0.09507487396524136
+   },
+   "Retail (Distributors)": {
+    "firms": 62.0,
+    "roc": 0.1611399066695283,
+    "cost_of_capital": 0.07215667392072084
+   },
+   "Retail (General)": {
+    "firms": 23.0,
+    "roc": 0.13590825384807578,
+    "cost_of_capital": 0.07266070858883131
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 15.0,
+    "roc": 0.06763219560214334,
+    "cost_of_capital": 0.07238731195941303
+   },
+   "Retail (REITs)": {
+    "firms": 26.0,
+    "roc": 0.051639531083079775,
+    "cost_of_capital": 0.055748965465593825
+   },
+   "Retail (Special Lines)": {
+    "firms": 94.0,
+    "roc": 0.21539093465658196,
+    "cost_of_capital": 0.08010064856846762
+   },
+   "Rubber& Tires": {
+    "firms": 3.0,
+    "roc": 0.03168147259457092,
+    "cost_of_capital": 0.04479472762848332
+   },
+   "Semiconductor": {
+    "firms": 66.0,
+    "roc": 0.27226966835133587,
+    "cost_of_capital": 0.10550619089928288
+   },
+   "Semiconductor Equip": {
+    "firms": 31.0,
+    "roc": 0.28404463068412095,
+    "cost_of_capital": 0.09893581330056925
+   },
+   "Shipbuilding & Marine": {
+    "firms": 8.0,
+    "roc": 0.11992332943837858,
+    "cost_of_capital": 0.06693565788096567
+   },
+   "Shoe": {
+    "firms": 11.0,
+    "roc": 0.20929696659653424,
+    "cost_of_capital": 0.0800507842361955
+   },
+   "Software (Entertainment)": {
+    "firms": 77.0,
+    "roc": 0.2701916640773067,
+    "cost_of_capital": 0.08444745892589496
+   },
+   "Software (Internet)": {
+    "firms": 29.0,
+    "roc": 0.034347801967415575,
+    "cost_of_capital": 0.10658673852546652
+   },
+   "Software (System & Application)": {
+    "firms": 309.0,
+    "roc": 0.2931842949283384,
+    "cost_of_capital": 0.09344048072400105
+   },
+   "Steel": {
+    "firms": 19.0,
+    "roc": 0.06720259161412713,
+    "cost_of_capital": 0.07759414206880617
+   },
+   "Telecom (Wireless)": {
+    "firms": 12.0,
+    "roc": 0.10372019614469251,
+    "cost_of_capital": 0.05478411670071081
+   },
+   "Telecom. Equipment": {
+    "firms": 57.0,
+    "roc": 0.2547374909112715,
+    "cost_of_capital": 0.07721433392584677
+   },
+   "Telecom. Services": {
+    "firms": 39.0,
+    "roc": 0.12036566743047672,
+    "cost_of_capital": 0.05389249919761376
+   },
+   "Tobacco": {
+    "firms": 10.0,
+    "roc": 0.6307780350577148,
+    "cost_of_capital": 0.0693639802170545
+   },
+   "Transportation": {
+    "firms": 19.0,
+    "roc": 0.1300079849084052,
+    "cost_of_capital": 0.06720784508008498
+   },
+   "Transportation (Railroads)": {
+    "firms": 4.0,
+    "roc": 0.14236959522310544,
+    "cost_of_capital": 0.0726587934475234
+   },
+   "Trucking": {
+    "firms": 26.0,
+    "roc": 0.0929945748076969,
+    "cost_of_capital": 0.07521676753085833
+   },
+   "Utility (General)": {
+    "firms": 14.0,
+    "roc": 0.05994651585116697,
+    "cost_of_capital": 0.0435789877327735
+   },
+   "Utility (Water)": {
+    "firms": 14.0,
+    "roc": 0.08955910414193033,
+    "cost_of_capital": 0.04929215662737624
+   },
+   "Total Market": {
+    "firms": 5994.0,
+    "roc": 0.08955910414193033,
+    "cost_of_capital": 0.06964333829337646
+   },
+   "Total Market (without financials)": {
+    "firms": 4822.0,
+    "roc": 0.150709519195417,
+    "cost_of_capital": 0.0772223181025524
+   }
+  },
+  "Europe": {
+   "Advertising": {
+    "firms": 83.0,
+    "roc": 0.5089609803619859,
+    "cost_of_capital": 0.07165469305306095
+   },
+   "Aerospace/Defense": {
+    "firms": 67.0,
+    "roc": 0.19764578092921203,
+    "cost_of_capital": 0.10079323811644868
+   },
+   "Air Transport": {
+    "firms": 33.0,
+    "roc": 0.13170531730204219,
+    "cost_of_capital": 0.07467094941580127
+   },
+   "Apparel": {
+    "firms": 109.0,
+    "roc": 0.21590250316259607,
+    "cost_of_capital": 0.07753045080609693
+   },
+   "Auto & Truck": {
+    "firms": 31.0,
+    "roc": 0.03672504931457592,
+    "cost_of_capital": 0.0741464389519145
+   },
+   "Auto Parts": {
+    "firms": 58.0,
+    "roc": 0.09165239472576614,
+    "cost_of_capital": 0.0722900102873202
+   },
+   "Bank (Money Center)": {
+    "firms": 113.0,
+    "roc": null,
+    "cost_of_capital": 0.05338729714334575
+   },
+   "Banks (Regional)": {
+    "firms": 69.0,
+    "roc": null,
+    "cost_of_capital": 0.04425689006318512
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 52.0,
+    "roc": 0.10762103084869144,
+    "cost_of_capital": 0.05927923269880478
+   },
+   "Beverage (Soft)": {
+    "firms": 14.0,
+    "roc": 0.17582849934494985,
+    "cost_of_capital": 0.056110871951845456
+   },
+   "Broadcasting": {
+    "firms": 18.0,
+    "roc": 0.15451257422513381,
+    "cost_of_capital": 0.07727241877706882
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 69.0,
+    "roc": null,
+    "cost_of_capital": 0.06217096805035653
+   },
+   "Building Materials": {
+    "firms": 84.0,
+    "roc": 0.2196881443702467,
+    "cost_of_capital": 0.08534067650990641
+   },
+   "Business & Consumer Services": {
+    "firms": 176.0,
+    "roc": 0.2905655881061073,
+    "cost_of_capital": 0.07385335847569222
+   },
+   "Cable TV": {
+    "firms": 2.0,
+    "roc": -0.03894735401458487,
+    "cost_of_capital": 0.08337857850790442
+   },
+   "Chemical (Basic)": {
+    "firms": 58.0,
+    "roc": 0.01863596516966062,
+    "cost_of_capital": 0.06179978151334656
+   },
+   "Chemical (Diversified)": {
+    "firms": 7.0,
+    "roc": 0.04512955865450766,
+    "cost_of_capital": 0.08667981395835117
+   },
+   "Chemical (Specialty)": {
+    "firms": 92.0,
+    "roc": 0.10724746854801773,
+    "cost_of_capital": 0.08872917029545672
+   },
+   "Coal & Related Energy": {
+    "firms": 15.0,
+    "roc": 0.014664154105397266,
+    "cost_of_capital": 0.07112442008103896
+   },
+   "Computer Services": {
+    "firms": 210.0,
+    "roc": 0.3531538219536814,
+    "cost_of_capital": 0.08252319612429874
+   },
+   "Computers/Peripherals": {
+    "firms": 38.0,
+    "roc": 0.14939117548553962,
+    "cost_of_capital": 0.09411874635402553
+   },
+   "Construction Supplies": {
+    "firms": 119.0,
+    "roc": 0.10753020545514828,
+    "cost_of_capital": 0.07932656883294528
+   },
+   "Diversified": {
+    "firms": 72.0,
+    "roc": 0.06630654150731158,
+    "cost_of_capital": 0.07841052645443397
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 199.0,
+    "roc": 0.033713487541740424,
+    "cost_of_capital": 0.09481943457902206
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 115.0,
+    "roc": 0.18531129259274276,
+    "cost_of_capital": 0.0933447648526151
+   },
+   "Education": {
+    "firms": 18.0,
+    "roc": 0.1665576919229589,
+    "cost_of_capital": 0.0633524017565518
+   },
+   "Electrical Equipment": {
+    "firms": 146.0,
+    "roc": 0.28293873839610273,
+    "cost_of_capital": 0.09150299118628948
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 17.0,
+    "roc": 0.09559904242806065,
+    "cost_of_capital": 0.10264352604791
+   },
+   "Electronics (General)": {
+    "firms": 142.0,
+    "roc": 0.12487702363576184,
+    "cost_of_capital": 0.09109955328638165
+   },
+   "Engineering/Construction": {
+    "firms": 160.0,
+    "roc": 0.16493876895728063,
+    "cost_of_capital": 0.07286262566492659
+   },
+   "Entertainment": {
+    "firms": 199.0,
+    "roc": 0.07410942241496286,
+    "cost_of_capital": 0.074303092233176
+   },
+   "Environmental & Waste Services": {
+    "firms": 48.0,
+    "roc": 0.11646920290256818,
+    "cost_of_capital": 0.07437856324528629
+   },
+   "Farming/Agriculture": {
+    "firms": 46.0,
+    "roc": 0.05831123705283598,
+    "cost_of_capital": 0.053313080915662704
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 146.0,
+    "roc": null,
+    "cost_of_capital": 0.05404756900153666
+   },
+   "Food Processing": {
+    "firms": 173.0,
+    "roc": 0.1474400022875708,
+    "cost_of_capital": 0.058026238358822015
+   },
+   "Food Wholesalers": {
+    "firms": 11.0,
+    "roc": 0.06107557552589179,
+    "cost_of_capital": 0.054372521085690864
+   },
+   "Furn/Home Furnishings": {
+    "firms": 53.0,
+    "roc": 0.05812089864724443,
+    "cost_of_capital": 0.05602651184617102
+   },
+   "Green & Renewable Energy": {
+    "firms": 60.0,
+    "roc": 0.05513518211053032,
+    "cost_of_capital": 0.06055534887536354
+   },
+   "Healthcare Products": {
+    "firms": 163.0,
+    "roc": 0.14216240419818352,
+    "cost_of_capital": 0.09565753936720993
+   },
+   "Healthcare Support Services": {
+    "firms": 47.0,
+    "roc": 0.12627917296894572,
+    "cost_of_capital": 0.06927056312569467
+   },
+   "Heathcare Information and Technology": {
+    "firms": 89.0,
+    "roc": 0.1373221410509644,
+    "cost_of_capital": 0.09270047450688669
+   },
+   "Homebuilding": {
+    "firms": 36.0,
+    "roc": 0.08717950781193934,
+    "cost_of_capital": 0.10231926127289104
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 29.0,
+    "roc": 0.04834912106613593,
+    "cost_of_capital": 0.0531974872659262
+   },
+   "Hotel/Gaming": {
+    "firms": 103.0,
+    "roc": 0.20544454906208173,
+    "cost_of_capital": 0.07494569123169474
+   },
+   "Household Products": {
+    "firms": 65.0,
+    "roc": 0.25347801708087264,
+    "cost_of_capital": 0.07502014516071859
+   },
+   "Information Services": {
+    "firms": 6.0,
+    "roc": 0.2500282493389675,
+    "cost_of_capital": 0.05833924086055707
+   },
+   "Insurance (General)": {
+    "firms": 34.0,
+    "roc": 0.24556405806665307,
+    "cost_of_capital": 0.07034838888253572
+   },
+   "Insurance (Life)": {
+    "firms": 15.0,
+    "roc": 0.14702993544760404,
+    "cost_of_capital": 0.061177113668468425
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 19.0,
+    "roc": 0.1695600383424429,
+    "cost_of_capital": 0.06460643622379246
+   },
+   "Investments & Asset Management": {
+    "firms": 338.0,
+    "roc": 0.07548400421667939,
+    "cost_of_capital": 0.06448408737325945
+   },
+   "Machinery": {
+    "firms": 210.0,
+    "roc": 0.18343718799038822,
+    "cost_of_capital": 0.09250398685832754
+   },
+   "Metals & Mining": {
+    "firms": 118.0,
+    "roc": 0.12199299050379689,
+    "cost_of_capital": 0.08535157903860636
+   },
+   "Office Equipment & Services": {
+    "firms": 20.0,
+    "roc": 0.1525809129123385,
+    "cost_of_capital": 0.0643745990636782
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 12.0,
+    "roc": 0.17042975983835443,
+    "cost_of_capital": 0.058476358443958584
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 83.0,
+    "roc": 0.35598919262036666,
+    "cost_of_capital": 0.0678853159698867
+   },
+   "Oil/Gas Distribution": {
+    "firms": 30.0,
+    "roc": 0.08932040339225365,
+    "cost_of_capital": 0.061116115400148004
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 58.0,
+    "roc": 0.11372536605883717,
+    "cost_of_capital": 0.07389343028647742
+   },
+   "Packaging & Container": {
+    "firms": 42.0,
+    "roc": 0.09609461533686932,
+    "cost_of_capital": 0.06495402551294013
+   },
+   "Paper/Forest Products": {
+    "firms": 36.0,
+    "roc": 0.04252745115632007,
+    "cost_of_capital": 0.06460917801535691
+   },
+   "Power": {
+    "firms": 69.0,
+    "roc": 0.10065075463923492,
+    "cost_of_capital": 0.05941758011994735
+   },
+   "Precious Metals": {
+    "firms": 39.0,
+    "roc": 0.1517881328561717,
+    "cost_of_capital": 0.08711760580832865
+   },
+   "Publishing & Newspapers": {
+    "firms": 59.0,
+    "roc": 0.12867078618315317,
+    "cost_of_capital": 0.06262002094344676
+   },
+   "R.E.I.T.": {
+    "firms": 138.0,
+    "roc": 0.04019503442940416,
+    "cost_of_capital": 0.0570298255242461
+   },
+   "Real Estate (Development)": {
+    "firms": 61.0,
+    "roc": 0.03712229825108549,
+    "cost_of_capital": 0.05614613075060616
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 45.0,
+    "roc": 0.01639484941111548,
+    "cost_of_capital": 0.05607682407428607
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 219.0,
+    "roc": 0.03297858561701157,
+    "cost_of_capital": 0.053414725542610536
+   },
+   "Recreation": {
+    "firms": 59.0,
+    "roc": 0.13318706444375294,
+    "cost_of_capital": 0.08231766042175828
+   },
+   "Reinsurance": {
+    "firms": 4.0,
+    "roc": 0.2364619332833937,
+    "cost_of_capital": 0.09324050485471155
+   },
+   "Restaurant/Dining": {
+    "firms": 38.0,
+    "roc": 0.18014488427560363,
+    "cost_of_capital": 0.06688980386450956
+   },
+   "Retail (Automotive)": {
+    "firms": 22.0,
+    "roc": 0.08674150831729856,
+    "cost_of_capital": 0.07949094512311186
+   },
+   "Retail (Building Supply)": {
+    "firms": 26.0,
+    "roc": 0.09551114942956646,
+    "cost_of_capital": 0.07926111229548055
+   },
+   "Retail (Distributors)": {
+    "firms": 117.0,
+    "roc": 0.10220846273039408,
+    "cost_of_capital": 0.0697909973252414
+   },
+   "Retail (General)": {
+    "firms": 31.0,
+    "roc": 0.06446843608910052,
+    "cost_of_capital": 0.07925672517448225
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 34.0,
+    "roc": 0.10036750868108366,
+    "cost_of_capital": 0.07376693639136346
+   },
+   "Retail (REITs)": {
+    "firms": 28.0,
+    "roc": 0.05492721632279415,
+    "cost_of_capital": 0.05412526702339668
+   },
+   "Retail (Special Lines)": {
+    "firms": 105.0,
+    "roc": 0.2114346552961282,
+    "cost_of_capital": 0.0907124801228131
+   },
+   "Rubber& Tires": {
+    "firms": 10.0,
+    "roc": 0.08538486676799882,
+    "cost_of_capital": 0.0674537437498093
+   },
+   "Semiconductor": {
+    "firms": 36.0,
+    "roc": 0.09518969932873782,
+    "cost_of_capital": 0.09831249420605213
+   },
+   "Semiconductor Equip": {
+    "firms": 21.0,
+    "roc": 0.32701957294659717,
+    "cost_of_capital": 0.12659014962145132
+   },
+   "Shipbuilding & Marine": {
+    "firms": 65.0,
+    "roc": 0.09770143621958068,
+    "cost_of_capital": 0.07179783678122263
+   },
+   "Shoe": {
+    "firms": 9.0,
+    "roc": 0.13145552857657716,
+    "cost_of_capital": 0.0918516401438232
+   },
+   "Software (Entertainment)": {
+    "firms": 51.0,
+    "roc": 0.23375338340182578,
+    "cost_of_capital": 0.09119061232321476
+   },
+   "Software (Internet)": {
+    "firms": 23.0,
+    "roc": 0.19177028103667848,
+    "cost_of_capital": 0.07049806098007115
+   },
+   "Software (System & Application)": {
+    "firms": 290.0,
+    "roc": 0.23184579015259307,
+    "cost_of_capital": 0.08696639156806339
+   },
+   "Steel": {
+    "firms": 57.0,
+    "roc": 0.020526101860812947,
+    "cost_of_capital": 0.07382694519340999
+   },
+   "Telecom (Wireless)": {
+    "firms": 11.0,
+    "roc": 0.06282995755833184,
+    "cost_of_capital": 0.05480414923357365
+   },
+   "Telecom. Equipment": {
+    "firms": 50.0,
+    "roc": 0.08347514127911092,
+    "cost_of_capital": 0.07401413402465415
+   },
+   "Telecom. Services": {
+    "firms": 62.0,
+    "roc": 0.09897652669181198,
+    "cost_of_capital": 0.059086946126338434
+   },
+   "Tobacco": {
+    "firms": 5.0,
+    "roc": 0.1291009658666117,
+    "cost_of_capital": 0.04645101130076386
+   },
+   "Transportation": {
+    "firms": 56.0,
+    "roc": 0.08185603692375731,
+    "cost_of_capital": 0.06333668581642445
+   },
+   "Transportation (Railroads)": {
+    "firms": 8.0,
+    "roc": 0.013510514893708442,
+    "cost_of_capital": 0.0639794523054348
+   },
+   "Trucking": {
+    "firms": 7.0,
+    "roc": 0.08647951719775196,
+    "cost_of_capital": 0.06778407786321437
+   },
+   "Utility (General)": {
+    "firms": 18.0,
+    "roc": 0.1253877324593472,
+    "cost_of_capital": 0.056546752095249266
+   },
+   "Utility (Water)": {
+    "firms": 12.0,
+    "roc": 0.08098877180569838,
+    "cost_of_capital": 0.059731219377919635
+   },
+   "Grand Total": {
+    "firms": 6560.0,
+    "roc": 0.08098877180569838,
+    "cost_of_capital": 0.06876046447600948
+   },
+   "Total Market (without financials)": {
+    "firms": 5757.0,
+    "roc": 0.13009897846450405,
+    "cost_of_capital": 0.07643772982730665
+   }
+  },
+  "Global": {
+   "Advertising": {
+    "firms": 419.0,
+    "roc": 0.1793365767118328,
+    "cost_of_capital": 0.09200682126074027
+   },
+   "Aerospace/Defense": {
+    "firms": 319.0,
+    "roc": 0.1546266528982992,
+    "cost_of_capital": 0.10143635076012515
+   },
+   "Air Transport": {
+    "firms": 150.0,
+    "roc": 0.09013467295800828,
+    "cost_of_capital": 0.0722810910985815
+   },
+   "Apparel": {
+    "firms": 1207.0,
+    "roc": 0.16066581496248522,
+    "cost_of_capital": 0.07623337550505371
+   },
+   "Auto & Truck": {
+    "firms": 165.0,
+    "roc": 0.043290711847986524,
+    "cost_of_capital": 0.09475910502715451
+   },
+   "Auto Parts": {
+    "firms": 797.0,
+    "roc": 0.12916441167961604,
+    "cost_of_capital": 0.10416027765301551
+   },
+   "Bank (Money Center)": {
+    "firms": 604.0,
+    "roc": null,
+    "cost_of_capital": 0.052843721361889945
+   },
+   "Banks (Regional)": {
+    "firms": 825.0,
+    "roc": null,
+    "cost_of_capital": 0.0497991383584021
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 217.0,
+    "roc": 0.15417973283933217,
+    "cost_of_capital": 0.07721217268597214
+   },
+   "Beverage (Soft)": {
+    "firms": 94.0,
+    "roc": 0.25367508689543017,
+    "cost_of_capital": 0.0681876731713251
+   },
+   "Broadcasting": {
+    "firms": 127.0,
+    "roc": 0.09505074643010343,
+    "cost_of_capital": 0.070701725962401
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 623.0,
+    "roc": null,
+    "cost_of_capital": 0.061692522935144004
+   },
+   "Building Materials": {
+    "firms": 469.0,
+    "roc": 0.14189101363837847,
+    "cost_of_capital": 0.08625068367199208
+   },
+   "Business & Consumer Services": {
+    "firms": 994.0,
+    "roc": 0.22092321087225542,
+    "cost_of_capital": 0.08643521118545085
+   },
+   "Cable TV": {
+    "firms": 42.0,
+    "roc": 0.11149964694609382,
+    "cost_of_capital": 0.06906545747929119
+   },
+   "Chemical (Basic)": {
+    "firms": 909.0,
+    "roc": 0.031507248495430164,
+    "cost_of_capital": 0.08771231912805963
+   },
+   "Chemical (Diversified)": {
+    "firms": 63.0,
+    "roc": 0.06387008533010807,
+    "cost_of_capital": 0.08303757628560547
+   },
+   "Chemical (Specialty)": {
+    "firms": 952.0,
+    "roc": 0.09511963803857178,
+    "cost_of_capital": 0.09277623875383204
+   },
+   "Coal & Related Energy": {
+    "firms": 212.0,
+    "roc": 0.1415339475997465,
+    "cost_of_capital": 0.09404235923455814
+   },
+   "Computer Services": {
+    "firms": 1225.0,
+    "roc": 0.20955305758952805,
+    "cost_of_capital": 0.09463755413969133
+   },
+   "Computers/Peripherals": {
+    "firms": 343.0,
+    "roc": 0.19910185025773558,
+    "cost_of_capital": 0.11850233080055712
+   },
+   "Construction Supplies": {
+    "firms": 804.0,
+    "roc": 0.09292383137761633,
+    "cost_of_capital": 0.08504874157511044
+   },
+   "Diversified": {
+    "firms": 329.0,
+    "roc": 0.08984867749422655,
+    "cost_of_capital": 0.07091794028268847
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 1193.0,
+    "roc": 0.02994251473785985,
+    "cost_of_capital": 0.10235554280773833
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 1260.0,
+    "roc": 0.1473728320717214,
+    "cost_of_capital": 0.0922340281095624
+   },
+   "Education": {
+    "firms": 281.0,
+    "roc": 0.14361683059114613,
+    "cost_of_capital": 0.07584401905749226
+   },
+   "Electrical Equipment": {
+    "firms": 1158.0,
+    "roc": 0.11449613160913091,
+    "cost_of_capital": 0.10812411409536758
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 122.0,
+    "roc": 0.08067930496038599,
+    "cost_of_capital": 0.0979422009662362
+   },
+   "Electronics (General)": {
+    "firms": 1481.0,
+    "roc": 0.08238339577137488,
+    "cost_of_capital": 0.11876283776068712
+   },
+   "Engineering/Construction": {
+    "firms": 1390.0,
+    "roc": 0.07191370425530605,
+    "cost_of_capital": 0.07299871163039129
+   },
+   "Entertainment": {
+    "firms": 733.0,
+    "roc": 0.11040823320939556,
+    "cost_of_capital": 0.09067286306585645
+   },
+   "Environmental & Waste Services": {
+    "firms": 397.0,
+    "roc": 0.10410726284517295,
+    "cost_of_capital": 0.08616969297641476
+   },
+   "Farming/Agriculture": {
+    "firms": 428.0,
+    "roc": 0.06778885085649826,
+    "cost_of_capital": 0.06456407878893454
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 1138.0,
+    "roc": null,
+    "cost_of_capital": 0.05484790975664431
+   },
+   "Food Processing": {
+    "firms": 1450.0,
+    "roc": 0.11973510077420262,
+    "cost_of_capital": 0.0681499236657408
+   },
+   "Food Wholesalers": {
+    "firms": 183.0,
+    "roc": 0.10674987618913893,
+    "cost_of_capital": 0.06520282073263198
+   },
+   "Furn/Home Furnishings": {
+    "firms": 383.0,
+    "roc": 0.12607849884713523,
+    "cost_of_capital": 0.0835685319399827
+   },
+   "Green & Renewable Energy": {
+    "firms": 258.0,
+    "roc": 0.0548972040319626,
+    "cost_of_capital": 0.06849197936069094
+   },
+   "Healthcare Products": {
+    "firms": 842.0,
+    "roc": 0.1370039723966101,
+    "cost_of_capital": 0.09858551818916877
+   },
+   "Healthcare Support Services": {
+    "firms": 478.0,
+    "roc": 0.20715330775726026,
+    "cost_of_capital": 0.07786243383088678
+   },
+   "Heathcare Information and Technology": {
+    "firms": 430.0,
+    "roc": 0.12540078363727983,
+    "cost_of_capital": 0.10387367425644728
+   },
+   "Homebuilding": {
+    "firms": 160.0,
+    "roc": 0.10363608542706,
+    "cost_of_capital": 0.07917942475510643
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 249.0,
+    "roc": 0.13209802635759535,
+    "cost_of_capital": 0.06985267081581942
+   },
+   "Hotel/Gaming": {
+    "firms": 656.0,
+    "roc": 0.11804602744851275,
+    "cost_of_capital": 0.07259665483415659
+   },
+   "Household Products": {
+    "firms": 588.0,
+    "roc": 0.23080676138017858,
+    "cost_of_capital": 0.08039495276389544
+   },
+   "Information Services": {
+    "firms": 86.0,
+    "roc": 0.22813484005297627,
+    "cost_of_capital": 0.08405083683278212
+   },
+   "Insurance (General)": {
+    "firms": 204.0,
+    "roc": 0.25623976617078165,
+    "cost_of_capital": 0.062427113475327645
+   },
+   "Insurance (Life)": {
+    "firms": 143.0,
+    "roc": 0.14482008583497807,
+    "cost_of_capital": 0.06689882311043811
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 248.0,
+    "roc": 0.18054615244201797,
+    "cost_of_capital": 0.06055209932863719
+   },
+   "Investments & Asset Management": {
+    "firms": 1315.0,
+    "roc": 0.08295566505053059,
+    "cost_of_capital": 0.06714492500209612
+   },
+   "Machinery": {
+    "firms": 1553.0,
+    "roc": 0.11835120000818343,
+    "cost_of_capital": 0.10783147178454713
+   },
+   "Metals & Mining": {
+    "firms": 1874.0,
+    "roc": 0.13657806342663706,
+    "cost_of_capital": 0.09807625822718465
+   },
+   "Office Equipment & Services": {
+    "firms": 139.0,
+    "roc": 0.12615897165864376,
+    "cost_of_capital": 0.07353108164021174
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 34.0,
+    "roc": 0.1387668708403002,
+    "cost_of_capital": 0.07158260214987983
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 539.0,
+    "roc": 0.14869475920730077,
+    "cost_of_capital": 0.07760089532402129
+   },
+   "Oil/Gas Distribution": {
+    "firms": 186.0,
+    "roc": 0.09191073674979025,
+    "cost_of_capital": 0.06366025859527885
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 431.0,
+    "roc": 0.09059300961038078,
+    "cost_of_capital": 0.07875725695573528
+   },
+   "Packaging & Container": {
+    "firms": 438.0,
+    "roc": 0.09283256980080849,
+    "cost_of_capital": 0.06875288719318999
+   },
+   "Paper/Forest Products": {
+    "firms": 271.0,
+    "roc": 0.02912813212669578,
+    "cost_of_capital": 0.06919011689969501
+   },
+   "Power": {
+    "firms": 486.0,
+    "roc": 0.07017650626025004,
+    "cost_of_capital": 0.06277997057270482
+   },
+   "Precious Metals": {
+    "firms": 777.0,
+    "roc": 0.2153013873373777,
+    "cost_of_capital": 0.11253671632001509
+   },
+   "Publishing & Newspapers": {
+    "firms": 307.0,
+    "roc": 0.09322190614455993,
+    "cost_of_capital": 0.07621714715252759
+   },
+   "R.E.I.T.": {
+    "firms": 643.0,
+    "roc": 0.03662333496456642,
+    "cost_of_capital": 0.05765057774047079
+   },
+   "Real Estate (Development)": {
+    "firms": 895.0,
+    "roc": 0.012077386763519887,
+    "cost_of_capital": 0.05978364772942556
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 312.0,
+    "roc": 0.03590291574504025,
+    "cost_of_capital": 0.06891154704005284
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 752.0,
+    "roc": 0.04194610209003494,
+    "cost_of_capital": 0.06526025905903379
+   },
+   "Recreation": {
+    "firms": 332.0,
+    "roc": 0.09530290658247441,
+    "cost_of_capital": 0.08289318905823859
+   },
+   "Reinsurance": {
+    "firms": 32.0,
+    "roc": 0.17454384807953413,
+    "cost_of_capital": 0.08642759201446201
+   },
+   "Restaurant/Dining": {
+    "firms": 410.0,
+    "roc": 0.14183906093505005,
+    "cost_of_capital": 0.07396898259559977
+   },
+   "Retail (Automotive)": {
+    "firms": 212.0,
+    "roc": 0.10474129181968908,
+    "cost_of_capital": 0.07151560437342372
+   },
+   "Retail (Building Supply)": {
+    "firms": 121.0,
+    "roc": 0.23141477875102603,
+    "cost_of_capital": 0.0824853914332374
+   },
+   "Retail (Distributors)": {
+    "firms": 1079.0,
+    "roc": 0.07256195383239139,
+    "cost_of_capital": 0.07156438952498412
+   },
+   "Retail (General)": {
+    "firms": 252.0,
+    "roc": 0.11723450186313795,
+    "cost_of_capital": 0.08885368243151949
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 215.0,
+    "roc": 0.10077396955084775,
+    "cost_of_capital": 0.07433856705178904
+   },
+   "Retail (REITs)": {
+    "firms": 113.0,
+    "roc": 0.0508836109745845,
+    "cost_of_capital": 0.05995288136663716
+   },
+   "Retail (Special Lines)": {
+    "firms": 649.0,
+    "roc": 0.17001609417625824,
+    "cost_of_capital": 0.08574611594214028
+   },
+   "Rubber& Tires": {
+    "firms": 91.0,
+    "roc": 0.08276265626723926,
+    "cost_of_capital": 0.07736345133563374
+   },
+   "Semiconductor": {
+    "firms": 675.0,
+    "roc": 0.2053635878609724,
+    "cost_of_capital": 0.1411848490483639
+   },
+   "Semiconductor Equip": {
+    "firms": 391.0,
+    "roc": 0.17156324390987804,
+    "cost_of_capital": 0.15310454424465375
+   },
+   "Shipbuilding & Marine": {
+    "firms": 359.0,
+    "roc": 0.08841408706345948,
+    "cost_of_capital": 0.07531280260394674
+   },
+   "Shoe": {
+    "firms": 84.0,
+    "roc": 0.1529177894508127,
+    "cost_of_capital": 0.08519282572961011
+   },
+   "Software (Entertainment)": {
+    "firms": 298.0,
+    "roc": 0.22833611523325711,
+    "cost_of_capital": 0.10769890676576857
+   },
+   "Software (Internet)": {
+    "firms": 150.0,
+    "roc": 0.05780212413228354,
+    "cost_of_capital": 0.11122410133543764
+   },
+   "Software (System & Application)": {
+    "firms": 1532.0,
+    "roc": 0.2372451641796658,
+    "cost_of_capital": 0.11181562750737528
+   },
+   "Steel": {
+    "firms": 719.0,
+    "roc": 0.050947063518873376,
+    "cost_of_capital": 0.08380424447281283
+   },
+   "Telecom (Wireless)": {
+    "firms": 101.0,
+    "roc": 0.09293603514650267,
+    "cost_of_capital": 0.06923918480395345
+   },
+   "Telecom. Equipment": {
+    "firms": 437.0,
+    "roc": 0.12728086404035685,
+    "cost_of_capital": 0.10816121671500993
+   },
+   "Telecom. Services": {
+    "firms": 283.0,
+    "roc": 0.0987270863692802,
+    "cost_of_capital": 0.06473511819857167
+   },
+   "Tobacco": {
+    "firms": 48.0,
+    "roc": 0.24167133409961422,
+    "cost_of_capital": 0.05964866145660225
+   },
+   "Transportation": {
+    "firms": 451.0,
+    "roc": 0.086620383576458,
+    "cost_of_capital": 0.07612590262203932
+   },
+   "Transportation (Railroads)": {
+    "firms": 54.0,
+    "roc": 0.0778672810557345,
+    "cost_of_capital": 0.0673457014821656
+   },
+   "Trucking": {
+    "firms": 130.0,
+    "roc": 0.08435475076105046,
+    "cost_of_capital": 0.07474055168107835
+   },
+   "Utility (General)": {
+    "firms": 52.0,
+    "roc": 0.0799133728230514,
+    "cost_of_capital": 0.05607215084871745
+   },
+   "Utility (Water)": {
+    "firms": 106.0,
+    "roc": 0.06738830206060704,
+    "cost_of_capital": 0.06197456354802721
+   },
+   "Total Market": {
+    "firms": 48156.0,
+    "roc": 0.06738830206060704,
+    "cost_of_capital": 0.07939998409153973
+   },
+   "Total Market (without financials)": {
+    "firms": 43056.0,
+    "roc": 0.10623042736930534,
+    "cost_of_capital": 0.0884114341375018
+   }
+  }
  }
 }
