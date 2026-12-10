@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Literal
@@ -255,7 +256,7 @@ def export(req: SensitivityRequest) -> Response:
 
 
 # The built web app, when present, is served from the same origin.
-WEB = Path(__file__).resolve().parents[2] / "web" / "dist"
+WEB = Path(os.environ.get("EQUIVAL_WEB_DIR") or Path(__file__).resolve().parents[2] / "web" / "dist")
 if WEB.exists():
     app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 

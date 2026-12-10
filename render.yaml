@@ -1,0 +1,10 @@
+# Render Blueprint: New > Blueprint, pick this repository.
+services:
+  - type: web
+    name: equival
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /api/health
+    autoDeploy: true
