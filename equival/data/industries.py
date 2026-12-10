@@ -11,7 +11,7 @@ from __future__ import annotations
 import difflib
 
 YAHOO_TO_DAMODARAN = {
-    "Consumer Electronics": "Electronics (Consumer & Office)",
+    "Consumer Electronics": "Computers/Peripherals",  # where Damodaran files Apple
     "Software—Infrastructure": "Software (System & Application)",
     "Software - Infrastructure": "Software (System & Application)",
     "Software—Application": "Software (System & Application)",

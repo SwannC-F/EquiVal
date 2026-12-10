@@ -36,6 +36,7 @@ for _region, _suffix in REGIONS.items():
     FILES[f"ev_{_region}"] = f"datasets/vebitda{_suffix}.xls"
     FILES[f"ps_{_region}"] = f"datasets/{'psdata' if not _suffix else 'ps' + _suffix}.xls"
     FILES[f"pe_{_region}"] = f"datasets/{'pedata' if not _suffix else 'pe' + _suffix}.xls"
+    FILES[f"eva_{_region}"] = f"datasets/EVA{_suffix}.xls"
 OUT = Path(__file__).resolve().parents[1] / "equival" / "data" / "damodaran.json"
 
 
@@ -139,6 +140,27 @@ def multiples(raw: dict[str, bytes]) -> dict[str, dict[str, dict[str, float | No
     return out
 
 
+def returns(raw: dict[str, bytes]) -> dict[str, dict[str, dict[str, float | None]]]:
+    """Return on capital (after tax, on book capital net of cash) and cost of capital by industry:
+    where the excess returns of a mature company fade to."""
+    out: dict[str, dict[str, dict[str, float | None]]] = {}
+    for region in REGIONS:
+        sheet = pd.read_excel(io.BytesIO(raw[f"eva_{region}"]), sheet_name="Industry Averages", header=None)
+        header = next(i for i in range(len(sheet)) if str(sheet.iloc[i, 0]).strip() == "Industry Name")
+        names = [str(x).strip() for x in sheet.iloc[header]]
+        roc, coc = names.index("ROC"), names.index("Cost of Capital")
+        out[region] = {
+            r.iloc[0].strip(): {
+                "firms": _num(r.iloc[1]),
+                "roc": _num(r.iloc[roc]),
+                "cost_of_capital": _num(r.iloc[coc]),
+            }
+            for _, r in sheet.iloc[header + 1 :].iterrows()
+            if isinstance(r.iloc[0], str) and _num(r.iloc[1])
+        }
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", type=Path, default=None)
@@ -153,6 +175,7 @@ def main() -> None:
         "country": country(raw["ctryprem"]),
         "industries": industries(raw["betas"], raw["capex"], raw["margins"]),
         "multiples": multiples(raw),
+        "returns": returns(raw),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
