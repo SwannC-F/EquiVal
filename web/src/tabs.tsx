@@ -295,7 +295,18 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
         </form>
         {comps.data?.suggested && comps.data.peers.length > 0 && (
           <p className="sub" style={{ marginBottom: 12 }}>
-            Suggested from Yahoo's largest names in the same industry. Edit the list: a good peer set is a judgment, not a lookup.
+            Suggested from Yahoo's similar companies and the industry's largest names, kept when they share the industry or the
+            sector and are within ten times the size. Edit the list: a good peer set is a judgment, not a lookup.
+          </p>
+        )}
+        {comps.data?.suggested && (comps.data.left_out?.length ?? 0) > 0 && (
+          <p className="sub left-out" style={{ marginBottom: 12 }}>
+            Left out:{' '}
+            {comps.data
+              .left_out!.slice(0, 6)
+              .map((p) => `${p.name} (${p.why})`)
+              .join(', ')}
+            {comps.data.left_out!.length > 6 ? ` and ${comps.data.left_out!.length - 6} more` : ''}.
           </p>
         )}
         {comps.data && comps.data.peers.length === 0 && (
@@ -325,6 +336,7 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                     <tr key={String(p.ticker)}>
                       <td>
                         {String(p.name)} <span className="muted">{String(p.ticker)}</span>
+                        {comps.data!.why?.[String(p.ticker)] && <span className="why">{comps.data!.why[String(p.ticker)]}</span>}
                       </td>
                       <td>{money(p.market_cap as number)}</td>
                       <td>{pct(p.revenue_growth as number)}</td>
@@ -345,6 +357,22 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                       ))}
                     </tr>
                   ))}
+                  <tr className="benchmark">
+                    <td>
+                      {comps.data.benchmark.industry}, {comps.data.benchmark.region}
+                      <span className="why">
+                        {comps.data.benchmark.firms ? `${comps.data.benchmark.firms} firms, ` : ''}
+                        {comps.data.benchmark.dated}
+                      </span>
+                    </td>
+                    <td />
+                    <td />
+                    <td />
+                    {(['ev_revenue', 'ev_ebitda', 'ev_ebit', 'pe'] as const).map((k) => {
+                      const m = comps.data!.benchmark.rows[k]?.multiple
+                      return <td key={k}>{m == null ? '–' : `${num(m, 1)}x`}</td>
+                    })}
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -355,6 +383,7 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                   <th>Low</th>
                   <th>Median</th>
                   <th>High</th>
+                  <th>Industry</th>
                 </tr>
               </thead>
               <tbody>
@@ -366,6 +395,7 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                       <td>{num(i?.low)}</td>
                       <td>{num(i?.mid)}</td>
                       <td>{num(i?.high)}</td>
+                      <td>{num(comps.data!.benchmark.rows[k]?.per_share)}</td>
                     </tr>
                   )
                 })}
@@ -374,10 +404,14 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                   <td />
                   <td>{num(v.valuation.value_per_share)}</td>
                   <td className="muted">price {num(price)}</td>
+                  <td />
                 </tr>
               </tbody>
             </table>
-            <p className="sub" style={{ marginTop: 12 }}>{comps.data.note}</p>
+            <p className="sub" style={{ marginTop: 12 }}>
+              {comps.data.note} The industry line is Damodaran's aggregate multiple (total value over total earnings, profitable
+              firms only for the earnings multiples), a reference that does not depend on the peers you pick.
+            </p>
           </div>
         )}
         {comps.busy && !comps.data && <p className="loading">Reading peer multiples…</p>}

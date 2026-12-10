@@ -39,6 +39,10 @@ WACC_KEYS = [
 # running, so a one-year consensus above that is not extrapolated. Override it when you disagree.
 MAX_GROWTH_2_5 = 0.25
 SMALL_FIRM_MARKET_CAP_USD = 5e9  # Damodaran's split between his "large" and "small" rating tables
+# A convention, not data: Yahoo gives no accounting standard, so a US domicile stands for US GAAP.
+# Under US GAAP the whole operating lease cost stays in operating income; under IFRS 16 it is
+# already split into depreciation (above EBIT) and interest (below).
+US_GAAP_COUNTRIES = frozenset({"United States"})
 
 
 @dataclass
@@ -194,29 +198,68 @@ def build(
         firm_type = "small"
     else:
         firm_type = "large"
-    interest = F["interest_expense"].value if "interest_expense" in F else 0.0
-    coc = cost_of_capital(
-        risk_free=rf,
-        equity_risk_premium=erp,
-        unlevered_beta=bu,
-        market_cap=market_cap,
-        debt=debt,
-        marginal_tax=marginal_tax,
-        ebit=ebit,
-        interest_expense=abs(interest),
-        country_risk_premium=crp,
-        firm_type=firm_type,
+    interest = abs(F["interest_expense"].value) if "interest_expense" in F else 0.0
+
+    def coc_for(op_income: float, interest_paid: float) -> CostOfCapital:
+        c = cost_of_capital(
+            risk_free=rf,
+            equity_risk_premium=erp,
+            unlevered_beta=bu,
+            market_cap=market_cap,
+            debt=debt,
+            marginal_tax=marginal_tax,
+            ebit=op_income,
+            interest_expense=interest_paid,
+            country_risk_premium=crp,
+            firm_type=firm_type,
+        )
+        if "pre_tax_cost_of_debt" in overrides:
+            kd = float(overrides["pre_tax_cost_of_debt"])
+            after = kd * (1 - marginal_tax)
+            c = replace(c, pre_tax_cost_of_debt=kd, after_tax_cost_of_debt=after, rating="set by user",
+                        wacc=c.equity_weight * c.cost_of_equity + c.debt_weight * after)  # fmt: skip
+        return c
+
+    coc = coc_for(ebit, interest)
+
+    # --- leases ---------------------------------------------------------------------------------
+    # The lease liability is part of the debt above. Under US GAAP the operating income still
+    # carries the full rent, interest included, so that interest would be counted twice: once in
+    # EBIT and once in the debt. Damodaran's fix: add the interest part back to EBIT.
+    leases = setv("leases", reported("leases", 0.0, "no lease liability reported"))
+    us_gaap = snap.country in US_GAAP_COUNTRIES
+    if us_gaap and leases > 0:
+        flag_default = Sourced(1.0, Source.DEFAULT,
+                               "US GAAP filer (US domicile): rent stays in EBIT whole, so its interest part is added back")  # fmt: skip
+    elif us_gaap:
+        flag_default = Sourced(0.0, Source.DEFAULT, "no lease liability reported")
+    else:
+        flag_default = Sourced(0.0, Source.DEFAULT,
+                               "IFRS 16 already moves lease interest below EBIT (non-US domicile)")  # fmt: skip
+    adjust = setv("lease_adjustment", flag_default) >= 0.5
+    if adjust and leases > 0:
+        # Coverage with the lease interest on both sides, as a lender would see it; one pass.
+        first = leases * coc.pre_tax_cost_of_debt
+        coc = coc_for(ebit + first, interest + first)
+    lease_interest = leases * coc.pre_tax_cost_of_debt if adjust else 0.0
+    a["lease_interest"] = Sourced(
+        lease_interest,
+        Source.DERIVED,
+        f"lease liability × {coc.pre_tax_cost_of_debt:.2%} pre-tax cost of debt, added to operating income"
+        if adjust
+        else "no lease adjustment",
     )
-    if "pre_tax_cost_of_debt" in overrides:
-        kd = float(overrides["pre_tax_cost_of_debt"])
-        after = kd * (1 - marginal_tax)
-        coc = replace(coc, pre_tax_cost_of_debt=kd, after_tax_cost_of_debt=after, rating="set by user",
-                      wacc=coc.equity_weight * coc.cost_of_equity + coc.debt_weight * after)  # fmt: skip
+    ebit_adj = ebit + lease_interest
+
     a["pre_tax_cost_of_debt"] = Sourced(
         coc.pre_tax_cost_of_debt,
         Source.USER if "pre_tax_cost_of_debt" in overrides else Source.DERIVED,
         f"risk-free + {coc.default_spread:.2%} spread for a synthetic {coc.rating} rating"
-        + (f" (interest cover {coc.interest_coverage:.1f}x)" if coc.interest_coverage is not None else ""),
+        + (
+            f" (interest cover {coc.interest_coverage:.1f}x{', leases included' if lease_interest else ''})"
+            if coc.interest_coverage is not None
+            else ""
+        ),
     )
     wacc0 = setv(
         "wacc_initial",
@@ -275,12 +318,13 @@ def build(
     )
 
     # --- profitability and reinvestment ---------------------------------------------------------
-    current_margin = ebit / revenue
+    current_margin = ebit_adj / revenue
     if current_margin > 0:
         tm = Sourced(
             current_margin,
             Source.DERIVED,
-            f"current operating margin held ({group} average: {ind['operating_margin']:.1%})",
+            f"current operating margin held{', after the lease adjustment' if lease_interest else ''} "
+            f"({group} average: {ind['operating_margin']:.1%})",
         )
     else:
         tm = Sourced(
@@ -332,7 +376,7 @@ def build(
         "1 = cash flows mid-year",
     )
 
-    if ebit <= 0:
+    if ebit_adj <= 0:
         note(
             "medium",
             "Operating loss today: set a loss carry-forward (NOL) and a probability of failure if the company could run out of cash.",
@@ -344,7 +388,7 @@ def build(
 
     drivers = Drivers(
         revenue=revenue,
-        operating_income=ebit,
+        operating_income=ebit_adj,
         invested_capital=invested,
         growth_next_year=a["growth_next_year"].value,
         growth_years_2_5=a["growth_years_2_5"].value,

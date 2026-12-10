@@ -16,13 +16,19 @@ def _ratio(a: float | None, b: float | None) -> float | None:
     return a / b
 
 
-def track_record(history: list[dict[str, Any]]) -> dict[str, Any]:
-    """Year-by-year ratios (oldest first) and their averages over the period."""
+def track_record(history: list[dict[str, Any]], lease_rate: float = 0.0) -> dict[str, Any]:
+    """Year-by-year ratios (oldest first) and their averages over the period.
+
+    `lease_rate` puts the past on the same footing as the forecast: when the model adds the
+    interest part of rent back to operating income (US GAAP), each year gets the same treatment.
+    """
     rows: list[dict[str, Any]] = []
     prev: dict[str, Any] | None = None
     for h in history:
         revenue = h.get("revenue")
         ebit = h.get("operating_income")
+        if ebit is not None and lease_rate:
+            ebit += (h.get("leases") or 0.0) * lease_rate
         pretax, tax = h.get("pretax_income"), h.get("tax_provision")
         tax_rate = _ratio(tax, pretax) if pretax and pretax > 0 else None
         equity, debt, cash = h.get("book_equity"), h.get("debt") or 0.0, h.get("cash") or 0.0

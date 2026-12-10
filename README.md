@@ -21,6 +21,7 @@ Personal project, started in September 2025 during my first year at EPITA and re
 - The cost of debt comes from a synthetic rating read off the interest coverage ratio.
 - The risk-free rate is the US 10-year Treasury yield for dollar figures and the ECB's AAA 10-year yield for euro figures.
 - The equity and country risk premiums come from Damodaran's January 2026 data.
+- Leases are counted once. The lease liability is part of debt; for US GAAP filers, whose operating income still carries the whole rent, the interest part (lease liability × pre-tax cost of debt) is added back to operating income, as Damodaran does. IFRS 16 filers already report it below operating income. The switch is an assumption you can turn off, and the Excel model applies it with a formula.
 
 **Every assumption is sourced.** Each input is tagged with where it came from: *reported* (filings), *market* (quotes, consensus), *derived* (computed from those), *Damodaran* (a dated published dataset), *convention* (a modelling rule with no data behind it) or *you*. The tag and a one-line note follow the number into the web app, the API and the Excel export.
 
@@ -29,7 +30,7 @@ Personal project, started in September 2025 during my first year at EPITA and re
 - *Is the story credible?* The last four reported years sit next to the forecast, in the same terms: growth, margin, tax rate, sales-to-capital and return on capital, with the gap to each of your assumptions.
 - *What does the price already assume?* A reverse DCF solves for the growth, margin, sales-to-capital or cost of capital that lands exactly on the market price.
 - *What moves the value?* A tornado chart, a two-way sensitivity grid on any pair of drivers, and a 10,000-scenario Monte Carlo.
-- *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures.
+- *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures. Suggested peers come from Yahoo's "similar companies" and the industry's largest names; only those in the same industry or sector and within ten times the size are kept, each with the reason, and the ones left out are listed with theirs. Damodaran's aggregate multiples for the industry, in the company's home region (US, Europe or global), sit underneath as a reference that does not depend on the peers you pick.
 - *What would a buyout return?* An LBO on the same operating story: sources and uses, debt schedule with cash sweep, IRR and multiple of money. The equity gain is split into EBITDA growth, multiple change and debt paydown.
 
 **A live Excel model.** The export is a real model, not a dump of values. Every cell on the DCF, cost-of-capital and valuation sheets is a formula that points back to the Inputs sheet: change the beta in Excel and the value per share moves. Inputs are blue and formulas black, and each input keeps its source next to it. The test suite recalculates the exported workbook with an independent engine and checks that it lands on the same value per share as the Python code.
@@ -59,7 +60,7 @@ During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run 
 
 No API key is needed locally: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
 
-Yahoo refuses most requests that come from cloud servers. A deployment therefore reads the same Yahoo data through [API Dojo on RapidAPI](https://rapidapi.com/apidojo/api/yahoo-finance1): set `EQUIVAL_DATA_SOURCE=rapidapi` and `RAPIDAPI_KEY`. The free plan allows 500 requests a month; a new company costs two or three. Peer suggestions are not available through it, so you type the peers.
+Yahoo refuses most requests that come from cloud servers. A deployment therefore reads the same Yahoo data through [API Dojo on RapidAPI](https://rapidapi.com/apidojo/api/yahoo-finance1): set `EQUIVAL_DATA_SOURCE=rapidapi` and `RAPIDAPI_KEY`. The free plan allows 500 requests a month; a new company costs two or three, and its peer suggestions about six more. Peer suggestions there come from Yahoo's similar companies only, not the industry's largest names.
 
 Answers are kept so they are not asked twice: statements for a week, prices and consensus for six hours. Render's free plan wipes memory and disk when the service sleeps, so a deployment keeps them in [Upstash Redis](https://upstash.com) (set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Locally, `EQUIVAL_CACHE_DIR` keeps them in a folder instead.
 
@@ -105,10 +106,10 @@ The engine tests use cases worked out by hand: a no-growth company is a perpetui
 ## Limits
 
 - **Financial firms.** Free cash flow to the firm means little for a bank. EquiVal says so when it detects one, but it does not ship an equity model yet.
-- **Operating leases.** Lease liabilities are counted as debt as Yahoo reports them; operating income is not adjusted for US GAAP operating leases. R&D is not capitalised.
+- **Leases and R&D.** The US GAAP lease adjustment uses the domicile as a stand-in for the accounting standard (Yahoo gives none), and it applies only when Yahoo reports a lease liability. R&D is not capitalised.
 - **Data gaps in Yahoo.** Losses carried forward and employee options are not available; enter them from the annual report.
 - **Risk-free rate outside USD and EUR.** It falls back to the US Treasury yield, flagged as a proxy for you to override.
-- **Suggested peers.** They are Yahoo's largest names in the same industry, often US-only. Edit the list.
+- **Suggested peers.** Yahoo's similar companies follow what its readers look at next, not a business classification; the filters keep the list plausible, not right. Edit it. Peer multiples are Yahoo's own figures, not lease-adjusted.
 
 ## Credits
 

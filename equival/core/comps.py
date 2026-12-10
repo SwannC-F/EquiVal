@@ -70,3 +70,17 @@ def analyse(target: Peer, peers: list[Peer], net_debt: float, shares: float) -> 
 
         implied[key] = {"low": per_share(q1), "mid": per_share(med), "high": per_share(q3)}
     return {"peers": rows, "stats": stats, "implied_per_share": implied, "target": target.ticker}
+
+
+def benchmark(target: Peer, multiples: dict[str, float | None], net_debt: float, shares: float) -> dict[str, Any]:
+    """One industry multiple per line, applied like the peer medians."""
+    rows: dict[str, dict[str, float | None]] = {}
+    for key, (top, bottom, _) in MULTIPLES.items():
+        m, metric = multiples.get(key), getattr(target, bottom)
+        if m is None or metric is None or metric <= 0:
+            rows[key] = {"multiple": m, "per_share": None}
+            continue
+        value = m * metric
+        equity = value - net_debt if top == "enterprise_value" else value
+        rows[key] = {"multiple": m, "per_share": equity / shares}
+    return rows

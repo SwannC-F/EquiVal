@@ -20,6 +20,7 @@ from equival.core.dcf import ModelError
 from equival.core.history import track_record
 from equival.core.wacc import reference
 from equival.data import yahoo
+from equival.data.industries import region
 from equival.report.excel import workbook
 
 app = FastAPI(title="EquiVal", version="0.2.0")
@@ -97,7 +98,10 @@ def value(req: CaseRequest) -> JSONResponse:
             "summary": snap.summary,
             "as_of": snap.as_of,
             "history": snap.history,
-            "track_record": track_record(snap.history),
+            "track_record": track_record(
+                snap.history,
+                case.assumptions["pre_tax_cost_of_debt"].value if case.assumptions["lease_interest"].value else 0.0,
+            ),
             "fields": {k: s.to_dict() for k, s in snap.fields.items()},
         },
         "case": case.to_dict(),
@@ -211,14 +215,20 @@ class CompsRequest(CaseRequest):
 @app.post("/api/comps")
 def run_comps(req: CompsRequest) -> JSONResponse:
     case = load(req)
-    tickers = req.peers if req.peers is not None else yahoo.suggested_peers(case.snapshot.ticker)
+    snap = case.snapshot
+    suggestion = None
+    if req.peers is None:
+        cap = (case.bridge.price or 0.0) * case.bridge.shares
+        cap_usd = yahoo.usd(cap, snap.financial_currency)  # the bridge price is in the statements currency
+        suggestion = yahoo.suggested_peers(snap.ticker, snap.sector, snap.industry, round(cap_usd, -6))
+        tickers = [p["ticker"] for p in suggestion["peers"]]
+    else:
+        tickers = req.peers
     peers = []
     for t in tickers[:15]:
         m = yahoo.peer_metrics(t)
         if m:
-            m.pop("currency", None)
-            peers.append(comps.Peer(**m))
-    snap = case.snapshot
+            peers.append(comps.Peer(**{k: v for k, v in m.items() if k not in ("currency", "sector", "industry")}))
     target = comps.Peer(
         ticker=snap.ticker,
         name=snap.name,
@@ -232,6 +242,19 @@ def run_comps(req: CompsRequest) -> JSONResponse:
     net_debt = case.bridge.debt + case.bridge.minority_interest - case.bridge.cash - case.bridge.non_operating_assets
     out = comps.analyse(target, peers, net_debt, case.bridge.shares)
     out["suggested"] = req.peers is None
+    if suggestion is not None:
+        out["why"] = {p["ticker"]: p["why"] for p in suggestion["peers"]}
+        out["left_out"] = suggestion["left_out"]
+    ref = reference()
+    area = region(snap.country)
+    row = ref["multiples"][area].get(case.industry) or {}
+    out["benchmark"] = {
+        "industry": case.industry,
+        "region": area,
+        "firms": row.get("firms"),
+        "dated": f"Damodaran, {area} data, January {ref['country']['updated'][:4]}",
+        "rows": comps.benchmark(target, row, net_debt, case.bridge.shares),
+    }
     out["note"] = (
         "Peer multiples are Yahoo Finance trailing figures in each peer's own currency; "
         "multiples are currency-free, the implied values are in "

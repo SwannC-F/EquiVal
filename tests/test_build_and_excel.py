@@ -1,10 +1,8 @@
 """Defaults, provenance, and the Excel export recalculated by an independent engine."""
 
 import io
-import tempfile
-from pathlib import Path
+from collections.abc import Callable
 
-import formulas
 import openpyxl
 import pytest
 
@@ -44,15 +42,6 @@ def test_overrides_are_marked_as_yours(snap: Snapshot) -> None:
     assert case.cost_of_capital.risk_free == pytest.approx(0.03)
 
 
-def _recalculate(data: bytes) -> float:
-    with tempfile.TemporaryDirectory() as d:
-        path = Path(d) / "model.xlsx"
-        path.write_bytes(data)
-        solution = formulas.ExcelModel().loads(str(path)).finish().calculate()
-    cell = next(v for k, v in solution.items() if k.upper().endswith("VALUATION'!B15"))
-    return float(cell.value[0, 0])
-
-
 @pytest.mark.parametrize(
     "overrides",
     [
@@ -61,9 +50,11 @@ def _recalculate(data: bytes) -> float:
         {"wacc_initial": 0.11, "target_margin": 0.25, "margin_convergence_year": 3},
     ],
 )
-def test_excel_lands_on_the_same_value(snap: Snapshot, overrides: dict[str, float]) -> None:
+def test_excel_lands_on_the_same_value(
+    snap: Snapshot, overrides: dict[str, float], recalculate: Callable[[bytes], float]
+) -> None:
     case = build(snap, overrides)
-    assert _recalculate(workbook(case)) == pytest.approx(case.valuation().value_per_share, rel=1e-9)
+    assert recalculate(workbook(case)) == pytest.approx(case.valuation().value_per_share, rel=1e-9)
 
 
 def test_excel_inputs_carry_their_source(snap: Snapshot) -> None:

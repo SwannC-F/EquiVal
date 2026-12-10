@@ -154,6 +154,15 @@ export interface CompsResponse {
   stats: Record<string, { label: string; n: number; q1: number | null; median: number | null; q3: number | null }>
   implied_per_share: Record<string, { low: number | null; mid: number | null; high: number | null }>
   suggested: boolean
+  why?: Record<string, string>
+  left_out?: { ticker: string; name: string; why: string }[]
+  benchmark: {
+    industry: string
+    region: string
+    firms: number | null
+    dated: string
+    rows: Record<string, { multiple: number | null; per_share: number | null }>
+  }
   note: string
 }
 
