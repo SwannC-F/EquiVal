@@ -139,6 +139,13 @@ export function Story({
             <span className="mark" data-s={k} aria-hidden /> {SOURCE_LABEL[k]}
           </span>
         ))}
+        <p className="credit">
+          Reference data:{' '}
+          <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html" target="_blank" rel="noreferrer">
+            Aswath Damodaran's public datasets
+          </a>{' '}
+          (NYU Stern){reference ? `, ${new Date(reference.updated).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` : ''}.
+        </p>
       </div>
 
       <div className="group">
