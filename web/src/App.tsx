@@ -255,7 +255,20 @@ export default function App() {
         </nav>
         {tab === 'model' && <ModelTab v={data} />}
         {tab === 'market' && <MarketTab req={req} v={data} />}
-        {tab === 'risk' && <RiskTab req={req} v={data} mc={mc} />}
+        {tab === 'risk' && (
+          <RiskTab
+            req={req}
+            v={data}
+            mc={mc}
+            onTip={setTip}
+            onSet={(k, val) => {
+              const o = { ...overrides }
+              if (val == null) delete o[k]
+              else o[k] = val
+              set({ overrides: o })
+            }}
+          />
+        )}
         {tab === 'lbo' && <LBOTab req={req} v={data} />}
       </main>
 

@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from equival.build import Case, build, lbo_case
+from equival.build import Case, build, lbo_case, scenarios
 from equival.core import analysis, comps, lbo
 from equival.core.dcf import ModelError
 from equival.core.history import track_record
@@ -170,13 +170,19 @@ class MonteCarloRequest(CaseRequest):
     distributions: dict[str, DistributionIn] | None = None
 
 
+@app.post("/api/scenarios")
+def run_scenarios(req: CaseRequest) -> JSONResponse:
+    case = load(req)
+    return JSONResponse(clean(scenarios(case, req.overrides)))
+
+
 @app.post("/api/montecarlo")
 def montecarlo(req: MonteCarloRequest) -> JSONResponse:
     case = load(req)
     dists = (
         {k: analysis.Distribution(v.kind, v.a, v.b, v.c) for k, v in req.distributions.items()}
         if req.distributions
-        else None
+        else analysis.scenario_distributions(scenarios(case, req.overrides)["drivers"])
     )
     return JSONResponse(clean(guard(analysis.monte_carlo, case.drivers, case.bridge, dists, req.n, req.seed)))
 

@@ -34,8 +34,12 @@ def test_sensitivity_centre_is_the_base_case() -> None:
 
 
 def test_monte_carlo_is_reproducible_and_centred() -> None:
-    a = analysis.monte_carlo(GROWING, BRIDGE, n=4000, seed=1)
-    b = analysis.monte_carlo(GROWING, BRIDGE, n=4000, seed=1)
+    dists = {
+        "growth_years_2_5": analysis.Distribution("triangular", 0.02, GROWING.growth_years_2_5, 0.12),
+        "target_margin": analysis.Distribution("triangular", 0.10, GROWING.target_margin, 0.25),
+    }
+    a = analysis.monte_carlo(GROWING, BRIDGE, dists, n=4000, seed=1)
+    b = analysis.monte_carlo(GROWING, BRIDGE, dists, n=4000, seed=1)
     assert a["percentiles"] == b["percentiles"]
     base = value(GROWING, BRIDGE).value_per_share
     assert a["percentiles"]["p5"] < base < a["percentiles"]["p95"]
