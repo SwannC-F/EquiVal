@@ -56,7 +56,33 @@ export interface Company {
   summary: string
   as_of: string
   history: Record<string, number | string | null>[]
+  track_record: TrackRecord
   fields: Record<string, Sourced>
+}
+
+export interface TrackRow {
+  year: string
+  revenue: number | null
+  growth: number | null
+  operating_income: number | null
+  margin: number | null
+  tax_rate: number | null
+  invested_capital: number | null
+  sales_to_capital: number | null
+  roic: number | null
+}
+
+export interface TrackRecord {
+  rows: TrackRow[]
+  summary: {
+    years: number
+    revenue_cagr: number | null
+    average_margin: number | null
+    average_tax_rate: number | null
+    average_sales_to_capital: number | null
+    incremental_sales_to_capital: number | null
+    average_roic: number | null
+  }
 }
 
 export interface TornadoRow {

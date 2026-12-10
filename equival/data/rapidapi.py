@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import json
 import os
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -27,8 +26,13 @@ from typing import Any
 
 import pandas as pd
 
+from equival.data import store
+
 HOST = "apidojo-yahoo-finance-v1.p.rapidapi.com"  # API Dojo's "Yahu Financials"
-TTL_SECONDS = 6 * 3600
+# How long an answer is reused. Statements change when a company publishes, a few times a
+# year; a week keeps them fresh enough while costing one request per company per week. Prices
+# and the consensus move every day.
+TTL_SECONDS = {"stock/v2/get-timeseries": 7 * 86400, "stock/get-fundamentals": 6 * 3600}
 
 MODULES = "price,assetProfile,summaryDetail,defaultKeyStatistics,financialData,earningsTrend"
 
@@ -44,7 +48,6 @@ BALANCE = [
 ]  # fmt: skip
 CASH_FLOW = ["DepreciationAndAmortization", "DepreciationAmortizationDepletion", "CapitalExpenditure"]
 
-_cache: dict[str, tuple[float, Any]] = {}
 calls = {"count": 0}  # requests sent since start, for the logs
 
 
@@ -57,10 +60,12 @@ def key() -> str | None:
 
 
 def _get(path: str, params: dict[str, str]) -> Any:
-    url = f"https://{HOST}/{path}?{urllib.parse.urlencode(params)}"
-    hit = _cache.get(url)
-    if hit and time.time() - hit[0] < TTL_SECONDS:
-        return hit[1]
+    query = urllib.parse.urlencode(sorted(params.items()))
+    url = f"https://{HOST}/{path}?{query}"
+    cache_key = f"rapidapi:{path}?{_stable(params)}"
+    hit = store.get(cache_key)
+    if hit is not None:
+        return hit
     api_key = key()
     if not api_key:
         raise RapidAPIError("RAPIDAPI_KEY is not set.")
@@ -75,8 +80,14 @@ def _get(path: str, params: dict[str, str]) -> Any:
             raise RapidAPIError("RapidAPI refused the key: check the subscription to API Dojo's plan.") from exc
         raise RapidAPIError(f"RapidAPI answered {exc.code} for {path}.") from exc
     calls["count"] += 1
-    _cache[url] = (time.time(), data)
+    store.put(cache_key, data, TTL_SECONDS.get(path, 6 * 3600))
     return data
+
+
+def _stable(params: dict[str, str]) -> str:
+    """The query without the time window, so a statements request made an hour later hits the cache."""
+    kept = {k: v for k, v in params.items() if k not in ("period1", "period2")}
+    return urllib.parse.urlencode(sorted(kept.items()))
 
 
 def _raw(v: Any) -> Any:

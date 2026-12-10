@@ -74,3 +74,24 @@ def test_comps_ignore_negative_denominators() -> None:
     out = comps.analyse(target, peers, net_debt=10, shares=10)
     assert out["stats"]["pe"]["n"] == 1
     assert out["implied_per_share"]["ev_ebitda"]["mid"] == pytest.approx((5.5 * 10 - 10) / 10)
+
+
+def test_track_record_ratios() -> None:
+    from equival.core.history import track_record
+
+    history = [
+        {"year": "2023-12-31", "revenue": 100.0, "operating_income": 10.0, "pretax_income": 10.0,
+         "tax_provision": 2.5, "book_equity": 50.0, "debt": 20.0, "cash": 10.0},
+        {"year": "2024-12-31", "revenue": 121.0, "operating_income": 15.0, "pretax_income": 12.0,
+         "tax_provision": 3.0, "book_equity": 60.0, "debt": 20.0, "cash": 10.0},
+    ]  # fmt: skip
+    out = track_record(history)
+    r0, r1 = out["rows"]
+    assert r0["growth"] is None
+    assert r1["growth"] == pytest.approx(0.21)
+    assert r1["margin"] == pytest.approx(15 / 121)
+    assert r1["sales_to_capital"] == pytest.approx(121 / 70)
+    assert r1["roic"] == pytest.approx(15 * 0.75 / 70)
+    s = out["summary"]
+    assert s["revenue_cagr"] == pytest.approx(0.21)
+    assert s["incremental_sales_to_capital"] == pytest.approx(21 / 10)

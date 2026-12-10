@@ -14,3 +14,8 @@ services:
         value: rapidapi
       - key: RAPIDAPI_KEY
         sync: false  # set it in the Render dashboard, never in the repository
+      # Keeps API answers across restarts (Render's free plan wipes memory and disk).
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
