@@ -8,3 +8,9 @@ services:
     branch: main
     healthCheckPath: /api/health
     autoDeploy: true
+    envVars:
+      # Yahoo refuses most requests from cloud servers: read the same data through API Dojo.
+      - key: EQUIVAL_DATA_SOURCE
+        value: rapidapi
+      - key: RAPIDAPI_KEY
+        sync: false  # set it in the Render dashboard, never in the repository
