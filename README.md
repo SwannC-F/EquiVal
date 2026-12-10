@@ -2,7 +2,9 @@
 
 An intrinsic valuation workbench for listed companies. Type a ticker and EquiVal builds a discounted cash flow valuation from the company's filings, market data and Aswath Damodaran's industry datasets. It then tells you where every number came from, so you can argue with a specific assumption instead of with "the model".
 
-Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026.
+Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026. Live at [equival.onrender.com](https://equival.onrender.com/?t=AIR.PA) (the free plan sleeps: the first load can take half a minute).
+
+![Airbus valued in EquiVal: value per share against the price, every assumption marked with its source, and the last four reported years set against the forecast](docs/screenshot.png)
 
 ## What it does
 
@@ -21,7 +23,7 @@ Personal project, started in September 2025 during my first year at EPITA and re
 - The cost of debt comes from a synthetic rating read off the interest coverage ratio.
 - The risk-free rate is the US 10-year Treasury yield for dollar figures and the ECB's AAA 10-year yield for euro figures.
 - The equity and country risk premiums come from Damodaran's January 2026 data.
-- Leases are counted once. The lease liability is part of debt; for US GAAP filers, whose operating income still carries the whole rent, the interest part (lease liability × pre-tax cost of debt) is added back to operating income, as Damodaran does. IFRS 16 filers already report it below operating income. The switch is an assumption you can turn off, and the Excel model applies it with a formula.
+- Sales-to-capital is the company's own average when its reported years are steady (highest within 1.5 times lowest), else today's ratio, else the industry's. Leases are counted once. The lease liability is part of debt; for US GAAP filers, whose operating income still carries the whole rent, the interest part (lease liability × pre-tax cost of debt) is added back to operating income, as Damodaran does. IFRS 16 filers already report it below operating income. The switch is an assumption you can turn off, and the Excel model applies it with a formula.
 
 **Every assumption is sourced.** Each input is tagged with where it came from: *reported* (filings), *market* (quotes, consensus), *derived* (computed from those), *Damodaran* (a dated published dataset), *convention* (a modelling rule with no data behind it) or *you*. The tag and a one-line note follow the number into the web app, the API and the Excel export.
 
@@ -30,7 +32,7 @@ Personal project, started in September 2025 during my first year at EPITA and re
 - *Is the story credible?* The last four reported years sit next to the forecast, in the same terms: growth, margin, tax rate, sales-to-capital and return on capital, with the gap to each of your assumptions.
 - *What does the price already assume?* A reverse DCF solves for the growth, margin, sales-to-capital or cost of capital that lands exactly on the market price.
 - *What moves the value?* A tornado chart and a two-way sensitivity grid on any pair of drivers.
-- *How good or bad could it get?* Three stories: bear and bull edges for growth, margin and sales-to-capital taken from the data (the analysts' lowest and highest revenue estimates, the company's worst and best reported years), each sourced and editable, with the value each story gives. A 10,000-draw simulation then samples each driver between its two edges; its spread is the spread of the evidence, not a width chosen by the model.
+- *How good or bad could it get?* Three stories, also exported to an Excel sheet: bear and bull edges for growth, margin and sales-to-capital taken from the data (the analysts' lowest and highest revenue estimates, the company's worst and best reported years), each sourced and editable, with the value each story gives. A 10,000-draw simulation then samples each driver between its two edges; its spread is the spread of the evidence, not a width chosen by the model.
 - *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures. Suggested peers come from Yahoo's "similar companies" and the industry's largest names; only those in the same industry or sector and within ten times the size are kept, each with the reason, and the ones left out are listed with theirs. Damodaran's aggregate multiples for the industry, in the company's home region (US, Europe or global), sit underneath as a reference that does not depend on the peers you pick.
 - *What would a buyout return?* An LBO on the same operating story: sources and uses, debt schedule with cash sweep, IRR and multiple of money. The equity gain is split into EBITDA growth, multiple change and debt paydown.
 

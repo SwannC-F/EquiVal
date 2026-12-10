@@ -81,3 +81,15 @@ def test_lbo_on_the_dcf_story(snap: Snapshot) -> None:
     )
     assert parts == pytest.approx(gain)
     assert assumptions["entry_multiple"].source == Source.MARKET
+
+
+def test_steady_sales_to_capital_is_the_companys_own(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    # Revenue 8,000 to 10,000 on 650 to 800 of capital: about 12.5 every year, far above any industry.
+    history = [
+        {**h, "book_equity": h["revenue"] / 12.5 - 2_200.0, "debt": 3_000.0, "cash": 800.0} for h in snap.history
+    ]
+    a = build(replace(snap, history=history)).assumptions["sales_to_capital_1_5"]
+    assert a.value == pytest.approx(12.5)
+    assert a.note.startswith("average revenue / invested capital")

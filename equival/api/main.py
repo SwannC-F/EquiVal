@@ -277,7 +277,7 @@ def export(req: SensitivityRequest) -> Response:
         req.x, req.x_values or _default_axis(case, req.x),
         req.y, req.y_values or _default_axis(case, req.y),
     )  # fmt: skip
-    data = workbook(case, sens)
+    data = workbook(case, sens, guard(scenarios, case, req.overrides))
     name = f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx"
     return Response(
         data,
