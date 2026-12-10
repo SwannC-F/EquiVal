@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from equival.build import Case, build, lbo_case
 from equival.core import analysis, comps, lbo
 from equival.core.dcf import ModelError
+from equival.core.history import track_record
 from equival.core.wacc import reference
 from equival.data import yahoo
 from equival.report.excel import workbook
@@ -96,6 +97,7 @@ def value(req: CaseRequest) -> JSONResponse:
             "summary": snap.summary,
             "as_of": snap.as_of,
             "history": snap.history,
+            "track_record": track_record(snap.history),
             "fields": {k: s.to_dict() for k, s in snap.fields.items()},
         },
         "case": case.to_dict(),

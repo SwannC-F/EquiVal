@@ -95,13 +95,23 @@ export function PriceRuler({
   )
 }
 
-/** Revenue as bars, free cash flow as a line, ten years and the terminal year. */
-export function ProjectionChart({ revenue, fcff, labels }: { revenue: number[]; fcff: number[]; labels: string[] }) {
+/** Reported revenue, then projected revenue as bars; projected free cash flow as a line. */
+export function ProjectionChart({
+  revenue,
+  fcff,
+  labels,
+  actual = 0,
+}: {
+  revenue: number[]
+  fcff: (number | null)[]
+  labels: string[]
+  actual?: number
+}) {
   const W = 760
   const H = 220
   const L = 56
   const B = 24
-  const all = [...revenue, ...fcff, 0]
+  const all = [...revenue, ...fcff.filter((f): f is number => f != null), 0]
   const hi = Math.max(...all)
   const lo = Math.min(...all)
   const ticks = niceTicks(lo, hi, 4)
@@ -110,8 +120,10 @@ export function ProjectionChart({ revenue, fcff, labels }: { revenue: number[]; 
   const y = (v: number) => 8 + (1 - (v - bottom) / (top - bottom || 1)) * (H - B - 8)
   const step = (W - L) / revenue.length
   const unit = Math.abs(hi) >= 1e9 ? 1e9 : 1e6
+  const cx = (i: number) => L + i * step + step / 2
+  const line = fcff.map((f, i) => (f == null ? null : `${cx(i)},${y(f)}`)).filter(Boolean)
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Projected revenue and free cash flow">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Reported and projected revenue, projected free cash flow">
       {ticks.map((t) => (
         <g key={t}>
           <line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--ink-3)' : 'var(--rule-2)'} />
@@ -120,25 +132,29 @@ export function ProjectionChart({ revenue, fcff, labels }: { revenue: number[]; 
           </text>
         </g>
       ))}
+      {actual > 0 && (
+        <line x1={L + actual * step} x2={L + actual * step} y1={4} y2={H - B} stroke="var(--ink-3)" strokeDasharray="2 3" />
+      )}
       {revenue.map((r, i) => (
-        <rect key={i} x={L + i * step + step * 0.18} width={step * 0.64} y={y(Math.max(r, 0))} height={Math.abs(y(r) - y(0))} fill="var(--band)" />
+        <rect
+          key={i}
+          x={L + i * step + step * 0.18}
+          width={step * 0.64}
+          y={y(Math.max(r, 0))}
+          height={Math.abs(y(r) - y(0))}
+          fill={i < actual ? 'var(--ink-3)' : 'var(--band)'}
+          opacity={i < actual ? 0.55 : 1}
+        />
       ))}
-      <polyline
-        fill="none"
-        stroke="var(--ink)"
-        strokeWidth={2}
-        points={fcff.map((f, i) => `${L + i * step + step / 2},${y(f)}`).join(' ')}
-      />
-      {fcff.map((f, i) => (
-        <circle key={i} cx={L + i * step + step / 2} cy={y(f)} r={3} fill={f < 0 ? 'var(--loss)' : 'var(--ink)'} />
-      ))}
+      <polyline fill="none" stroke="var(--ink)" strokeWidth={2} points={line.join(' ')} />
+      {fcff.map((f, i) => (f == null ? null : <circle key={i} cx={cx(i)} cy={y(f)} r={3} fill={f < 0 ? 'var(--loss)' : 'var(--ink)'} />))}
       {labels.map((l, i) => (
-        <text key={l} x={L + i * step + step / 2} y={H - 6} textAnchor="middle">
+        <text key={l} x={cx(i)} y={H - 6} textAnchor="middle">
           {l}
         </text>
       ))}
       <text x={L} y={10} textAnchor="start" style={{ fill: 'var(--ink-2)' }}>
-        {unit === 1e9 ? 'billions' : 'millions'} · bars revenue · line free cash flow
+        {unit === 1e9 ? 'billions' : 'millions'}: grey bars reported revenue, blue bars projected, line free cash flow
       </text>
     </svg>
   )
