@@ -16,7 +16,7 @@ from equival.core.history import track_record
 from equival.core.lbo import LBOInputs
 from equival.core.provenance import Source, Sourced
 from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference
-from equival.data.industries import FINANCIALS, match
+from equival.data.industries import FINANCIALS, match, region
 from equival.data.yahoo import Snapshot, fx_rate, risk_free
 
 DRIVER_KEYS = [f.name for f in fields(Drivers)]
@@ -39,6 +39,9 @@ WACC_KEYS = [
 # A convention, not data: few companies compound revenue faster than 25 % a year for four years
 # running, so a one-year consensus above that is not extrapolated. Override it when you disagree.
 MAX_GROWTH_2_5 = 0.25
+# A convention, not data: an industry average over fewer firms than this, in the company's home
+# region, is noise; the global average is used instead.
+MIN_INDUSTRY_FIRMS = 20
 SMALL_FIRM_MARKET_CAP_USD = 5e9  # Damodaran's split between his "large" and "small" rating tables
 # A convention, not data: Yahoo gives no accounting standard, so a US domicile stands for US GAAP.
 # Under US GAAP the whole operating lease cost stays in operating income; under IFRS 16 it is
@@ -85,6 +88,38 @@ def _cagr(history: list[dict[str, Any]], years: int = 3) -> tuple[float, str] | 
     if first <= 0 or last <= 0:
         return None
     return (last / first) ** (1 / n) - 1, f"{n}-year revenue CAGR {rows[0]['year'][:4]}-{rows[-1]['year'][:4]}"
+
+
+def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float, ref: dict[str, Any]) -> Sourced:
+    """Return on new capital after year 10. Excess returns fade, but to the industry's level, not to
+    zero: a company keeps the lower of its own record and its industry's, and never less than the
+    cost of capital (growth that destroys value forever is a different story, set by hand)."""
+    if group in FINANCIALS:
+        return Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: return on capital means little for a bank")
+    area = region(snap.country)
+    returns = ref.get("returns", {})
+    row = returns.get(area, {}).get(group) or {}
+    if (row.get("firms") or 0) < MIN_INDUSTRY_FIRMS:
+        area, row = "Global", returns.get("Global", {}).get(group) or {}
+    industry = row.get("roc")
+    summary = track_record(snap.history, lease_rate)["summary"]
+    own = summary["average_roic"]
+    years = f"{summary['years']} years" if summary["years"] else ""
+    dated = f"Damodaran, {area} data, January {ref['country']['updated'][:4]}"
+    parts = []
+    if own is not None:
+        parts.append(f"the company's own {own:.1%} (average, last {years})")
+    if industry is not None:
+        parts.append(f"{group}'s {industry:.1%} ({int(row['firms'])} firms, {dated})")
+    known = [x for x in (own, industry) if x is not None]
+    if not known:
+        return Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: no return on capital to go by")
+    chosen = min(known)
+    source = Source.REFERENCE if chosen == industry else Source.DERIVED
+    note = ("lower of " + " and ".join(parts)) if len(parts) == 2 else parts[0]
+    if chosen <= wacc_t:
+        return Sourced(wacc_t, Source.DERIVED, f"= terminal cost of capital, since {note} does not beat it")
+    return Sourced(chosen, source, f"{note}: excess returns fade to the industry's level, not to zero")
 
 
 def build(
@@ -312,9 +347,9 @@ def build(
     g_t = setv(
         "terminal_growth",
         Sourced(
-            min(rf, 0.04),
+            rf,
             Source.DERIVED,
-            "= risk-free rate: no company outgrows the economy forever",
+            "= risk-free rate, Damodaran's cap: no company outgrows the economy forever",
         ),
     )
 
@@ -354,10 +389,7 @@ def build(
         )
     s2c_1 = setv("sales_to_capital_1_5", s2c)
     setv("sales_to_capital_6_10", Sourced(s2c_1, Source.DERIVED, "same as years 1-5"))
-    setv(
-        "terminal_roic",
-        Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: no excess return in stable growth"),
-    )
+    setv("terminal_roic", _terminal_roic(snap, group, wacc_t, lease_interest and coc.pre_tax_cost_of_debt, ref))
     setv(
         "nol",
         Sourced(

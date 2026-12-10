@@ -12,7 +12,7 @@ Personal project, started in September 2025 during my first year at EPITA and re
 - **Margins** move from today's level to a target.
 - **Reinvestment** is tied to growth through a sales-to-capital ratio. Growth the company has to pay for is not free: it lowers the cash flow the model discounts.
 - **Taxes** move from the effective rate to the marginal rate. Losses carried forward are used up before any tax is paid.
-- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment.
+- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment. Growth after year 10 equals the risk-free rate. The return on new capital fades to the industry's level, not to zero: by default it is the lower of the company's own average over the reported years and its industry's (Damodaran's return on capital by industry, for the home region, or the world when the region has fewer than 20 firms), and never below the cost of capital.
 - **Risk of failure** can be added as a probability of distress with a recovery value.
 
 **A bottom-up cost of capital.**
