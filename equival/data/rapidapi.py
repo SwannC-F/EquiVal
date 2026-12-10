@@ -27,7 +27,7 @@ from typing import Any
 
 import pandas as pd
 
-HOST = "yahoo-finance1.p.rapidapi.com"  # API Dojo's "Yahu Financials"
+HOST = "apidojo-yahoo-finance-v1.p.rapidapi.com"  # API Dojo's "Yahu Financials"
 TTL_SECONDS = 6 * 3600
 
 MODULES = "price,assetProfile,summaryDetail,defaultKeyStatistics,financialData,earningsTrend"
