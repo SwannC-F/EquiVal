@@ -221,6 +221,22 @@ p {
   border-bottom: 1px solid var(--rule-2);
 }
 
+.legend .credit {
+  flex-basis: 100%;
+  margin-top: var(--s1);
+}
+
+.legend .credit a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 2px;
+}
+
+.legend .credit a:hover {
+  color: var(--input);
+}
+
 .legend span {
   display: inline-flex;
   align-items: center;
