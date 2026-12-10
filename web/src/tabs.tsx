@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type CaseRequest, type CompsResponse, type Implied, type LBOResponse, type MonteCarlo, type Sensitivity, type ValueResponse } from './api'
+import { api, type CaseRequest, type CompsResponse, type TrackRow, type Implied, type LBOResponse, type MonteCarlo, type Sensitivity, type ValueResponse } from './api'
 import { Histogram, ProjectionChart, Tornado } from './charts'
 import { axisText, heatColor } from './heat'
 import { money, num, pct, show } from './format'
@@ -49,6 +49,16 @@ const ROWS: { key: string; label: string; f: (v: number | null) => string; total
   { key: 'pv_fcff', label: 'Present value', f: (v) => money(v) },
 ]
 
+/** Which reported ratio sits under each projected row. */
+const ACTUAL: Record<string, keyof TrackRow> = {
+  growth: 'growth',
+  revenue: 'revenue',
+  margin: 'margin',
+  ebit: 'operating_income',
+  tax: 'tax_rate',
+  roic: 'roic',
+}
+
 const TERMINAL: Record<string, string> = {
   revenue: 't_revenue',
   ebit: 't_ebit',
@@ -62,6 +72,9 @@ export function ModelTab({ v }: { v: ValueResponse }) {
   const y = val.years
   const a = v.case.assumptions
   const cur = v.company.financial_currency
+  const record = v.company.track_record
+  const past = record.rows.filter((r) => r.revenue != null)
+  const pastLabels = past.map((r) => `FY${r.year.slice(2, 4)}`)
   const labels = [...y.revenue.map((_, i) => `Y${i + 1}`), 'Stable']
   const terminalExtra: Record<string, number | null> = {
     growth: a.terminal_growth.value,
@@ -87,17 +100,28 @@ export function ModelTab({ v }: { v: ValueResponse }) {
   const coc = v.case.cost_of_capital
   return (
     <div className="panel">
-      <Section title="Ten years, then stable growth" sub={`In ${cur}. Year 1 starts after the twelve months to ${v.company.as_of}.`}>
+      <TrackRecordSection v={v} />
+
+      <Section
+        title="Ten years, then stable growth"
+        sub={`In ${cur}. Grey columns are reported fiscal years; year 1 starts after the twelve months to ${v.company.as_of}.`}
+      >
         <ProjectionChart
-          revenue={[...(y.revenue as number[]), val.terminal.t_revenue ?? 0]}
-          fcff={[...(y.fcff as number[]), val.terminal.t_fcff ?? 0]}
-          labels={labels}
+          revenue={[...past.map((r) => r.revenue as number), ...(y.revenue as number[]), val.terminal.t_revenue ?? 0]}
+          fcff={[...past.map(() => null), ...(y.fcff as number[]), val.terminal.t_fcff ?? 0]}
+          labels={[...pastLabels, ...labels]}
+          actual={past.length}
         />
         <div className="table-wrap" style={{ marginTop: 16 }}>
           <table>
             <thead>
               <tr>
                 <th />
+                {pastLabels.map((l, i) => (
+                  <th key={l} className={i === past.length - 1 ? 'actual last' : 'actual'}>
+                    {l}
+                  </th>
+                ))}
                 {labels.map((l) => (
                   <th key={l} className={l === 'Stable' ? 'terminal' : undefined}>
                     {l}
@@ -109,6 +133,11 @@ export function ModelTab({ v }: { v: ValueResponse }) {
               {ROWS.map((r) => (
                 <tr key={r.key} className={r.total ? 'total' : r.muted ? 'muted' : undefined}>
                   <td>{r.label}</td>
+                  {past.map((p, i) => (
+                    <td key={p.year} className={i === past.length - 1 ? 'actual last' : 'actual'}>
+                      {ACTUAL[r.key] ? r.f(p[ACTUAL[r.key]] as number | null) : ''}
+                    </td>
+                  ))}
                   {(y[r.key] ?? []).map((x, i) => (
                     <td key={i}>{r.f(x)}</td>
                   ))}
@@ -159,6 +188,55 @@ export function ModelTab({ v }: { v: ValueResponse }) {
         </Section>
       </div>
     </div>
+  )
+}
+
+function TrackRecordSection({ v }: { v: ValueResponse }) {
+  const s = v.company.track_record.summary
+  const a = v.case.assumptions
+  const roic10 = v.valuation.years.roic?.[9] ?? null
+  if (s.years < 2) return null
+  const rows: [string, number | null, number | null, string, 'pct' | 'ratio'][] = [
+    ['Revenue growth', s.revenue_cagr, a.growth_years_2_5.value, `a year over ${s.years - 1} years; yours for years 2–5`, 'pct'],
+    ['Operating margin', s.average_margin, a.target_margin.value, 'average; yours is the target', 'pct'],
+    ['Sales to capital', s.incremental_sales_to_capital ?? s.average_sales_to_capital, a.sales_to_capital_1_5.value,
+      s.incremental_sales_to_capital != null ? 'extra revenue per extra unit of capital' : 'average', 'ratio'],
+    ['Effective tax rate', s.average_tax_rate, a.effective_tax.value, 'average', 'pct'],
+    ['Return on capital', s.average_roic, roic10, 'average; yours in year 10', 'pct'],
+  ]
+  const gap = (past: number | null, yours: number | null, kind: 'pct' | 'ratio') => {
+    if (past == null || yours == null) return '–'
+    const d = yours - past
+    return kind === 'pct' ? `${d >= 0 ? '+' : '−'}${num(Math.abs(d) * 100, 1)} pts` : `${d >= 0 ? '+' : '−'}${num(Math.abs(d), 2)}`
+  }
+  return (
+    <Section
+      title="Your story against the record"
+      sub={`The last ${s.years} reported fiscal years, in the same terms as the forecast. A wide gap is not wrong, but it needs a reason.`}
+    >
+      <table className="bridge" style={{ maxWidth: 760 }}>
+        <thead>
+          <tr>
+            <th />
+            <th>Reported</th>
+            <th>Your story</th>
+            <th>Gap</th>
+            <th style={{ textAlign: 'left' }}>Measured as</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, past, yours, how, kind]) => (
+            <tr key={label}>
+              <td>{label}</td>
+              <td>{kind === 'pct' ? pct(past) : num(past)}</td>
+              <td>{kind === 'pct' ? pct(yours) : num(yours)}</td>
+              <td>{gap(past, yours, kind)}</td>
+              <td className="muted" style={{ textAlign: 'left', whiteSpace: 'normal' }}>{how}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Section>
   )
 }
 
