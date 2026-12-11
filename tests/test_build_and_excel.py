@@ -58,11 +58,15 @@ def test_excel_lands_on_the_same_value(
 
 
 def test_excel_inputs_carry_their_source(snap: Snapshot) -> None:
-    wb = openpyxl.load_workbook(io.BytesIO(workbook(build(snap))))
-    ws = wb["Inputs"]
-    rows = {ws.cell(r, 1).value: (ws.cell(r, 3).value, ws.cell(r, 4).value) for r in range(5, ws.max_row + 1)}
-    assert rows["Revenue, last twelve months"][0] == "reported"
-    assert "Damodaran" in rows["Mature equity risk premium"][1]
+    ws = openpyxl.load_workbook(io.BytesIO(workbook(build(snap))))["Inputs"]
+    found = {
+        ws.cell(r, c).value: (ws.cell(r, c + 2).value, ws.cell(r, c + 1).comment)
+        for c in (1, 5, 9)
+        for r in range(6, ws.max_row + 1)
+        if ws.cell(r, c).value
+    }
+    assert found["Revenue, last twelve months"][0] == "reported"
+    assert "Damodaran" in found["Mature equity risk premium"][1].text
 
 
 def test_lbo_on_the_dcf_story(snap: Snapshot) -> None:
@@ -123,8 +127,11 @@ def _named(cells: dict[str, object], wb: openpyxl.Workbook, name: str) -> object
     "overrides",
     [
         {},
+        {"periods_per_year": 1.0},
         {"entry_multiple": 12.0, "exit_multiple": 10.0, "senior_multiple": 5.5, "cash_sweep": 0.5},
         {"max_leverage": 4.0, "min_dscr": 1.6, "senior_amortisation": 0.15, "years": 7},
+        # Heavy debt and a tight revolver: the revolver is drawn, then exhausted.
+        {"senior_multiple": 6.5, "sub_multiple": 2.0, "senior_amortisation": 0.12, "revolver_multiple": 0.3},
     ],
 )
 def test_excel_lbo_lands_on_the_same_returns(snap: Snapshot, overrides: dict[str, float]) -> None:
@@ -136,16 +143,66 @@ def test_excel_lbo_lands_on_the_same_returns(snap: Snapshot, overrides: dict[str
     assert float(_named(cells, wb, "LBO_ExitEquity")) == pytest.approx(result.exit["equity"], rel=1e-9)
     assert float(_named(cells, wb, "LBO_MOIC")) == pytest.approx(result.moic, rel=1e-9)
     assert float(_named(cells, wb, "LBO_IRR")) == pytest.approx(result.irr, abs=1e-9)
-    # Every covenant cell says what the Python engine found.
-    ws = wb["LBO"]
+    # The schedule: same revolver path, and every covenant cell says what the Python engine found.
+    ws = wb["Debt schedule"]
     labels = {ws.cell(r, 1).value: r for r in range(1, ws.max_row + 1)}
+    header = labels["Revenue"] - 1
+    cols = {ws.cell(header, c).value: c for c in range(3, ws.max_column + 1) if ws.cell(header, c).value}
+    assert list(cols) == result.periods["label"]
+    for k, label in enumerate(result.periods["label"]):
+        col = openpyxl.utils.get_column_letter(cols[label])
+        got = float(cells[f"DEBT SCHEDULE!{col}{labels['Revolver, end']}"])
+        assert got == pytest.approx(result.periods["revolver_end"][k], rel=1e-9, abs=1e-6)
     found = {
-        (t, kind)
-        for kind, label in (("leverage", "Covenant: leverage"), ("dscr", "Covenant: debt service"))
-        for t in range(1, inputs.years + 1)
-        if cells[f"LBO!{openpyxl.utils.get_column_letter(2 + t)}{labels[label]}"] == "Breach"
+        (label, kind)
+        for kind, row in (("leverage", "Covenant: leverage"), ("dscr", "Covenant: debt service"))
+        for label, c in cols.items()
+        if cells[f"DEBT SCHEDULE!{openpyxl.utils.get_column_letter(c)}{labels[row]}"] == "Breach"
     }
-    assert found == {(b["year"], b["covenant"]) for b in result.covenants["breaches"]}
+    assert found == {(b["period"], b["covenant"]) for b in result.covenants["breaches"]}
+
+
+def test_the_revolver_covers_a_short_quarter_then_is_repaid(snap: Snapshot) -> None:
+    case = build(snap)
+    # A fast amortisation: cash runs short while the senior debt is repaid, then the revolver is paid back.
+    heavy = {"senior_multiple": 4.0, "senior_amortisation": 0.25}
+    tight, _ = lbo_case(case, {**heavy, "revolver_multiple": 10.0})
+    r = lbo.run(tight)
+    drawn = r.periods["revolver_end"]
+    assert max(drawn) > 0, "a heavy structure needs the revolver"
+    assert min(r.periods["cash_end"]) >= -1e-6, "the revolver keeps cash at the minimum"
+    assert drawn[-1] < max(drawn), "and is repaid from later cash"
+    none, _ = lbo_case(
+        case, {"senior_multiple": 6.5, "sub_multiple": 2.0, "senior_amortisation": 0.12, "revolver_multiple": 0.0}
+    )
+    assert min(lbo.run(none).periods["cash_end"]) < 0
+
+
+def test_quarterly_and_annual_runs_agree_on_the_operating_case(snap: Snapshot) -> None:
+    case = build(snap)
+    q = lbo.run(lbo_case(case)[0])
+    a = lbo.run(lbo_case(case, {"periods_per_year": 1.0})[0])
+    assert q.exit["ebitda"] == pytest.approx(a.exit["ebitda"], rel=1e-12)
+    assert sum(q.years["revenue"]) == pytest.approx(sum(a.years["revenue"]), rel=1e-12)
+    assert len(q.periods["label"]) == 4 * len(a.periods["label"])
+    # Paying down debt every quarter saves interest: a quarterly model returns a little more.
+    assert q.irr is not None and a.irr is not None and q.irr >= a.irr - 1e-9
+
+
+def test_lbo_stories_order_the_returns(snap: Snapshot) -> None:
+    from equival.build import lbo_stories
+
+    s = lbo_stories(build(snap))
+    assert s["bear"]["irr"] <= s["base"]["irr"] <= s["bull"]["irr"]
+
+
+def test_display_scale_changes_formats_not_values(snap: Snapshot) -> None:
+    case = build(snap)
+    for scale, fmt in (("millions", ",,"), ("thousands", ",;"), ("units", "#,##0;")):
+        wb = openpyxl.load_workbook(io.BytesIO(workbook(case, scale=scale)))
+        cell = wb["Inputs"]["B6"]  # revenue
+        assert cell.value == pytest.approx(10_000.0)
+        assert fmt in cell.number_format
 
 
 def test_tight_covenants_are_reported(snap: Snapshot) -> None:

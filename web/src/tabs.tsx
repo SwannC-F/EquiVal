@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, type CaseRequest, type CompsResponse, type TrackRow, type Implied, type LBOResponse, type MonteCarlo, type Scenarios, type Sensitivity, type Sourced, type ValueResponse } from './api'
+import { api, type CaseRequest, type CompsResponse, type TrackRow, type Implied, type LBOResponse, type LBOStory, type MonteCarlo, type Scenarios, type Sensitivity, type Sourced, type ValueResponse } from './api'
 import { Histogram, ProjectionChart, Tornado } from './charts'
 import { axisText, heatColor } from './heat'
 import { editable, money, num, parse, pct, show, type Kind } from './format'
@@ -670,8 +670,11 @@ const LBO_FIELDS: [string, string, 'mult' | 'pct' | 'year'][] = [
   ['sub_multiple', 'Subordinated debt / EBITDA', 'mult'],
   ['sub_rate', 'Subordinated rate', 'pct'],
   ['years', 'Holding period', 'year'],
+  ['revolver_multiple', 'Revolver / EBITDA', 'mult'],
+  ['revolver_rate', 'Revolver rate', 'pct'],
   ['max_leverage', 'Covenant: max net debt / EBITDA', 'mult'],
   ['min_dscr', 'Covenant: min debt cover', 'mult'],
+  ['periods_per_year', 'Periods a year (1 or 4)', 'year'],
 ]
 
 export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
@@ -755,7 +758,7 @@ export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
 
           <Section
             title="Year by year"
-            sub={`Covenants tested each year: net debt / EBITDA at most ${num(r.covenants.max_leverage, 2)}x, debt service coverage at least ${num(r.covenants.min_dscr, 2)}x. Breaches in red.`}
+            sub={`Covenants tested ${r.covenants.tested}: net debt / EBITDA at most ${num(r.covenants.max_leverage, 2)}x, debt service coverage at least ${num(r.covenants.min_dscr, 2)}x. A year is red when any of its periods breaches.`}
           >
             <div className="table-wrap">
               <table>
@@ -771,13 +774,14 @@ export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                   {(
                     [
                       ['EBITDA', 'ebitda'],
-                      ['− Interest', 'senior_interest', 'sub_interest'],
+                      ['− Interest', 'senior_interest', 'sub_interest', 'revolver_interest'],
                       ['− Taxes', 'taxes'],
                       ['− Capex', 'capex'],
                       ['− Working capital', 'nwc_change'],
                       ['Free cash flow', 'fcf'],
                       ['Senior debt, end', 'senior_end'],
                       ['Subordinated debt, end', 'sub_end'],
+                      ['Revolver drawn, end', 'revolver_end'],
                     ] as string[][]
                   ).map(([label, ...keys]) => (
                     <tr key={label} className={label === 'Free cash flow' ? 'total' : undefined}>
@@ -809,6 +813,43 @@ export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
               </table>
             </div>
           </Section>
+
+          {d.stories && (
+            <Section title="The same buyout on three stories" sub="Same price and debt; only the operating case moves, to the bear and bull edges of the valuation's three stories.">
+              <div className="table-wrap" style={{ maxWidth: 720 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th />
+                      <th>Bear</th>
+                      <th>Base</th>
+                      <th>Bull</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(
+                      [
+                        ['Revenue growth, year 1', (s: LBOStory) => pct(s.drivers.growth_next_year, 1)],
+                        ['Revenue growth, years 2-5', (s: LBOStory) => pct(s.drivers.growth_years_2_5, 1)],
+                        ['Target operating margin', (s: LBOStory) => pct(s.drivers.target_margin, 1)],
+                        ['IRR', (s: LBOStory) => pct(s.irr, 1)],
+                        ['Multiple of money', (s: LBOStory) => (s.moic == null ? '–' : `${num(s.moic, 2)}x`)],
+                        ['Peak revolver drawn', (s: LBOStory) => money(s.peak_revolver)],
+                        ['Covenant breaches', (s: LBOStory) => (s.breaches ? `${s.breaches}, first ${s.first_breach}` : 'none')],
+                      ] as [string, (s: LBOStory) => string][]
+                    ).map(([label, f]) => (
+                      <tr key={label} className={label === 'IRR' ? 'total' : undefined}>
+                        <td>{label}</td>
+                        {(['bear', 'base', 'bull'] as const).map((k) => (
+                          <td key={k}>{f(d.stories[k])}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
+          )}
 
           <Section title="IRR by entry and exit multiple" sub="The outlined cell is the case above.">
             <div className="table-wrap" style={{ maxWidth: 620 }}>

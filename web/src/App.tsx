@@ -85,6 +85,7 @@ export default function App() {
   const [tip, setTip] = useState<TipState | null>(null)
   const [reference, setReference] = useState<Reference | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [scale, setScale] = useState('auto')
 
   useEffect(() => {
     api.reference().then(setReference).catch(() => setReference(null))
@@ -192,13 +193,25 @@ export default function App() {
             >
               Copy link
             </button>
+            <select
+              className="btn small quiet"
+              value={scale}
+              onChange={(e) => setScale(e.target.value)}
+              aria-label="How amounts are shown in the Excel export"
+              title="How amounts are shown in the Excel export; the cells keep full values"
+            >
+              <option value="auto">Amounts: auto</option>
+              <option value="millions">In millions</option>
+              <option value="thousands">In thousands</option>
+              <option value="units">In units</option>
+            </select>
             <button
               className="btn small"
               disabled={exporting}
               onClick={async () => {
                 setExporting(true)
                 try {
-                  const { blob, name } = await api.exportXlsx(req)
+                  const { blob, name } = await api.exportXlsx(req, scale)
                   const a = document.createElement('a')
                   a.href = URL.createObjectURL(blob)
                   a.download = name
