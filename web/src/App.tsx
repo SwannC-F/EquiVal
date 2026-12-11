@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type CaseRequest, type MonteCarlo, type Reference, type ValueResponse } from './api'
+import { api, type CaseRequest, type MonteCarlo, type Recent, type Reference, type ValueResponse } from './api'
 import { PriceRuler } from './charts'
-import { num, signedPct } from './format'
+import { money, num, signedPct } from './format'
 import { Story, type TipState } from './Story'
 import { LBOTab, MarketTab, ModelTab, RiskTab } from './tabs'
 
@@ -31,8 +31,49 @@ function writeUrl(req: CaseRequest | null) {
   window.history.replaceState(null, '', q ? `?${q}` : window.location.pathname)
 }
 
+function ago(at: number): string {
+  const m = Math.max(1, Math.round((Date.now() / 1000 - at) / 60))
+  if (m < 60) return `${m} min ago`
+  const h = Math.round(m / 60)
+  if (h < 48) return `${h} h ago`
+  return `${Math.round(h / 24)} days ago`
+}
+
+/** Companies valued lately: one click reopens them from the cache, with no new data request. */
+function RecentList({ items, onGo, busy }: { items: Recent[]; onGo: (t: string) => void; busy: boolean }) {
+  return (
+    <section className="recent" aria-label="Recently valued">
+      <h2>Recently valued</h2>
+      <ul>
+        {items.map((r) => {
+          const gap = r.market_cap ? r.equity_value / r.market_cap - 1 : null
+          return (
+            <li key={r.ticker}>
+              <button onClick={() => onGo(r.ticker)} disabled={busy}>
+                <span className="who">
+                  <b>{r.name}</b>
+                  <span>{r.ticker}</span>
+                </span>
+                <span className="what">
+                  {money(r.equity_value)} {r.currency} against {money(r.market_cap)}
+                </span>
+                <span className={gap != null && gap >= 0 ? 'gain' : 'loss'}>{signedPct(gap)}</span>
+                <span className="when">{ago(r.at)}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 function Start({ onGo, error, busy }: { onGo: (t: string) => void; error: string | null; busy: boolean }) {
   const [t, setT] = useState('')
+  const [recent, setRecent] = useState<Recent[]>([])
+  useEffect(() => {
+    api.recent().then(setRecent, () => setRecent([]))
+  }, [])
   return (
     <main className="start">
       <div className="start-inner">
@@ -61,6 +102,7 @@ function Start({ onGo, error, busy }: { onGo: (t: string) => void; error: string
             </button>
           ))}
         </p>
+        {recent.length > 0 && <RecentList items={recent} onGo={onGo} busy={busy} />}
         {error && <p className="error">{error}</p>}
       </div>
     </main>
@@ -150,6 +192,16 @@ export default function App() {
   const set = (patch: Partial<CaseRequest>) => setReq((r) => (r ? { ...r, ...patch } : r))
   const overrides = req.overrides
   const checks = [...data.case.notes, ...v.checks]
+  // The whole business against what the market pays for it, in the quote currency: equity value
+  // against market capitalisation, and enterprise value against the market's enterprise value.
+  const a = data.case.assumptions
+  const shares = a.shares.value
+  const fx = data.case.fx_to_price_currency.value || 1
+  const claims = (a.debt.value + a.minority_interest.value + a.options_value.value - a.cash.value - a.non_operating_assets.value) * fx
+  const equity = v.value_per_share * shares
+  const cap = v.price != null ? v.price * shares : null
+  const gap = cap ? equity / cap - 1 : null
+  const cur = c.currency
 
   return (
     <div className="bench">
@@ -232,18 +284,34 @@ export default function App() {
         <section className="headline" aria-label="Value against price">
           <div className="verdict">
             <div className="big">
-              {num(v.value_per_share)}
-              <small>{c.financial_currency} a share</small>
+              {money(equity)}
+              <small>{cur} of equity value</small>
             </div>
             <div className="vs">
-              {v.price != null ? (
+              {cap != null ? (
                 <>
-                  <span className={up ? 'gain' : 'loss'}>{signedPct(v.upside)}</span> against a price of {num(v.price)}
+                  <span className={gap != null && gap >= 0 ? 'gain' : 'loss'}>{signedPct(gap)}</span> against a market
+                  capitalisation of {money(cap)} {cur}
                 </>
               ) : (
                 'No market price'
               )}
             </div>
+            <dl className="also">
+              <div>
+                <dt>Enterprise value</dt>
+                <dd>
+                  {money(equity + claims)} against {cap != null ? money(cap + claims) : '–'} at market
+                </dd>
+              </div>
+              <div>
+                <dt>Per share</dt>
+                <dd>
+                  {num(v.value_per_share)} against a price of {num(v.price)}{' '}
+                  <span className={up ? 'gain' : 'loss'}>{signedPct(v.upside)}</span>
+                </dd>
+              </div>
+            </dl>
           </div>
           <PriceRuler value={v.value_per_share} price={v.price} band={band} currency={c.financial_currency} />
         </section>

@@ -221,7 +221,22 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
   return res.json() as Promise<T>
 }
 
+export interface Recent {
+  ticker: string
+  name: string
+  currency: string
+  value_per_share: number
+  price: number
+  equity_value: number
+  market_cap: number
+  at: number
+}
+
 export const api = {
+  recent: async (): Promise<Recent[]> => {
+    const res = await fetch('/api/recent')
+    return res.ok ? res.json() : []
+  },
   value: (r: CaseRequest, s?: AbortSignal) => post<ValueResponse>('value', r, s),
   reverse: (r: CaseRequest, s?: AbortSignal) => post<Implied[]>('reverse', r, s),
   sensitivity: (r: CaseRequest & { x: string; y: string }, s?: AbortSignal) => post<Sensitivity>('sensitivity', r, s),

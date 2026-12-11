@@ -96,3 +96,20 @@ def put(key: str, value: Any, ttl_seconds: int) -> None:
 
 def clear_memory() -> None:
     _memory.clear()
+
+
+RECENT_KEY = "recent:v1"
+RECENT_KEEP = 24
+RECENT_TTL = 30 * 24 * 3600
+
+
+def remember(entry: dict[str, Any]) -> None:
+    """Put a company at the top of the recently valued list, once: the home page offers these so
+    visitors can open a company whose data is already cached."""
+    ticker = entry.get("ticker")
+    items = [e for e in (get(RECENT_KEY) or []) if e.get("ticker") != ticker]
+    put(RECENT_KEY, [entry, *items][:RECENT_KEEP], RECENT_TTL)
+
+
+def recent(limit: int = 12) -> list[dict[str, Any]]:
+    return list(get(RECENT_KEY) or [])[:limit]
