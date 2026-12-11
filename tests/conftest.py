@@ -25,7 +25,7 @@ def snap() -> Snapshot:
         financial_currency="USD",
         country="United States",
         sector="Industrials",
-        industry="Specialty Industrial Machinery",
+        industry="Electrical Equipment & Parts",
         summary="",
         as_of="2026-09-30",
         fields={
