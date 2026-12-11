@@ -84,3 +84,43 @@ def benchmark(target: Peer, multiples: dict[str, float | None], net_debt: float,
         equity = value - net_debt if top == "enterprise_value" else value
         rows[key] = {"multiple": m, "per_share": equity / shares}
     return rows
+
+
+def peer_check(
+    our_ev: float, market_ev: float, target: Peer, stats: dict[str, dict[str, Any]]
+) -> dict[str, Any] | None:
+    """Set the multiple our value implies against what the market pays, for this company and for
+    its peers. EV / EBIT first, EV / EBITDA when EBIT is missing or the peers have none. The
+    thresholds are the peers' own quartiles: no number of ours."""
+    for key in ("ev_ebit", "ev_ebitda"):
+        s = stats.get(key) or {}
+        metric = getattr(target, MULTIPLES[key][1])
+        if metric is None or metric <= 0 or not s.get("n") or s.get("median") is None:
+            continue
+        ours, market = our_ev / metric, market_ev / metric
+        q1, med, q3, label = s["q1"], s["median"], s["q3"], s["label"]
+        out = {
+            "multiple": key,
+            "label": label,
+            "ours": ours,
+            "market": market,
+            "peers_q1": q1,
+            "peers_median": med,
+            "peers_q3": q3,
+            "peers": s["n"],
+            "message": None,
+        }
+        if ours > q3 and market >= q1:
+            out["message"] = (
+                "The whole peer group trades well below your story: the market is pricing something "
+                "your story is not, for the sector as much as for this company."
+            )
+        elif ours > q3:
+            out["message"] = (
+                "Your value sits above the peers' upper quartile, and the market discounts "
+                "this company against them too."
+            )
+        elif ours < q1:
+            out["message"] = "Your value sits below the peers' lower quartile."
+        return out
+    return None

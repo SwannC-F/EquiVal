@@ -337,6 +337,21 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
           </p>
         )}
         {comps.error && <p className="error">{comps.error}</p>}
+        {comps.data?.peer_check && (
+          <div className="peer-check">
+            <p>
+              <b>{num(comps.data.peer_check.ours, 1)}x</b> {comps.data.peer_check.label} implied by your value,{' '}
+              <b>{num(comps.data.peer_check.market, 1)}x</b> paid by the market for this company,{' '}
+              <b>{num(comps.data.peer_check.peers_median, 1)}x</b> median of the {comps.data.peer_check.peers} peers below
+              (quartiles {num(comps.data.peer_check.peers_q1, 1)}x to {num(comps.data.peer_check.peers_q3, 1)}x).
+            </p>
+            {comps.data.peer_check.message && (
+              <p className="check" data-level="medium">
+                {comps.data.peer_check.message}
+              </p>
+            )}
+          </div>
+        )}
         {comps.data && (
           <div className={comps.busy ? 'busy' : undefined}>
             <div className="table-wrap">

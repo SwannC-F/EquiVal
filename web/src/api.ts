@@ -187,6 +187,17 @@ export interface CompsResponse {
     rows: Record<string, { multiple: number | null; per_share: number | null }>
   }
   note: string
+  peer_check: {
+    multiple: string
+    label: string
+    ours: number
+    market: number
+    peers_q1: number
+    peers_median: number
+    peers_q3: number
+    peers: number
+    message: string | null
+  } | null
 }
 
 export interface Reference {
