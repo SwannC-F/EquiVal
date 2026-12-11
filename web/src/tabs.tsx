@@ -6,6 +6,13 @@ import { editable, money, num, parse, pct, show, type Kind } from './format'
 import { DRIVER_KIND, DRIVER_LABEL } from './model'
 import { Mark, type ShowTip } from './Story'
 
+/** What the accounts say for each driver the price is solved for; cost of capital has no reported figure. */
+const LAST_REPORTED: Record<string, (r: TrackRow) => number | null> = {
+  growth: (r) => r.growth,
+  target_margin: (r) => r.margin,
+  sales_to_capital: (r) => r.sales_to_capital,
+}
+
 /** Fetch something that depends on the case, cancel it when the case changes. */
 function useCase<T>(req: CaseRequest, load: (r: CaseRequest, s: AbortSignal) => Promise<T>, extra = ''): { data: T | null; error: string | null; busy: boolean } {
   const [state, setState] = useState<{ data: T | null; error: string | null; busy: boolean }>({ data: null, error: null, busy: true })
@@ -254,28 +261,42 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
   }, [comps.data, peerText])
   const cur = v.company.financial_currency
   const price = v.valuation.price
+  const rows = v.company.track_record.rows
+  const last = rows.length ? rows[rows.length - 1] : null
   return (
     <div className="panel">
       <Section
         title="What the price already assumes"
-        sub="Each line moves one driver alone, holding the rest of your story, until the DCF lands exactly on today's price."
+        sub={`To justify today's price of ${price == null ? '–' : show(price, 'price')}, one driver alone would have to move to the first column, the rest of your story held. Set it against your story and against what the company last reported.`}
       >
         {rev.error && <p className="error">{rev.error}</p>}
-        <div className={`implied${rev.busy ? ' busy' : ''}`}>
-          {(rev.data ?? []).map((r) => {
-            const kind = DRIVER_KIND[r.driver] ?? 'pct'
-            return (
-              <div className="implied-row" key={r.driver}>
-                <div className="what">{DRIVER_LABEL[r.driver] ?? r.driver}</div>
-                <div>
-                  <span className="num">{r.implied == null ? 'none' : show(r.implied, kind)}</span>{' '}
-                  <span className="muted">your story says {show(r.current, kind)}</span>
-                  {r.implied == null && <p className="sub">{r.message}</p>}
-                </div>
-              </div>
-            )
-          })}
-        </div>
+        <table className={`implied-table${rev.busy ? ' busy' : ''}`}>
+          <thead>
+            <tr>
+              <th></th>
+              <th>The price implies</th>
+              <th>Your story</th>
+              <th>Last reported{last ? ` (${last.year.slice(0, 4)})` : ''}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(rev.data ?? []).map((r) => {
+              const kind = DRIVER_KIND[r.driver] ?? 'pct'
+              const reported = last ? LAST_REPORTED[r.driver]?.(last) : null
+              return (
+                <tr key={r.driver}>
+                  <th scope="row">{DRIVER_LABEL[r.driver] ?? r.driver}</th>
+                  <td className="num">
+                    {r.implied == null ? 'none' : show(r.implied, kind)}
+                    {r.implied == null && <p className="sub">{r.message}</p>}
+                  </td>
+                  <td>{show(r.current, kind)}</td>
+                  <td className="muted">{reported == null ? 'not reported' : show(reported, kind)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </Section>
 
       <Section

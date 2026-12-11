@@ -843,3 +843,152 @@ table.stories td.base {
 .story .legend .credit a:hover {
   color: var(--you);
 }
+
+/* The other two readings of the same verdict, under the headline. */
+.verdict .also {
+  margin: var(--s3) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.verdict .also dt {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.verdict .also dd {
+  margin: 2px 0 0;
+}
+
+.verdict .also .gain,
+.verdict .also .loss {
+  font-weight: 650;
+}
+
+/* Recently valued companies on the home page: reopened from the cache. */
+.recent {
+  margin-top: var(--s6);
+}
+
+.recent h2 {
+  font: 600 13px var(--sans);
+  color: var(--ink-3);
+  margin: 0 0 var(--s2);
+}
+
+.recent ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.recent li button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) 64px 84px;
+  gap: var(--s3);
+  align-items: baseline;
+  padding: var(--s2) var(--s1);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.recent li button:hover {
+  background: var(--stone);
+}
+
+.recent .who {
+  display: flex;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.recent .who b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent .who span,
+.recent .when {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.recent .what {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.recent .gain,
+.recent .loss {
+  font-weight: 650;
+  text-align: right;
+}
+
+.recent .when {
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .recent li button {
+    grid-template-columns: minmax(0, 1fr) 56px;
+  }
+  .recent .what,
+  .recent .when {
+    display: none;
+  }
+}
+
+/* What the price implies, against your story and the accounts. */
+table.implied-table {
+  width: 100%;
+  max-width: 760px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+table.implied-table th,
+table.implied-table td {
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--rule-2);
+  text-align: right;
+  vertical-align: baseline;
+}
+
+table.implied-table thead th {
+  font: 600 12px var(--sans);
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+table.implied-table tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+table.implied-table td.num {
+  font: 700 20px var(--sans);
+  letter-spacing: -0.02em;
+}
+
+table.implied-table td.num .sub {
+  font: 400 12px var(--sans);
+  letter-spacing: 0;
+}
+
+table.implied-table td.muted {
+  color: var(--ink-3);
+}

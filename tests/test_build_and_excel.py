@@ -235,3 +235,49 @@ def test_the_workbook_is_dressed_like_a_bankers_model(snap: Snapshot) -> None:
     cover = wb["Cover"]
     row = next(r for r in range(1, 80) if cover.cell(r, 2).value == "All checks")
     assert cells[f"COVER!C{row}"] == "OK"
+
+
+def _flat_last_year(snap: Snapshot) -> Snapshot:
+    """The fixture, with revenue flat in the last reported year (+1 %) and analysts at 3.5 % then 9 %."""
+    from dataclasses import replace
+
+    history = [*snap.history[:-1], {"year": "2026-09-30", "revenue": 9_494.0}]
+    estimates = {
+        "0y": {"growth": 0.035, "growth_low": 0.02, "growth_high": 0.08, "analysts": 4},
+        "+1y": {"growth": 0.09, "growth_low": 0.04, "growth_high": 0.12, "analysts": 4},
+    }
+    return replace(snap, history=history, estimates=estimates)
+
+
+def test_growth_far_ahead_of_the_record_is_flagged(snap: Snapshot) -> None:
+    case = build(_flat_last_year(snap))
+    flagged = [n["message"] for n in case.notes if "last reported year" in n["message"]]
+    assert len(flagged) == 1
+    assert "9.0% for years 2 to 5" in flagged[0] and "1.0%" in flagged[0]
+    assert "next year" not in flagged[0]  # 3.5 % is within three points of 1 %
+    # In line with the record: nothing to say.
+    assert not [n for n in build(snap).notes if "last reported year" in n["message"]]
+
+
+def test_the_bear_story_starts_from_the_last_reported_year(snap: Snapshot) -> None:
+    from equival.build import scenarios
+
+    out = scenarios(build(_flat_last_year(snap)))["drivers"]
+    for key in ("growth_next_year", "growth_years_2_5"):
+        bear = out[key]["bear"]
+        assert bear["value"] == pytest.approx(0.01, abs=1e-9)
+        assert bear["source"] == "derived" and "last reported year" in bear["note"]
+    assert out["growth_next_year"]["bull"]["value"] == pytest.approx(0.08)
+
+
+def test_recently_valued_keeps_one_line_per_company() -> None:
+    from equival.data import store
+
+    store.clear_memory()
+    for t in ("AAA", "BBB", "AAA"):
+        store.remember({"ticker": t, "at": 0})
+    assert [r["ticker"] for r in store.recent()] == ["AAA", "BBB"]
+    for i in range(store.RECENT_KEEP + 5):
+        store.remember({"ticker": f"T{i}", "at": i})
+    assert len(store.get(store.RECENT_KEY)) == store.RECENT_KEEP
+    assert len(store.recent()) == 12

@@ -40,6 +40,8 @@ WACC_KEYS = [
 # A convention, not data: few companies compound revenue faster than 25 % a year for four years
 # running, so a one-year consensus above that is not extrapolated. Override it when you disagree.
 MAX_GROWTH_2_5 = 0.25
+# Convention: how far the forecast may run ahead of the last reported year before we say so.
+GROWTH_GAP = 0.03
 # A convention, not data: an industry average over fewer firms than this, in the company's home
 # region, is noise; the global average is used instead.
 MIN_INDUSTRY_FIRMS = 20
@@ -81,6 +83,14 @@ class Case:
 
 def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
+
+
+def last_reported_growth(history: list[dict[str, Any]]) -> tuple[float, str] | None:
+    """Revenue growth in the last reported fiscal year, and that year."""
+    rows = [h for h in history if h.get("revenue")]
+    if len(rows) < 2 or rows[-2]["revenue"] <= 0:
+        return None
+    return rows[-1]["revenue"] / rows[-2]["revenue"] - 1, str(rows[-1]["year"])[:4]
 
 
 def _cagr(history: list[dict[str, Any]], years: int = 3) -> tuple[float, str] | None:
@@ -347,7 +357,20 @@ def build(
         )
     else:
         g25_default = Sourced(g1, Source.DERIVED, "same as next year")
-    setv("growth_years_2_5", g25_default)
+    g25 = setv("growth_years_2_5", g25_default)
+    # The forecast is checked against what the company last did: consensus can run ahead of it.
+    last = last_reported_growth(snap.history)
+    if last is not None:
+        lg, year = last
+        ahead = [(label, g) for label, g in (("next year", g1), ("years 2 to 5", g25)) if g - lg > GROWTH_GAP]
+        if ahead:
+            said = " and ".join(f"{g:.1%} for {label}" for label, g in ahead)
+            note(
+                "medium",
+                f"The forecast grows revenue {said}, against {lg:.1%} in the last reported year ({year}). "
+                f"More than {GROWTH_GAP * 100:.0f} points ahead of the record (a convention): check what the "
+                "analysts see that the accounts do not, or lower the growth.",
+            )
     g_t = setv(
         "terminal_growth",
         Sourced(
@@ -699,6 +722,11 @@ def scenarios(case: Case, overrides: dict[str, float] | None = None) -> dict[str
             scale = base if key == "sales_to_capital_1_5" else 1.0
             bear = Sourced(base + dl * scale, Source.DEFAULT, f"no data: {why}")
             bull = Sourced(base + dh * scale, Source.DEFAULT, f"no data: {why}")
+        # The bear story never grows faster than the company last did: analysts' lowest estimate can
+        # still sit well above the accounts.
+        last = last_reported_growth(snap.history) if key.startswith("growth") else None
+        if last is not None and last[0] < bear.value:
+            bear = Sourced(last[0], Source.DERIVED, f"revenue growth in the last reported year, {last[1]}")
         edges = {"bear": bear, "bull": bull}
         for name in SCENARIOS:
             if f"{name}.{key}" in overrides:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import time
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Literal
@@ -19,7 +20,7 @@ from equival.core import analysis, comps, lbo
 from equival.core.dcf import ModelError
 from equival.core.history import track_record
 from equival.core.wacc import reference
-from equival.data import yahoo
+from equival.data import store, yahoo
 from equival.data.industries import region
 from equival.report.excel import workbook
 
@@ -108,7 +109,32 @@ def value(req: CaseRequest) -> JSONResponse:
         "valuation": v.to_dict(),
         "tornado": guard(analysis.tornado, case.drivers, case.bridge),
     }
+    if not req.overrides and not req.industry:  # only the default story is worth showing others
+        _remember(case, v)
     return JSONResponse(clean(body))
+
+
+def _remember(case: Case, v: Any) -> None:
+    a, snap = case.assumptions, case.snapshot
+    shares, price = a["shares"].value, a["price"].value
+    if not (shares and price and math.isfinite(v.value_per_share)):
+        return
+    store.remember({
+        "ticker": snap.ticker,
+        "name": snap.name,
+        "currency": snap.currency,
+        "value_per_share": v.value_per_share,
+        "price": price,
+        "equity_value": v.value_per_share * shares,
+        "market_cap": price * shares,
+        "at": int(time.time()),
+    })  # fmt: skip
+
+
+@app.get("/api/recent")
+def recent() -> JSONResponse:
+    """Companies valued lately, newest first: tickers and results only, nothing about who asked."""
+    return JSONResponse(clean(store.recent()))
 
 
 class ReverseRequest(CaseRequest):
