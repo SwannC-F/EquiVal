@@ -99,3 +99,24 @@ def test_track_record_ratios() -> None:
     s = out["summary"]
     assert s["revenue_cagr"] == pytest.approx(0.21)
     assert s["incremental_sales_to_capital"] == pytest.approx(21 / 10)
+
+
+def test_peer_check_reads_the_quartiles() -> None:
+    from equival.core import comps
+
+    target = comps.Peer("T", "Target", 900.0, 0.0, 1_000.0, 150.0, 100.0, 70.0)
+    peers = [
+        comps.Peer(f"P{i}", f"Peer {i}", 1.0, m * 50.0, 500.0, 70.0, 50.0, 30.0) for i, m in enumerate((6, 7, 8, 9))
+    ]
+    stats = comps.analyse(target, peers, 0.0, 1.0)["stats"]
+    # Our value says 14x EBIT, the market pays 7x for the company, peers 6.75x to 8.25x: a sector view.
+    sector = comps.peer_check(1_400.0, 700.0, target, stats)
+    assert sector is not None and sector["label"] == "EV / EBIT"
+    assert sector["ours"] == 14.0 and sector["market"] == 7.0 and sector["peers_median"] == 7.5
+    assert sector["message"].startswith("The whole peer group")
+    # The market discounts this company against its peers too.
+    assert comps.peer_check(1_400.0, 400.0, target, stats)["message"].startswith("Your value sits above")
+    # Inside the peers' range: nothing to say.
+    assert comps.peer_check(750.0, 700.0, target, stats)["message"] is None
+    below = comps.peer_check(500.0, 700.0, target, stats)
+    assert below["message"] == "Your value sits below the peers' lower quartile."

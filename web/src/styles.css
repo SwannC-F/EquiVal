@@ -992,3 +992,19 @@ table.implied-table td.num .sub {
 table.implied-table td.muted {
   color: var(--ink-3);
 }
+
+/* The multiple our value implies, against the company's own and its peers'. */
+.peer-check {
+  margin: var(--s3) 0 var(--s4);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.peer-check b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.peer-check .check {
+  margin-top: var(--s2);
+}

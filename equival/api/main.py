@@ -274,6 +274,8 @@ def run_comps(req: CompsRequest) -> JSONResponse:
     )
     net_debt = case.bridge.debt + case.bridge.minority_interest - case.bridge.cash - case.bridge.non_operating_assets
     out = comps.analyse(target, peers, net_debt, case.bridge.shares)
+    our_ev = guard(case.valuation).operating_value_after_failure
+    out["peer_check"] = comps.peer_check(our_ev, target.market_cap + net_debt, target, out["stats"])
     out["suggested"] = req.peers is None
     if suggestion is not None:
         out["why"] = {p["ticker"]: p["why"] for p in suggestion["peers"]}
