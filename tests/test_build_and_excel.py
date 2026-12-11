@@ -147,8 +147,10 @@ def test_excel_lbo_lands_on_the_same_returns(snap: Snapshot, overrides: dict[str
     ws = wb["Debt schedule"]
     labels = {ws.cell(r, 1).value: r for r in range(1, ws.max_row + 1)}
     header = labels["Revenue"] - 1
-    cols = {ws.cell(header, c).value: c for c in range(3, ws.max_column + 1) if ws.cell(header, c).value}
-    assert list(cols) == result.periods["label"]
+    # The sheet heads its periods with calendar years (Q1 2027E); the engine counts them (Year 1 Q1).
+    heads = [c for c in range(3, ws.max_column + 1) if ws.cell(header, c).value]
+    assert len(heads) == len(result.periods["label"])
+    cols = dict(zip(result.periods["label"], heads, strict=True))
     for k, label in enumerate(result.periods["label"]):
         col = openpyxl.utils.get_column_letter(cols[label])
         got = float(cells[f"DEBT SCHEDULE!{col}{labels['Revolver, end']}"])
@@ -212,3 +214,24 @@ def test_tight_covenants_are_reported(snap: Snapshot) -> None:
     assert any("covenant breached" in c for c in result.checks)
     loose = lbo.run(lbo_case(build(snap), {"max_leverage": 100.0, "min_dscr": 0.0})[0])
     assert loose.covenants["breaches"] == []
+
+
+def test_the_workbook_is_dressed_like_a_bankers_model(snap: Snapshot) -> None:
+    case = build(snap)
+    data = workbook(case)
+    wb = openpyxl.load_workbook(io.BytesIO(data))
+    assert wb.sheetnames[0] == "Cover"
+    assert all(not ws.sheet_view.showGridLines for ws in wb.worksheets)
+    # Blue inputs, green links to another sheet, black formulas.
+    assert wb["Inputs"]["B6"].font.color.rgb.endswith("0000FF")
+    debt = next(r for r in range(1, 30) if wb["Cost of capital"].cell(r, 1).value == "Debt")
+    assert wb["Cost of capital"].cell(debt, 2).font.color.rgb.endswith("008000")
+    assert wb["DCF"]["D5"].font.color.rgb.endswith("000000")
+    # Calendar years over the forecast, and every check passes once Excel recalculates.
+    assert wb["DCF"]["C3"].value.endswith("E")
+    cells, _ = _solve(data)
+    for name in ("Check_Valuation", "Check_LBO", "Check_Schedule"):
+        assert _named(cells, wb, name) == "OK"
+    cover = wb["Cover"]
+    row = next(r for r in range(1, 80) if cover.cell(r, 2).value == "All checks")
+    assert cells[f"COVER!C{row}"] == "OK"
