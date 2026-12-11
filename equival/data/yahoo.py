@@ -141,8 +141,14 @@ def _estimates_yf(ticker: str) -> dict[str, Any]:
                         for edge in ("low", "high"):
                             if edge in est.columns and pd.notna(est.at[period_key, edge]):
                                 spread[f"growth_{edge}"] = float(est.at[period_key, edge]) / float(base) - 1
+                    levels = {
+                        f"revenue_{edge}": float(est.at[period_key, edge])
+                        for edge in ("low", "high")
+                        if edge in est.columns and pd.notna(est.at[period_key, edge])
+                    }
                     estimates[period_key] = {
                         **spread,
+                        **levels,
                         "growth": float(est.at[period_key, "growth"]),
                         "revenue": float(est.at[period_key, "avg"]),
                         "analysts": int(est.at[period_key, "numberOfAnalysts"])

@@ -159,8 +159,14 @@ def _estimates(s: dict[str, Any]) -> dict[str, Any]:
                 for edge in ("low", "high"):
                     if _raw(rev.get(edge)) is not None:
                         spread[f"growth_{edge}"] = float(_raw(rev.get(edge))) / float(base) - 1
+            levels = {
+                f"revenue_{edge}": float(_raw(rev.get(edge)))
+                for edge in ("low", "high")
+                if _raw(rev.get(edge)) is not None
+            }
             out[period] = {
                 **spread,
+                **levels,
                 "growth": float(growth),
                 "revenue": _raw(rev.get("avg")),
                 "analysts": int(analysts) if analysts else None,
