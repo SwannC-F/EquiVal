@@ -90,6 +90,7 @@ equival/
   api/main.py    FastAPI, also serves the built web app
   cli.py
 web/             React + TypeScript (Vite), charts drawn in SVG by hand
+DESIGN.md        the visual system: dark panel for inputs, bright stage for the result
 scripts/refresh_damodaran.py   rebuilds damodaran.json each January
 tests/           hand-computed cases, offline fixtures, Excel recalculation
 ```
