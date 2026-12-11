@@ -9,6 +9,7 @@ model".
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields, replace
+from datetime import date
 from typing import Any
 
 from equival.core.dcf import Bridge, Drivers, ModelError, Valuation, engine, to_arrays, value
@@ -42,6 +43,8 @@ WACC_KEYS = [
 MAX_GROWTH_2_5 = 0.25
 # Convention: how far the forecast may run ahead of the last reported year before we say so.
 GROWTH_GAP = 0.03
+# Convention: a forecast this far below the last reported year usually means a change of scope.
+SCOPE_GAP = 0.10
 # A convention, not data: an industry average over fewer firms than this, in the company's home
 # region, is noise; the global average is used instead.
 MIN_INDUSTRY_FIRMS = 20
@@ -83,6 +86,50 @@ class Case:
 
 def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
+
+
+def _months(a: date, b: date) -> int:
+    return (b.year - a.year) * 12 + b.month - a.month
+
+
+def consensus_path(snap: Snapshot) -> dict[str, Any] | None:
+    """The analysts' revenue estimates as growth from our own base, the last twelve months.
+
+    Yahoo's growth percentages run from the last fiscal year reported. When the last twelve months
+    end mid-year they already hold part of that growth, so applying the percentage to them counts
+    it twice. The estimates' revenue levels avoid this: year 1 is the revenue expected over the
+    twelve months after the last reported quarter, read between the current fiscal year's estimate
+    and the next one's by the calendar, and years 2-5 grow as the two estimates do. None when the
+    levels are missing; the caller then falls back on the percentages."""
+    e0, e1 = snap.estimates.get("0y") or {}, snap.estimates.get("+1y") or {}
+    r0, r1, ltm = e0.get("revenue"), e1.get("revenue"), snap.get("revenue")
+    if not (r0 and r1 and ltm and ltm > 0 and r0 > 0 and snap.history):
+        return None
+    try:
+        end = date.fromisoformat(str(snap.as_of)[:10])
+        fy = date.fromisoformat(str(snap.history[-1]["year"])[:10])
+    except (ValueError, KeyError):
+        return None
+    # The current fiscal year ends twelve months after the last one reported.
+    months_left = _months(end, date(fy.year + 1, fy.month, 1))
+    if not 0 < months_left <= 12:
+        return None
+    f = (12 - months_left) / 12  # share of year 1 that falls in the next fiscal year
+
+    def ahead(level0: float | None, level1: float | None) -> float | None:
+        return None if level0 is None or level1 is None else (level0 + f * (level1 - level0)) / ltm - 1
+
+    return {
+        "growth_next_year": ahead(r0, r1),
+        "growth_years_2_5": r1 / r0 - 1,
+        "growth_next_year_low": ahead(e0.get("revenue_low"), e1.get("revenue_low")),
+        "growth_next_year_high": ahead(e0.get("revenue_high"), e1.get("revenue_high")),
+        "growth_years_2_5_low": e1["revenue_low"] / r0 - 1 if e1.get("revenue_low") else None,
+        "growth_years_2_5_high": e1["revenue_high"] / r0 - 1 if e1.get("revenue_high") else None,
+        "months_left": months_left,
+        "analysts": (e0.get("analysts"), e1.get("analysts")),
+        "as_of": str(snap.as_of)[:10],
+    }
 
 
 def last_reported_growth(history: list[dict[str, Any]]) -> tuple[float, str] | None:
@@ -330,7 +377,20 @@ def build(
     # --- growth ---------------------------------------------------------------------------------
     hist = _cagr(snap.history)
     e0, e1 = snap.estimates.get("0y"), snap.estimates.get("+1y")
-    if e0:
+    path = consensus_path(snap)
+    if path:
+        n0, n1 = (n or "?" for n in path["analysts"])
+        when = (
+            "the current fiscal year's estimate"
+            if path["months_left"] == 12
+            else f"read between the current and next fiscal years' estimates for the twelve months after {path['as_of']}"
+        )
+        g1_default = Sourced(
+            path["growth_next_year"],
+            Source.MARKET,
+            f"analysts' revenue estimates ({n0} analysts), {when}, against the last twelve months",
+        )
+    elif e0:
         g1_default = Sourced(
             e0["growth"],
             Source.MARKET,
@@ -341,7 +401,16 @@ def build(
     else:
         g1_default = Sourced(0.03, Source.DEFAULT, "no history or estimate: 3 %")
     g1 = setv("growth_next_year", g1_default)
-    if e1:
+    if path:
+        g25 = min(path["growth_years_2_5"], MAX_GROWTH_2_5)
+        capped = ", capped at 25 % for four years" if g25 < path["growth_years_2_5"] else ""
+        g25_default = Sourced(
+            g25,
+            Source.MARKET,
+            f"growth between the analysts' revenue estimates for the next two fiscal years ({n1} analysts), "
+            f"held for years 2-5{capped}",
+        )
+    elif e1:
         g25 = min(e1["growth"], MAX_GROWTH_2_5)
         capped = ", capped at 25 % for four years" if g25 < e1["growth"] else ""
         g25_default = Sourced(
@@ -363,6 +432,14 @@ def build(
     if last is not None:
         lg, year = last
         ahead = [(label, g) for label, g in (("next year", g1), ("years 2 to 5", g25)) if g - lg > GROWTH_GAP]
+        if lg - g1 > SCOPE_GAP and a["growth_next_year"].source != Source.USER:
+            note(
+                "high",
+                f"Analysts expect revenue to change by {g1:+.1%} next year, after {lg:+.1%} in the last reported "
+                f"year ({year}). A fall that sharp usually means a change of scope, a disposal or a spin-off, "
+                "that the accounts do not show yet: the debt, the invested capital and the share count still "
+                "include the business that leaves. Treat this value with care.",
+            )
         if ahead:
             said = " and ".join(f"{g:.1%} for {label}" for label, g in ahead)
             note(
@@ -679,10 +756,17 @@ def scenarios(case: Case, overrides: dict[str, float] | None = None) -> dict[str
         got = [(r[key], r["year"]) for r in rows if r[key] is not None]
         return _edges([v for v, _ in got], [y for _, y in got], what)
 
+    path = consensus_path(snap)
+
     def analysts(
         period: str, label: str, cap: float | None = None
     ) -> tuple[tuple[float, str], tuple[float, str]] | None:
         e = snap.estimates.get(period) or {}
+        key = "growth_next_year" if period == "0y" else "growth_years_2_5"
+        if path and path.get(f"{key}_low") is not None and path.get(f"{key}_high") is not None:
+            # From the estimates' revenue levels, on the same base as the forecast.
+            e = {**e, "growth_low": path[f"{key}_low"], "growth_high": path[f"{key}_high"]}
+            label = f"{label}, from revenue estimates"
         if "growth_low" not in e or "growth_high" not in e:
             return None
         n = f"{e.get('analysts') or '?'} analysts"

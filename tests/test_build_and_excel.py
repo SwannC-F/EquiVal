@@ -281,3 +281,49 @@ def test_recently_valued_keeps_one_line_per_company() -> None:
         store.remember({"ticker": f"T{i}", "at": i})
     assert len(store.get(store.RECENT_KEY)) == store.RECENT_KEEP
     assert len(store.recent()) == 12
+
+
+def test_consensus_runs_from_the_last_twelve_months_not_the_last_year(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.build import consensus_path
+
+    # Fiscal year to December, last twelve months to September: three months of the current year
+    # are still to come. Revenue 10,000 over the last twelve months; analysts expect 10,400 for the
+    # current year and 11,440 for the next.
+    mid = replace(
+        snap,
+        history=[{"year": "2024-12-31", "revenue": 9_000.0}, {"year": "2025-12-31", "revenue": 9_500.0}],
+        estimates={
+            "0y": {"growth": 0.0947, "revenue": 10_400.0, "revenue_low": 10_200.0, "revenue_high": 10_600.0},
+            "+1y": {"growth": 0.20, "revenue": 11_440.0, "revenue_low": 10_800.0, "revenue_high": 12_000.0},
+        },
+    )
+    path = consensus_path(mid)
+    assert path is not None and path["months_left"] == 3
+    # Year 1 ends nine months into the next fiscal year: 10,400 + 0.75 x 1,040 = 11,180.
+    assert path["growth_next_year"] == pytest.approx(11_180 / 10_000 - 1)
+    assert path["growth_years_2_5"] == pytest.approx(0.10)  # 11,440 / 10,400, not Yahoo's 20 %
+    assert path["growth_next_year_low"] == pytest.approx((10_200 + 0.75 * 600) / 10_000 - 1)
+    assert path["growth_years_2_5_high"] == pytest.approx(12_000 / 10_400 - 1)
+    case = build(mid)
+    assert case.assumptions["growth_next_year"].value == pytest.approx(0.118)
+    assert "twelve months after 2026-09-30" in case.assumptions["growth_next_year"].note
+    # When the last twelve months are a closed fiscal year, year 1 is the current year's estimate.
+    aligned = replace(
+        snap, estimates={"0y": {"growth": 0.06, "revenue": 10_600.0}, "+1y": {"growth": 0.05, "revenue": 11_130.0}}
+    )
+    assert build(aligned).assumptions["growth_next_year"].value == pytest.approx(0.06)
+    # Without revenue levels, the percentages are used as before.
+    assert consensus_path(snap) is None
+
+
+def test_a_sharp_fall_in_consensus_is_flagged_as_a_change_of_scope(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    spun = replace(
+        snap, estimates={"0y": {"growth": -0.19, "revenue": 8_100.0}, "+1y": {"growth": 0.09, "revenue": 8_829.0}}
+    )
+    notes = [n for n in build(spun).notes if "change of scope" in n["message"]]
+    assert len(notes) == 1 and notes[0]["level"] == "high"
+    assert not [n for n in build(snap).notes if "change of scope" in n["message"]]
