@@ -151,6 +151,7 @@ export interface LBOResponse {
     irr: number | null
     moic: number | null
     checks: string[]
+    covenants: { max_leverage: number; min_dscr: number; breaches: { year: number; covenant: 'leverage' | 'dscr'; value: number; limit: number }[] }
   }
   grid: { entry: number[]; exit: number[]; irr: (number | null)[][] }
 }

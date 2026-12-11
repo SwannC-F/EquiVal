@@ -536,6 +536,20 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
     years = int(setv("years", Sourced(5.0, Source.DEFAULT, "holding period")))
     tax = case.assumptions["marginal_tax"].value
 
+    opening_leverage = a["senior_multiple"].value + a["sub_multiple"].value  # no cash kept at close
+    setv(
+        "max_leverage",
+        Sourced(
+            round(opening_leverage * 1.3, 2),
+            Source.DEFAULT,
+            "convention: opening net debt / EBITDA plus 30 % headroom, how maintenance covenants are set",
+        ),
+    )
+    setv(
+        "min_dscr",
+        Sourced(1.0, Source.DEFAULT, "1.0x: cash available just covers interest and scheduled repayment"),
+    )
+
     inputs = LBOInputs(
         ltm_revenue=revenue,
         revenue=[float(x) for x in r["revenue"][:, 0]],
@@ -555,6 +569,8 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
         fees_pct=a["fees_pct"].value,
         cash_sweep=a["cash_sweep"].value,
         years=max(1, min(years, 10)),
+        max_leverage=a["max_leverage"].value,
+        min_dscr=a["min_dscr"].value,
     )
     return inputs, a
 

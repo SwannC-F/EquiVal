@@ -16,6 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("export", help="write the live Excel model")
     e.add_argument("ticker")
     e.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    e.add_argument("--lbo", action="append", default=[], metavar="KEY=VALUE", help="override an LBO assumption")
     e.add_argument("-o", "--output", type=Path)
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--port", type=int, default=8000)
@@ -41,7 +42,8 @@ def main(argv: list[str] | None = None) -> int:
         from equival.report.excel import workbook
 
         out = args.output or Path(f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx")
-        out.write_bytes(workbook(case, stories=scenarios(case, overrides)))
+        lbo = {k.strip(): float(v) for k, _, v in (item.partition("=") for item in args.lbo)}
+        out.write_bytes(workbook(case, stories=scenarios(case, overrides), lbo_overrides=lbo))
         print(out)
         return 0
 

@@ -4,6 +4,8 @@ An intrinsic valuation workbench for listed companies. Type a ticker and EquiVal
 
 Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026. Live at [equival.onrender.com](https://equival.onrender.com/?t=AIR.PA) (the free plan sleeps: the first load can take half a minute).
 
+**[Download an example model](examples/EquiVal_BVI.PA.xlsx)** (Bureau Veritas, December 2026): the DCF and a leveraged buyout in Excel, every cell a formula. Change an input and the value per share, the debt schedule and the IRR follow.
+
 ![Airbus valued in EquiVal: value per share against the price, every assumption marked with its source, and the last four reported years set against the forecast](docs/screenshot.png)
 
 ## What it does
@@ -34,9 +36,9 @@ Personal project, started in September 2025 during my first year at EPITA and re
 - *What moves the value?* A tornado chart and a two-way sensitivity grid on any pair of drivers.
 - *How good or bad could it get?* Three stories, also exported to an Excel sheet: bear and bull edges for growth, margin and sales-to-capital taken from the data (the analysts' lowest and highest revenue estimates, the company's worst and best reported years), each sourced and editable, with the value each story gives. A 10,000-draw simulation then samples each driver between its two edges; its spread is the spread of the evidence, not a width chosen by the model.
 - *What do similar companies trade at?* Peer multiples (EV/Revenue, EV/EBITDA, EV/EBIT, P/E), taken as interquartile ranges and applied to this company's own figures. Suggested peers come from Yahoo's "similar companies" and the industry's largest names; only those in the same industry or sector and within ten times the size are kept, each with the reason, and the ones left out are listed with theirs. Damodaran's aggregate multiples for the industry, in the company's home region (US, Europe or global), sit underneath as a reference that does not depend on the peers you pick.
-- *What would a buyout return?* An LBO on the same operating story: sources and uses, debt schedule with cash sweep, IRR and multiple of money. The equity gain is split into EBITDA growth, multiple change and debt paydown.
+- *What would a buyout return?* An LBO on the same operating story: sources and uses, senior and subordinated debt with a mandatory repayment and a cash sweep, IRR and multiple of money, and an IRR grid by entry and exit multiple. The equity gain is split into EBITDA growth, multiple change and debt paydown. Two maintenance covenants are tested every year: net debt / EBITDA under a ceiling (by default the opening leverage plus 30 % headroom, a convention) and debt service coverage, cash available for debt service over interest plus scheduled repayment, at or above 1.0x. A breach is flagged in the app and in red in Excel.
 
-**A live Excel model.** The export is a real model, not a dump of values. Every cell on the DCF, cost-of-capital and valuation sheets is a formula that points back to the Inputs sheet: change the beta in Excel and the value per share moves. Inputs are blue and formulas black, and each input keeps its source next to it. The test suite recalculates the exported workbook with an independent engine and checks that it lands on the same value per share as the Python code.
+**A live Excel model.** The export is a real model, not a dump of values. Every cell on the DCF, cost-of-capital, valuation and LBO sheets is a formula that points back to the inputs: change the beta in Excel and the value per share moves; change the leverage and the debt schedule, the covenant tests and the IRR grid follow. Inputs are blue and formulas black, and each input keeps its source next to it. The test suite recalculates the exported workbook with an independent engine and checks that it lands on the same value per share, the same buyout IRR and the same covenant breaches as the Python code.
 
 ## Run it
 
@@ -55,6 +57,7 @@ From the command line:
 equival value MC.PA                                  # the case, assumption by assumption
 equival value AAPL --set growth_years_2_5=0.06       # with your own story
 equival export NVDA -o nvda.xlsx                     # the live Excel model
+equival export BVI.PA --lbo senior_multiple=5 --lbo exit_multiple=12   # with your own buyout
 ```
 
 With Docker, `docker build -t equival . && docker run -p 8000:8000 equival` runs the same image Render deploys (`render.yaml`: New → Blueprint on render.com, pick the repository).
