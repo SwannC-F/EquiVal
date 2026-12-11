@@ -19,15 +19,16 @@ import io
 from typing import Any
 
 from openpyxl import Workbook
-from openpyxl.formatting.rule import CellIsRule
+from openpyxl.comments import Comment
+from openpyxl.formatting.rule import CellIsRule, ColorScaleRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.worksheet import Worksheet
 
-from equival.build import Case, lbo_case
+from equival.build import Case, lbo_case, lbo_stories
 from equival.core.dcf import YEARS
-from equival.core.lbo import LBOInputs
+from equival.core.lbo import LBOInputs, period_label
 from equival.core.provenance import Sourced
 
 INK = "1F2A37"
@@ -52,41 +53,64 @@ THIN = Border(bottom=Side(style="thin", color=RULE))
 TOP = Border(top=Side(style="thin", color=INK))
 HEAD_FILL = PatternFill("solid", fgColor=BAND)
 
-# name in the workbook → (assumption key, label, number format)
-INPUTS: list[tuple[str, str, str, str]] = [
-    ("Revenue_LTM", "revenue", "Revenue, last twelve months", NUM),
-    ("EBIT_LTM", "operating_income", "Operating income, last twelve months, as reported", NUM),
-    ("Leases", "leases", "Lease liability, included in debt", NUM),
-    ("Lease_Adjust", "lease_adjustment", "Add lease interest back to operating income (1 = yes, US GAAP)", "0"),
-    ("Capital_LTM", "invested_capital", "Invested capital", NUM),
-    ("Growth_Y1", "growth_next_year", "Revenue growth, year 1", PCT),
-    ("Growth_Y2to5", "growth_years_2_5", "Revenue growth, years 2-5", PCT),
-    ("Margin_Target", "target_margin", "Target operating margin", PCT),
-    ("Margin_Year", "margin_convergence_year", "Year the target margin is reached", "0"),
-    ("SalesCap_Y1to5", "sales_to_capital_1_5", "Sales-to-capital, years 1-5", NUM2),
-    ("SalesCap_Y6to10", "sales_to_capital_6_10", "Sales-to-capital, years 6-10", NUM2),
-    ("Tax_Effective", "effective_tax", "Effective tax rate", PCT),
-    ("Tax_Marginal", "marginal_tax", "Marginal tax rate", PCT),
-    ("NOL_Start", "nol", "Net operating loss carried forward", NUM),
-    ("Riskfree", "risk_free", "Risk-free rate", PCT),
-    ("ERP_Mature", "equity_risk_premium", "Mature equity risk premium", PCT),
-    ("ERP_Country", "country_risk_premium", "Country risk premium", PCT),
-    ("Beta_Unlevered", "unlevered_beta", "Unlevered beta (industry)", NUM2),
-    ("Kd_PreTax", "pre_tax_cost_of_debt", "Pre-tax cost of debt", PCT),
-    ("Wacc_Stable", "wacc_terminal", "Cost of capital after year 10", PCT),
-    ("Growth_Stable", "terminal_growth", "Growth after year 10", PCT),
-    ("ROIC_Stable", "terminal_roic", "Return on new capital after year 10", PCT),
-    ("Fail_Prob", "probability_of_failure", "Probability of failure", PCT),
-    ("Fail_Proceeds", "distress_proceeds", "Proceeds in failure, share of value", PCT),
-    ("Mid_Year", "mid_year", "Mid-year discounting (1 = yes)", "0"),
-    ("Debt", "debt", "Debt, including leases", NUM),
-    ("Cash", "cash", "Cash and short-term investments", NUM),
-    ("NonOperating", "non_operating_assets", "Non-operating assets", NUM),
-    ("Minority", "minority_interest", "Minority interests", NUM),
-    ("Options", "options_value", "Employee options", NUM),
-    ("Shares", "shares", "Shares outstanding", NUM),
-    ("Price", "price", "Share price", NUM2),
+# name in the workbook → (assumption key, label, number format), in three panels side by side
+INPUT_PANELS: list[tuple[str, list[tuple[str, str, str, str]]]] = [
+    (
+        "Operations",
+        [
+            ("Revenue_LTM", "revenue", "Revenue, last twelve months", NUM),
+            ("EBIT_LTM", "operating_income", "Operating income, as reported", NUM),
+            ("Leases", "leases", "Lease liability, in debt", NUM),
+            ("Lease_Adjust", "lease_adjustment", "Add lease interest back (1 = yes)", "0"),
+            ("Capital_LTM", "invested_capital", "Invested capital", NUM),
+            ("Growth_Y1", "growth_next_year", "Revenue growth, year 1", PCT),
+            ("Growth_Y2to5", "growth_years_2_5", "Revenue growth, years 2-5", PCT),
+            ("Margin_Target", "target_margin", "Target operating margin", PCT),
+            ("Margin_Year", "margin_convergence_year", "Year the target is reached", "0"),
+            ("SalesCap_Y1to5", "sales_to_capital_1_5", "Sales-to-capital, years 1-5", NUM2),
+            ("SalesCap_Y6to10", "sales_to_capital_6_10", "Sales-to-capital, years 6-10", NUM2),
+            ("Tax_Effective", "effective_tax", "Effective tax rate", PCT),
+            ("Tax_Marginal", "marginal_tax", "Marginal tax rate", PCT),
+            ("NOL_Start", "nol", "Losses carried forward", NUM),
+        ],
+    ),
+    (
+        "Cost of capital and stable growth",
+        [
+            ("Riskfree", "risk_free", "Risk-free rate", PCT),
+            ("ERP_Mature", "equity_risk_premium", "Mature equity risk premium", PCT),
+            ("ERP_Country", "country_risk_premium", "Country risk premium", PCT),
+            ("Beta_Unlevered", "unlevered_beta", "Unlevered beta (industry)", NUM2),
+            ("Kd_PreTax", "pre_tax_cost_of_debt", "Pre-tax cost of debt", PCT),
+            ("Wacc_Stable", "wacc_terminal", "Cost of capital after year 10", PCT),
+            ("Growth_Stable", "terminal_growth", "Growth after year 10", PCT),
+            ("ROIC_Stable", "terminal_roic", "Return on new capital after year 10", PCT),
+            ("Fail_Prob", "probability_of_failure", "Probability of failure", PCT),
+            ("Fail_Proceeds", "distress_proceeds", "Proceeds in failure, share of value", PCT),
+            ("Mid_Year", "mid_year", "Mid-year discounting (1 = yes)", "0"),
+        ],
+    ),
+    (
+        "From operating value to the share",
+        [
+            ("Debt", "debt", "Debt, including leases", NUM),
+            ("Cash", "cash", "Cash and short-term investments", NUM),
+            ("NonOperating", "non_operating_assets", "Non-operating assets", NUM),
+            ("Minority", "minority_interest", "Minority interests", NUM),
+            ("Options", "options_value", "Employee options", NUM),
+            ("Shares", "shares", "Shares outstanding", NUM),
+            ("Price", "price", "Share price", NUM2),
+        ],
+    ),
 ]
+INPUTS = [row for _, rows in INPUT_PANELS for row in rows]
+
+
+def _note(cell: Any, text: str) -> None:
+    """The source note of an input, shown when the cell is pointed at."""
+    c = Comment(text, "EquiVal")
+    c.width, c.height = 320, 90
+    cell.comment = c
 
 
 def _name(wb: Workbook, name: str, ref: str) -> None:
@@ -105,26 +129,26 @@ def _inputs(wb: Workbook, case: Case) -> None:
     s = case.snapshot
     ws["A1"], ws["A1"].font = f"{s.name} ({s.ticker})", TITLE
     ws["A2"] = (
-        f"Figures in {s.financial_currency} · statements to {s.as_of} · {case.industry} · blue = input, black = formula"
+        f"Statements to {s.as_of} · {case.industry} · blue = input, black = formula · point at a value for its source"
     )
     ws["A2"].font = NOTE
-    for col, text in zip("ABCD", ("Input", "Value", "Source", "Note"), strict=True):
-        c = ws[f"{col}4"]
-        c.value, c.font, c.fill, c.border = text, H, HEAD_FILL, THIN
-    row = 5
-    for name, key, label, fmt in INPUTS:
-        sourced = case.assumptions[key]
-        ws.cell(row, 1, label).font = CALC
-        cell = ws.cell(row, 2, sourced.value)
-        cell.font, cell.number_format = INPUT, fmt
-        ws.cell(row, 3, str(sourced.source)).font = NOTE
-        note = ws.cell(row, 4, sourced.note)
-        note.font = NOTE
-        note.data_type = "s"  # a note such as "= risk-free rate" is text, not a formula
-        _name(wb, name, f"Inputs!$B${row}")
-        row += 1
-    _widths(ws, {"A": 40, "B": 18, "C": 12, "D": 110})
-    ws.freeze_panes = "A5"
+    for p, (title, rows) in enumerate(INPUT_PANELS):
+        c0 = 1 + 4 * p
+        head = ws.cell(4, c0, title)
+        head.font = H
+        for j, text in enumerate(("Input", "Value", "Source")):
+            c = ws.cell(5, c0 + j, text)
+            c.font, c.fill, c.border = H, HEAD_FILL, THIN
+        for i, (name, key, label, fmt) in enumerate(rows, start=6):
+            sourced = case.assumptions[key]
+            ws.cell(i, c0, label).font = CALC
+            cell = ws.cell(i, c0 + 1, sourced.value)
+            cell.font, cell.number_format = INPUT, fmt
+            _note(cell, sourced.note)
+            ws.cell(i, c0 + 2, str(sourced.source)).font = NOTE
+            _name(wb, name, f"Inputs!${get_column_letter(c0 + 1)}${i}")
+    _widths(ws, {"A": 36, "B": 16, "C": 11, "D": 3, "E": 36, "F": 14, "G": 11, "H": 3, "I": 36, "J": 16, "K": 11})
+    ws.freeze_panes = "A6"
 
 
 def _wacc(wb: Workbook) -> None:
@@ -284,7 +308,7 @@ def _dcf(wb: Workbook) -> None:
     ws.freeze_panes = "B4"
 
 
-def _valuation(wb: Workbook) -> None:
+def _valuation(wb: Workbook, sensitivity: dict[str, Any] | None, price: float | None) -> None:
     ws = wb.create_sheet("Valuation")
     ws["A1"], ws["A1"].font = "From operating value to value per share", TITLE
     rows: list[tuple[str, str, str, str | None]] = [
@@ -322,22 +346,55 @@ def _valuation(wb: Workbook) -> None:
         c.font = KEY if name in ("ValuePerShare", "Upside_Pct") else CALC
         if name:
             _name(wb, name, f"Valuation!$B${i}")
-    _widths(ws, {"A": 44, "B": 20})
+    _widths(ws, {"A": 44, "B": 20, "C": 4})
+    if not sensitivity:
+        return
+    # The two-way sensitivity, next to the value it moves. Green above today's price, red below.
+    xs, ys = list(sensitivity["x_values"]), list(sensitivity["y_values"])
+    xl, yl = _axis_label(sensitivity["x"]), _axis_label(sensitivity["y"])
+    ws.cell(2, 4, f"Value per share by {yl.lower()} (rows) and {xl.lower()} (columns)").font = H
+    ws.cell(3, 4, "Computed by EquiVal for the inputs as exported; this grid does not recalculate.").font = NOTE
+    corner = ws.cell(5, 4, f"{yl} \\ {xl}")
+    corner.font, corner.fill = H, HEAD_FILL
+    for j, x in enumerate(xs, start=5):
+        c = ws.cell(5, j, x)
+        c.font, c.fill, c.number_format = H, HEAD_FILL, _axis_fmt(sensitivity["x"])
+    for i, (y, row) in enumerate(zip(ys, sensitivity["values"], strict=True), start=6):
+        c = ws.cell(i, 4, y)
+        c.font, c.fill, c.number_format = H, HEAD_FILL, _axis_fmt(sensitivity["y"])
+        for j, v in enumerate(row, start=5):
+            ws.cell(i, j, v).number_format = NUM2
+    last = get_column_letter(4 + len(xs))
+    area = f"E6:{last}{5 + len(ys)}"
+    if price:
+        ws.conditional_formatting.add(area, _diverging(price))
+    _widths(ws, {"D": 26, **{get_column_letter(c): 11 for c in range(5, 5 + len(xs))}})
 
 
-def _static(wb: Workbook, title: str, note: str, table: list[list[Any]], fmt: str) -> None:
-    ws = wb.create_sheet(title)
-    ws["A1"], ws["A1"].font = title, TITLE
-    ws["A2"], ws["A2"].font = note, NOTE
-    for i, row in enumerate(table, start=4):
-        for j, v in enumerate(row, start=1):
-            c = ws.cell(i, j, v)
-            if i == 4 or j == 1:
-                c.font, c.fill = H, HEAD_FILL
-            else:
-                c.number_format = fmt
-    widths: dict[str, float] = {get_column_letter(j): 14.0 for j in range(2, 12)}
-    _widths(ws, {**widths, "A": 22.0})
+AXIS_LABELS = {
+    "wacc": "Cost of capital",
+    "terminal_growth": "Growth after year 10",
+    "growth": "Revenue growth, years 2-5",
+    "target_margin": "Target margin",
+    "sales_to_capital_1_5": "Sales-to-capital",
+}
+
+
+def _axis_label(key: str) -> str:
+    return AXIS_LABELS.get(key, key.replace("_", " ").capitalize())
+
+
+def _axis_fmt(key: str) -> str:
+    return NUM2 if "sales" in key or "beta" in key else PCT
+
+
+def _diverging(mid: float) -> ColorScaleRule:
+    """Red below `mid`, white at it, green above: the same reading as the web app's heat maps."""
+    return ColorScaleRule(
+        start_type="min", start_color="F4C7C3",
+        mid_type="num", mid_value=mid, mid_color="FFFFFF",
+        end_type="max", end_color="B7E1CD",
+    )  # fmt: skip
 
 
 STORY_ROWS = [
@@ -386,68 +443,97 @@ LBO_INPUTS: list[tuple[str, str, str, str]] = [
     ("LBO_Exit", "exit_multiple", "Exit EV / EBITDA", MULT),
     ("LBO_SeniorX", "senior_multiple", "Senior debt / EBITDA", MULT),
     ("LBO_SeniorRate", "senior_rate", "Senior interest rate", PCT),
-    ("LBO_SeniorAmort", "senior_amortisation", "Senior debt repaid each year, share of the original", PCT),
+    ("LBO_SeniorAmort", "senior_amortisation", "Senior repaid a year, share of original", PCT),
     ("LBO_SubX", "sub_multiple", "Subordinated debt / EBITDA", MULT),
     ("LBO_SubRate", "sub_rate", "Subordinated interest rate", PCT),
-    ("LBO_Fees", "fees_pct", "Transaction fees, share of enterprise value", PCT),
-    ("LBO_Sweep", "cash_sweep", "Excess cash used to repay senior debt early", PCT),
-    ("LBO_DA", "da_pct_revenue", "Depreciation and amortisation, share of revenue", PCT),
-    ("LBO_Capex", "capex_pct_revenue", "Capital expenditure, share of revenue", PCT),
-    ("LBO_NWC", "nwc_pct_change_revenue", "Working capital tied up per unit of new revenue", PCT),
+    ("LBO_RevolverX", "revolver_multiple", "Revolver commitment / EBITDA", MULT),
+    ("LBO_RevolverRate", "revolver_rate", "Revolver interest rate", PCT),
+    ("LBO_Fees", "fees_pct", "Transaction fees, share of EV", PCT),
+    ("LBO_Sweep", "cash_sweep", "Excess cash swept to senior debt", PCT),
+    ("LBO_DA", "da_pct_revenue", "D&A, share of revenue", PCT),
+    ("LBO_Capex", "capex_pct_revenue", "Capex, share of revenue", PCT),
+    ("LBO_NWC", "nwc_pct_change_revenue", "Working capital per unit of new revenue", PCT),
     ("LBO_MaxLev", "max_leverage", "Covenant: net debt / EBITDA at most", MULT),
-    ("LBO_MinDSCR", "min_dscr", "Covenant: debt service coverage at least", MULT),
+    ("LBO_MinDSCR", "min_dscr", "Covenant: debt service cover at least", MULT),
 ]
 LBO_ROWS = [
-    "Year", "Revenue", "Operating income", "Depreciation and amortisation", "EBITDA",
-    "Senior interest", "Subordinated interest", "Taxes", "Capital expenditure",
+    "Revenue", "Operating income", "Depreciation and amortisation", "EBITDA",
+    "Senior interest", "Subordinated interest", "Revolver interest", "Taxes", "Capital expenditure",
     "Change in working capital", "Free cash flow after interest", "Mandatory repayment",
-    "Cash sweep", "Senior debt, end", "Subordinated debt, end", "Cash, end",
-    "Net debt / EBITDA", "Cash available for debt service", "Debt service",
+    "Cash before revolver and sweep", "Revolver drawn", "Revolver repaid", "Cash sweep",
+    "Senior debt, end", "Subordinated debt, end", "Revolver, end", "Cash, end",
+    "Net debt / annualised EBITDA", "Cash available for debt service", "Debt service",
     "Debt service coverage", "Covenant: leverage", "Covenant: debt service",
 ]  # fmt: skip
+STORY_LINES = [
+    ("Revenue growth, year 1", "growth_next_year", PCT),
+    ("Revenue growth, years 2-5", "growth_years_2_5", PCT),
+    ("Target operating margin", "target_margin", PCT),
+    ("IRR", "irr", PCT),
+    ("Multiple of money", "moic", MULT),
+    ("Peak revolver drawn", "peak_revolver", NUM),
+    ("Covenant breaches", "breaches", "0"),
+    ("First breach", "first_breach", "@"),
+]
 
 
-def _lbo(wb: Workbook, inp: LBOInputs, a: dict[str, Sourced]) -> None:
+def _panel_head(ws: Worksheet, row: int, col: int, title: str) -> None:
+    ws.cell(row, col, title).font = H
+
+
+def _lbo(wb: Workbook, inp: LBOInputs, a: dict[str, Sourced], stories: dict[str, Any] | None) -> None:
+    """The buyout on one screen: inputs, sources and uses, returns and stories side by side on
+    top, the debt schedule period by period underneath."""
     ws = wb.create_sheet("LBO")
+    P = max(1, inp.periods_per_year)
+    n = min(inp.years, YEARS)
     ws["A1"], ws["A1"].font = "Leveraged buyout", TITLE
+    every = "quarter" if P == 4 else "year"
     ws["A2"] = (
-        f"Same operating case as the DCF sheet, held {inp.years} years. Interest on opening balances, so "
-        "no circular reference. Blue = input, black = formula; change any input and everything below follows."
+        f"Same operating case as the DCF sheet, held {n} years, run every {every}. Interest on opening "
+        "balances, so no circular reference. Blue = input; change one and everything follows."
     )
     ws["A2"].font = NOTE
-    for col, text in zip("ABCD", ("Input", "Value", "Source", "Note"), strict=True):
-        c = ws[f"{col}4"]
-        c.value, c.font, c.fill, c.border = text, H, HEAD_FILL, THIN
-    row = 5
-    rows_in = [(n, a[k].value, str(a[k].source), a[k].note, label, fmt) for n, k, label, fmt in LBO_INPUTS]
+
+    # Panel 1, columns A-C: inputs.
+    _panel_head(ws, 4, 1, "Assumptions")
+    for j, text in enumerate(("Input", "Value", "Source")):
+        c = ws.cell(5, 1 + j, text)
+        c.font, c.fill, c.border = H, HEAD_FILL, THIN
+    rows_in = [(n_, a[k].value, str(a[k].source), a[k].note, label, fmt) for n_, k, label, fmt in LBO_INPUTS]
     rows_in.append(
         ("LBO_MinCash", inp.min_cash, "default", "no cash kept on the balance sheet at close", "Minimum cash", NUM)
     )
+    r = 6
     for name, value, source, note, label, fmt in rows_in:
-        ws.cell(row, 1, label).font = CALC
-        cell = ws.cell(row, 2, value)
+        ws.cell(r, 1, label).font = CALC
+        cell = ws.cell(r, 2, value)
         cell.font, cell.number_format = INPUT, fmt
-        ws.cell(row, 3, source).font = NOTE
-        n = ws.cell(row, 4, note)
-        n.font, n.data_type = NOTE, "s"
-        _name(wb, name, f"LBO!$B${row}")
-        row += 1
+        _note(cell, note)
+        ws.cell(r, 3, source).font = NOTE
+        _name(wb, name, f"LBO!$B${r}")
+        r += 1
+    ws.cell(r, 1, "Periods a year (fixed at export)").font = CALC
+    ws.cell(r, 2, P).font = CALC
 
-    def block(title: str, start: int, items: list[tuple[str, str, str, str | None]]) -> int:
-        ws.cell(start, 1, title).font = H
-        for i, (label, formula, fmt, name) in enumerate(items, start=start + 1):
-            ws.cell(i, 1, label).font = CALC
-            c = ws.cell(i, 2, formula)
+    def panel(col: int, top: int, title: str, items: list[tuple[str, str, str, str | None]]) -> int:
+        _panel_head(ws, top, col, title)
+        for i, (label, formula, fmt, name) in enumerate(items, start=top + 1):
+            ws.cell(i, col, label).font = H if label.startswith(("Total", "Sponsor")) else CALC
+            c = ws.cell(i, col + 1, formula)
             c.number_format = fmt
-            c.font = KEY if name in ("LBO_IRR", "LBO_MOIC") else H if label.startswith("Total") else CALC
+            c.font = KEY if name in ("LBO_IRR", "LBO_MOIC") else CALC
             if name:
-                _name(wb, name, f"LBO!$B${i}")
-        return start + len(items) + 2
+                _name(wb, name, f"LBO!${get_column_letter(col + 1)}${i}")
+            if label.startswith("Total"):
+                ws.cell(i, col).border = TOP
+                c.border = TOP
+        return top + len(items)
 
+    # Panel 2, columns E-F: sources and uses.
     oi0 = f"DCF!$B${R['Operating income']}"
-    row = block(
-        "Sources and uses",
-        row + 1,
+    panel(
+        5, 4, "Sources and uses",
         [
             ("EBITDA, last twelve months", f"={oi0}+Revenue_LTM*LBO_DA", NUM, "LBO_EBITDA0"),
             ("Purchase price (enterprise value)", "=LBO_Entry*LBO_EBITDA0", NUM, "LBO_EV"),
@@ -458,159 +544,229 @@ def _lbo(wb: Workbook, inp: LBOInputs, a: dict[str, Sourced]) -> None:
             ("Subordinated debt", "=LBO_SubX*LBO_EBITDA0", NUM, "LBO_Sub0"),
             ("Sponsor equity", "=LBO_EV+LBO_FeeAmt+LBO_MinCash-LBO_Senior0-LBO_Sub0", NUM, "LBO_Equity0"),
             ("Total sources", "=LBO_Senior0+LBO_Sub0+LBO_Equity0", NUM, None),
+            ("Revolver commitment, undrawn", "=LBO_RevolverX*LBO_EBITDA0", NUM, "LBO_RevolverCap"),
+            ("Opening net debt / EBITDA", "=(LBO_Senior0+LBO_Sub0-LBO_MinCash)/LBO_EBITDA0", MULT, None),
         ],
-    )
+    )  # fmt: skip
 
-    n = min(inp.years, YEARS)
-    top = row
-    head = ["", "Close"] + [f"Year {t}" for t in range(1, n + 1)]
+    # The schedule has its own sheet, one column per period; the panels here point into it.
+    sch = wb.create_sheet("Debt schedule")
+    SCH = "'Debt schedule'!"
+    top = 4
+    L = {label: i for i, label in enumerate(LBO_ROWS, start=top + 1)}
+    first, last = 3, 2 + n * P
+    col_last = get_column_letter(last)
+    exit_cols = f"{SCH}{get_column_letter(last - P + 1)}{L['EBITDA']}:{col_last}{L['EBITDA']}"
+
+    # Panel 3, columns H-I: exit, returns and where the gain comes from.
+    panel(
+        8, 4, "Exit and returns",
+        [
+            ("EBITDA, exit year", f"=SUM({exit_cols})", NUM, "LBO_ExitEBITDA"),
+            ("Exit enterprise value", "=LBO_ExitEBITDA*LBO_Exit", NUM, "LBO_ExitEV"),
+            (
+                "Net debt at exit",
+                f"={SCH}{col_last}{L['Senior debt, end']}+{SCH}{col_last}{L['Subordinated debt, end']}"
+                f"+{SCH}{col_last}{L['Revolver, end']}-{SCH}{col_last}{L['Cash, end']}",
+                NUM, "LBO_ExitNetDebt",
+            ),
+            ("Equity at exit", "=LBO_ExitEV-LBO_ExitNetDebt", NUM, "LBO_ExitEquity"),
+            ("Multiple of money", "=LBO_ExitEquity/LBO_Equity0", MULT, "LBO_MOIC"),
+            ("IRR", f'=IF(AND(LBO_Equity0>0,LBO_ExitEquity>0),(LBO_ExitEquity/LBO_Equity0)^(1/{n})-1,"n/a")', PCT, "LBO_IRR"),
+            ("Gain from EBITDA growth", "=(LBO_ExitEBITDA-LBO_EBITDA0)*LBO_Entry", NUM, "LBO_GainEBITDA"),
+            ("Gain from the change in multiple", "=(LBO_Exit-LBO_Entry)*LBO_ExitEBITDA", NUM, "LBO_GainMultiple"),
+            ("Gain from debt paid down", "=LBO_Senior0+LBO_Sub0-LBO_MinCash-LBO_ExitNetDebt", NUM, "LBO_GainDebt"),
+            ("Fees and other", "=LBO_ExitEquity-LBO_Equity0-LBO_GainEBITDA-LBO_GainMultiple-LBO_GainDebt", NUM, None),
+            ("Total equity gain", "=LBO_ExitEquity-LBO_Equity0", NUM, None),
+            ("Peak revolver drawn", f"=MAX({SCH}{get_column_letter(first)}{L['Revolver, end']}:{col_last}{L['Revolver, end']})", NUM, None),
+            (
+                "Covenant breaches",
+                f'=COUNTIF({SCH}{get_column_letter(first)}{L["Covenant: leverage"]}:{col_last}{L["Covenant: debt service"]},"Breach")',
+                "0", None,
+            ),
+        ],
+    )  # fmt: skip
+
+    # Panel 4, columns K-N: the same buyout on the three operating stories.
+    if stories:
+        _panel_head(ws, 4, 11, "Three operating stories")
+        for j, text in enumerate(("", "Bear", "Base", "Bull"), start=11):
+            c = ws.cell(5, j, text)
+            c.font, c.fill, c.border = H, HEAD_FILL, THIN
+        for i, (label, key, fmt) in enumerate(STORY_LINES, start=6):
+            ws.cell(i, 11, label).font = CALC
+            for j, name in enumerate(("bear", "base", "bull"), start=12):
+                st = stories[name]
+                v = st["drivers"][key] if key in st["drivers"] else st[key]
+                c = ws.cell(i, j, "–" if v is None else v)
+                c.number_format, c.font = fmt, H if key in ("irr", "moic") else CALC
+        note = ws.cell(6 + len(STORY_LINES), 11, "Same price and debt; only the operating case moves. Static values.")
+        note.font = NOTE
+
+    # Panel 5, columns K-P under the stories: IRR by entry and exit multiple, live and coloured.
+    # Neither multiple changes the operating case or the debt, so each cell only reprices the
+    # entry equity and the exit equity.
+    g = 17
+    _panel_head(ws, g, 11, "IRR by entry (rows) and exit (columns) multiple")
+    steps = (-2, -1, 0, 1, 2)
+    corner = ws.cell(g + 1, 11, "Entry \\ exit")
+    corner.font, corner.fill = H, HEAD_FILL
+    for j, d in enumerate(steps, start=12):
+        c = ws.cell(g + 1, j, f"=LBO_Exit{d:+d}" if d else "=LBO_Exit")
+        c.number_format, c.font, c.fill = MULT, H, HEAD_FILL
+    for i, d in enumerate(steps, start=g + 2):
+        c = ws.cell(i, 11, f"=LBO_Entry{d:+d}" if d else "=LBO_Entry")
+        c.number_format, c.font, c.fill = MULT, H, HEAD_FILL
+        for j in range(12, 12 + len(steps)):
+            e, x = f"$K{i}", f"{get_column_letter(j)}${g + 1}"
+            eq0 = f"({e}*LBO_EBITDA0*(1+LBO_Fees)+LBO_MinCash-LBO_Senior0-LBO_Sub0)"
+            eq1 = f"({x}*LBO_ExitEBITDA-LBO_ExitNetDebt)"
+            cell = ws.cell(i, j, f'=IF(AND({eq0}>0,{eq1}>0),({eq1}/{eq0})^(1/{n})-1,"n/a")')
+            cell.number_format = PCT
+            cell.font = KEY if d == 0 and j == 14 else CALC
+    ws.conditional_formatting.add(f"L{g + 2}:P{g + 6}", _diverging(0.20))
+    ws.cell(g + 7, 11, "Shaded against a 20 % hurdle: green clears it, red falls short.").font = NOTE
+
+    # The schedule, one column per period.
+    head = ["", "Close"] + [period_label(i, P) for i in range(n * P)]
     for j, text in enumerate(head, start=1):
-        c = ws.cell(top, j, text)
+        c = sch.cell(top, j, text)
         c.font, c.fill, c.border = H, HEAD_FILL, THIN
         c.alignment = Alignment(horizontal="right" if j > 1 else "left")
-    L = {label: i for i, label in enumerate(LBO_ROWS, start=top + 1)}
-    for label, r in L.items():
-        ws.cell(r, 1, label).font = CALC
-    ws.cell(L["Year"], 2, 0)
-    ws.cell(L["Revenue"], 2, "=Revenue_LTM")
-    ws.cell(L["Senior debt, end"], 2, "=LBO_Senior0")
-    ws.cell(L["Subordinated debt, end"], 2, "=LBO_Sub0")
-    ws.cell(L["Cash, end"], 2, "=LBO_MinCash")
-    for t in range(1, n + 1):
-        col, prev = get_column_letter(2 + t), get_column_letter(1 + t)
-        dcf = get_column_letter(2 + t)  # the DCF sheet has year t in the same column
+    sch["A1"], sch["A1"].font = f"Debt schedule, every {every}", TITLE
+    sch["A2"] = "Formulas on the LBO sheet's assumptions and the DCF sheet's operating case. Covenant breaches in red."
+    sch["A2"].font = NOTE
+    for label, row in L.items():
+        sch.cell(row, 1, label).font = CALC
+    sch.cell(L["Revenue"], 2, f"=Revenue_LTM/{P}")
+    sch.cell(L["Senior debt, end"], 2, "=LBO_Senior0")
+    sch.cell(L["Subordinated debt, end"], 2, "=LBO_Sub0")
+    sch.cell(L["Revolver, end"], 2, 0)
+    sch.cell(L["Cash, end"], 2, "=LBO_MinCash")
+    for k in range(n * P):
+        col, prev = get_column_letter(first + k), get_column_letter(first + k - 1)
+        dcf = get_column_letter(2 + k // P + 1)  # year t of the DCF sheet sits in column 2 + t
 
         def at(label: str, c: str = col) -> str:
             return f"{c}{L[label]}"
 
+        before = at("Cash before revolver and sweep")
         f = {
-            "Year": t,
-            "Revenue": f"=DCF!{dcf}{R['Revenue']}",
-            "Operating income": f"=DCF!{dcf}{R['Operating income']}",
+            "Revenue": f"=DCF!{dcf}{R['Revenue']}/{P}",
+            "Operating income": f"=DCF!{dcf}{R['Operating income']}/{P}",
             "Depreciation and amortisation": f"={at('Revenue')}*LBO_DA",
             "EBITDA": f"={at('Operating income')}+{at('Depreciation and amortisation')}",
-            "Senior interest": f"={at('Senior debt, end', prev)}*LBO_SeniorRate",
-            "Subordinated interest": f"={at('Subordinated debt, end', prev)}*LBO_SubRate",
-            "Taxes": f"=MAX({at('Operating income')}-{at('Senior interest')}-{at('Subordinated interest')},0)*Tax_Marginal",
-            "Capital expenditure": f"={at('Revenue')}*LBO_Capex",
-            "Change in working capital": f"=({at('Revenue')}-{at('Revenue', prev)})*LBO_NWC",
-            "Free cash flow after interest": (
-                f"={at('EBITDA')}-{at('Senior interest')}-{at('Subordinated interest')}-{at('Taxes')}"
-                f"-{at('Capital expenditure')}-{at('Change in working capital')}"
+            "Senior interest": f"={at('Senior debt, end', prev)}*LBO_SeniorRate/{P}",
+            "Subordinated interest": f"={at('Subordinated debt, end', prev)}*LBO_SubRate/{P}",
+            "Revolver interest": f"={at('Revolver, end', prev)}*LBO_RevolverRate/{P}",
+            "Taxes": (
+                f"=MAX({at('Operating income')}-{at('Senior interest')}-{at('Subordinated interest')}"
+                f"-{at('Revolver interest')},0)*Tax_Marginal"
             ),
-            "Mandatory repayment": f"=MIN(LBO_Senior0*LBO_SeniorAmort,{at('Senior debt, end', prev)})",
+            "Capital expenditure": f"={at('Revenue')}*LBO_Capex",
+            # The year's working capital build, spread evenly over its periods.
+            "Change in working capital": (
+                f"=(DCF!{dcf}{R['Revenue']}-DCF!{get_column_letter(1 + k // P + 1)}{R['Revenue']})*LBO_NWC/{P}"
+            ),
+            "Free cash flow after interest": (
+                f"={at('EBITDA')}-{at('Senior interest')}-{at('Subordinated interest')}-{at('Revolver interest')}"
+                f"-{at('Taxes')}-{at('Capital expenditure')}-{at('Change in working capital')}"
+            ),
+            "Mandatory repayment": f"=MIN(LBO_Senior0*LBO_SeniorAmort/{P},{at('Senior debt, end', prev)})",
+            "Cash before revolver and sweep": (
+                f"={at('Cash, end', prev)}+{at('Free cash flow after interest')}-{at('Mandatory repayment')}"
+            ),
+            "Revolver drawn": (
+                f"=IF({before}<LBO_MinCash,MIN(LBO_MinCash-{before},LBO_RevolverCap-{at('Revolver, end', prev)}),0)"
+            ),
+            "Revolver repaid": f"=IF({before}>LBO_MinCash,MIN({before}-LBO_MinCash,{at('Revolver, end', prev)}),0)",
             "Cash sweep": (
-                f"=MIN(MAX({at('Cash, end', prev)}+{at('Free cash flow after interest')}-{at('Mandatory repayment')}"
-                f"-LBO_MinCash,0)*LBO_Sweep,{at('Senior debt, end', prev)}-{at('Mandatory repayment')})"
+                f"=MIN(MAX({before}+{at('Revolver drawn')}-{at('Revolver repaid')}-LBO_MinCash,0)*LBO_Sweep,"
+                f"{at('Senior debt, end', prev)}-{at('Mandatory repayment')})"
             ),
             "Senior debt, end": f"={at('Senior debt, end', prev)}-{at('Mandatory repayment')}-{at('Cash sweep')}",
             "Subordinated debt, end": f"={at('Subordinated debt, end', prev)}",
-            "Cash, end": (
-                f"={at('Cash, end', prev)}+{at('Free cash flow after interest')}-{at('Mandatory repayment')}-{at('Cash sweep')}"
-            ),
-            "Net debt / EBITDA": (
-                f"=IF({at('EBITDA')}>0,({at('Senior debt, end')}+{at('Subordinated debt, end')}-{at('Cash, end')})"
-                f'/{at("EBITDA")},"n/a")'
+            "Revolver, end": f"={at('Revolver, end', prev)}+{at('Revolver drawn')}-{at('Revolver repaid')}",
+            "Cash, end": f"={before}+{at('Revolver drawn')}-{at('Revolver repaid')}-{at('Cash sweep')}",
+            "Net debt / annualised EBITDA": (
+                f"=IF({at('EBITDA')}>0,({at('Senior debt, end')}+{at('Subordinated debt, end')}"
+                f'+{at("Revolver, end")}-{at("Cash, end")})/({at("EBITDA")}*{P}),"n/a")'
             ),
             "Cash available for debt service": (
                 f"={at('EBITDA')}-{at('Taxes')}-{at('Capital expenditure')}-{at('Change in working capital')}"
             ),
-            "Debt service": f"={at('Senior interest')}+{at('Subordinated interest')}+{at('Mandatory repayment')}",
+            "Debt service": (
+                f"={at('Senior interest')}+{at('Subordinated interest')}+{at('Revolver interest')}"
+                f"+{at('Mandatory repayment')}"
+            ),
             "Debt service coverage": (
                 f'=IF({at("Debt service")}>0,{at("Cash available for debt service")}/{at("Debt service")},"n/a")'
             ),
             "Covenant: leverage": (
-                f'=IF(AND(ISNUMBER({at("Net debt / EBITDA")}),{at("Net debt / EBITDA")}<=LBO_MaxLev),"OK","Breach")'
+                f"=IF(AND(ISNUMBER({at('Net debt / annualised EBITDA')}),"
+                f'{at("Net debt / annualised EBITDA")}<=LBO_MaxLev),"OK","Breach")'
             ),
             "Covenant: debt service": (
                 f'=IF({at("Debt service")}>0,IF({at("Debt service coverage")}>=LBO_MinDSCR,"OK","Breach"),"OK")'
             ),
         }
         for label, formula in f.items():
-            ws.cell(L[label], 2 + t, formula)
-    mult_rows = {"Net debt / EBITDA", "Debt service coverage"}
-    for label, r in L.items():
-        for c in range(2, 3 + n):
-            cell = ws.cell(r, c)
-            if cell.font != KEY:
-                cell.font = CALC
-            cell.number_format = MULT if label in mult_rows else "0" if label == "Year" else NUM
+            sch.cell(L[label], first + k, formula)
+    mult_rows = {"Net debt / annualised EBITDA", "Debt service coverage"}
+    for label, row in L.items():
+        for c in range(2, last + 1):
+            cell = sch.cell(row, c)
+            cell.font = CALC
+            cell.number_format = MULT if label in mult_rows else NUM
             if label.startswith("Covenant"):
                 cell.alignment = Alignment(horizontal="right")
+    for label in ("Free cash flow after interest", "Cash, end"):
+        for c in range(1, last + 1):
+            sch.cell(L[label], c).font = H
+            sch.cell(L[label], c).border = TOP
     breach = CellIsRule(operator="equal", formula=['"Breach"'], font=Font(bold=True, color="B42318"))
     for label in ("Covenant: leverage", "Covenant: debt service"):
-        ws.conditional_formatting.add(f"C{L[label]}:{get_column_letter(2 + n)}{L[label]}", breach)
-    for c in range(1, 3 + n):
-        ws.cell(L["Free cash flow after interest"], c).font = H
-        ws.cell(L["Free cash flow after interest"], c).border = TOP
+        sch.conditional_formatting.add(f"C{L[label]}:{col_last}{L[label]}", breach)
 
-    last = get_column_letter(2 + n)
-    row = block(
-        "Exit and returns",
-        L[LBO_ROWS[-1]] + 2,
-        [
-            ("EBITDA in the exit year", f"={last}{L['EBITDA']}", NUM, "LBO_ExitEBITDA"),
-            ("Exit enterprise value", "=LBO_ExitEBITDA*LBO_Exit", NUM, "LBO_ExitEV"),
-            (
-                "Net debt at exit",
-                f"={last}{L['Senior debt, end']}+{last}{L['Subordinated debt, end']}-{last}{L['Cash, end']}",
-                NUM,
-                "LBO_ExitNetDebt",
-            ),
-            ("Equity at exit", "=LBO_ExitEV-LBO_ExitNetDebt", NUM, "LBO_ExitEquity"),
-            ("Multiple of money", "=LBO_ExitEquity/LBO_Equity0", MULT, "LBO_MOIC"),
-            (
-                "IRR",
-                f'=IF(AND(LBO_Equity0>0,LBO_ExitEquity>0),(LBO_ExitEquity/LBO_Equity0)^(1/{n})-1,"n/a")',
-                PCT,
-                "LBO_IRR",
-            ),
-            ("Gain from EBITDA growth", "=(LBO_ExitEBITDA-LBO_EBITDA0)*LBO_Entry", NUM, "LBO_GainEBITDA"),
-            ("Gain from the change in multiple", "=(LBO_Exit-LBO_Entry)*LBO_ExitEBITDA", NUM, "LBO_GainMultiple"),
-            ("Gain from debt paid down", "=LBO_Senior0+LBO_Sub0-LBO_MinCash-LBO_ExitNetDebt", NUM, "LBO_GainDebt"),
-            (
-                "Fees and other",
-                "=LBO_ExitEquity-LBO_Equity0-LBO_GainEBITDA-LBO_GainMultiple-LBO_GainDebt",
-                NUM,
-                None,
-            ),
-            ("Total equity gain", "=LBO_ExitEquity-LBO_Equity0", NUM, None),
-        ],
-    )
-
-    # IRR by entry and exit multiple. The operating case and the debt do not depend on either
-    # multiple, so each cell only reprices the entry equity and the exit equity: still a formula.
-    ws.cell(row, 1, "IRR by entry multiple (rows) and exit multiple (columns)").font = H
-    steps = (-2, -1, 0, 1, 2)
-    hr = row + 1
-    ws.cell(hr, 1, "Entry \\ exit").font = H
-    for j, d in enumerate(steps, start=2):
-        c = ws.cell(hr, j, f"=LBO_Exit{d:+d}" if d else "=LBO_Exit")
-        c.number_format, c.font, c.fill = MULT, H, HEAD_FILL
-    for i, d in enumerate(steps, start=hr + 1):
-        c = ws.cell(i, 1, f"=LBO_Entry{d:+d}" if d else "=LBO_Entry")
-        c.number_format, c.font, c.fill = MULT, H, HEAD_FILL
-        for j in range(2, 2 + len(steps)):
-            e, x = f"$A{i}", f"{get_column_letter(j)}${hr}"
-            eq0 = f"({e}*LBO_EBITDA0*(1+LBO_Fees)+LBO_MinCash-LBO_Senior0-LBO_Sub0)"
-            eq1 = f"({x}*LBO_ExitEBITDA-LBO_ExitNetDebt)"
-            cell = ws.cell(i, j, f'=IF(AND({eq0}>0,{eq1}>0),({eq1}/{eq0})^(1/{n})-1,"n/a")')
-            cell.number_format = PCT
-            cell.font = KEY if d == 0 and j == 4 else CALC
+    _widths(sch, {"A": 34, **{get_column_letter(c): 12 for c in range(2, last + 1)}})
+    sch.freeze_panes = f"C{top + 1}"
     _widths(
         ws,
         {
-            "A": 46,
-            "B": 16,
-            "C": 14,
-            "D": 14,
-            "E": 14,
-            "F": 14,
-            "G": 14,
-            **{get_column_letter(c): 14 for c in range(8, 13)},
+            "A": 40, "B": 13, "C": 10, "D": 3, "E": 34, "F": 14, "G": 3, "H": 34, "I": 14, "J": 3,
+            "K": 28, "L": 11, "M": 11, "N": 11, "O": 11, "P": 11,
         },
-    )
-    ws.column_dimensions["D"].width = 14
+    )  # fmt: skip
+
+
+# Number formats for money, by display unit. Values stay in units, so every formula is exact; only
+# what Excel shows changes (a trailing comma divides the display by 1,000).
+SCALES = {
+    "units": ("", NUM),
+    "thousands": ("thousands", '#,##0,;(#,##0,);"–"'),
+    "millions": ("millions", '#,##0.0,,;(#,##0.0,,);"–"'),
+}
+
+
+def pick_scale(case: Case, scale: str = "auto") -> str:
+    if scale in SCALES:
+        return scale
+    revenue = abs(case.assumptions["revenue"].value)
+    return "millions" if revenue >= 1e9 else "thousands" if revenue >= 1e6 else "units"
+
+
+def _rescale(wb: Workbook, case: Case, scale: str) -> None:
+    word, fmt = SCALES[scale]
+    cur = case.snapshot.financial_currency
+    unit = f"Amounts in {cur} {word}, shares in {word}" if word else f"Amounts in {cur}"
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for cell in row:
+                if cell.number_format == NUM:
+                    cell.number_format = fmt
+        a2 = ws["A2"]
+        a2.value = f"{unit}. {a2.value}" if a2.value else unit
+        a2.font = NOTE
 
 
 def workbook(
@@ -618,24 +774,20 @@ def workbook(
     sensitivity: dict[str, Any] | None = None,
     stories: dict[str, Any] | None = None,
     lbo_overrides: dict[str, float] | None = None,
+    story_overrides: dict[str, float] | None = None,
+    scale: str = "auto",
 ) -> bytes:
     wb = Workbook()
     _inputs(wb, case)
     _wacc(wb)
     _dcf(wb)
-    _valuation(wb)
+    _valuation(wb, sensitivity, case.assumptions["price"].value or None)
     lbo_inputs, lbo_assumptions = lbo_case(case, lbo_overrides)
-    _lbo(wb, lbo_inputs, lbo_assumptions)
-    if sensitivity:
-        header = [f"{sensitivity['y']} \\ {sensitivity['x']}", *list(sensitivity["x_values"])]
-        body = [[y, *row] for y, row in zip(sensitivity["y_values"], sensitivity["values"], strict=True)]
-        _static(
-            wb,
-            "Sensitivity",
-            "Value per share computed by EquiVal for the inputs as exported; this grid does not recalculate.",
-            [header, *body],
-            NUM2,
-        )
+    try:
+        lbo_story = lbo_stories(case, lbo_overrides, story_overrides)
+    except Exception:  # a story the model cannot run leaves the panel out, not the export
+        lbo_story = None
+    _lbo(wb, lbo_inputs, lbo_assumptions, lbo_story)
     if stories:
         _stories(wb, stories)
     # Cost of capital years 1-5 follows the inputs unless the user fixed it in EquiVal.
@@ -644,6 +796,7 @@ def workbook(
         ws["B11"] = case.assumptions["wacc_initial"].value
         ws["B11"].font = INPUT
         ws["C11"], ws["C11"].font = "set by user in EquiVal", NOTE
+    _rescale(wb, case, pick_scale(case, scale))
     wb.active = wb.sheetnames.index("Valuation")
     buf = io.BytesIO()
     wb.save(buf)

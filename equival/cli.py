@@ -17,6 +17,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("ticker")
     e.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     e.add_argument("--lbo", action="append", default=[], metavar="KEY=VALUE", help="override an LBO assumption")
+    e.add_argument(
+        "--scale", choices=["auto", "units", "thousands", "millions"], default="auto", help="how amounts are shown"
+    )
     e.add_argument("-o", "--output", type=Path)
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--port", type=int, default=8000)
@@ -43,7 +46,23 @@ def main(argv: list[str] | None = None) -> int:
 
         out = args.output or Path(f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx")
         lbo = {k.strip(): float(v) for k, _, v in (item.partition("=") for item in args.lbo)}
-        out.write_bytes(workbook(case, stories=scenarios(case, overrides), lbo_overrides=lbo))
+        from equival.api.main import _default_axis
+        from equival.core import analysis
+
+        sens = analysis.sensitivity(
+            case.drivers, case.bridge,
+            "wacc", _default_axis(case, "wacc"), "terminal_growth", _default_axis(case, "terminal_growth"),
+        )  # fmt: skip
+        out.write_bytes(
+            workbook(
+                case,
+                sens,
+                scenarios(case, overrides),
+                lbo_overrides=lbo,
+                story_overrides=overrides,
+                scale=args.scale,
+            )
+        )
         print(out)
         return 0
 

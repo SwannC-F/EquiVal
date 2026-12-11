@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from equival.build import Case, build, lbo_case, scenarios
+from equival.build import Case, build, lbo_case, lbo_stories, scenarios
 from equival.core import analysis, comps, lbo
 from equival.core.dcf import ModelError
 from equival.core.history import track_record
@@ -209,6 +209,7 @@ def run_lbo(req: LBORequest) -> JSONResponse:
                 "result": result.to_dict(),
                 "grid": grid,
                 "ltm_ebitda": inputs.ltm_ebitda,
+                "stories": guard(lbo_stories, case, req.lbo, req.overrides),
             }
         )
     )
@@ -269,15 +270,23 @@ def run_comps(req: CompsRequest) -> JSONResponse:
     return JSONResponse(clean(out))
 
 
+class ExportRequest(SensitivityRequest):
+    lbo: dict[str, float] = Field(default_factory=dict)
+    scale: str = "auto"  # how amounts are shown: auto, units, thousands or millions
+
+
 @app.post("/api/export")
-def export(req: SensitivityRequest) -> Response:
+def export(req: ExportRequest) -> Response:
     case = load(req)
     sens = guard(
         analysis.sensitivity, case.drivers, case.bridge,
         req.x, req.x_values or _default_axis(case, req.x),
         req.y, req.y_values or _default_axis(case, req.y),
     )  # fmt: skip
-    data = workbook(case, sens, guard(scenarios, case, req.overrides))
+    data = workbook(
+        case, sens, guard(scenarios, case, req.overrides),
+        lbo_overrides=req.lbo, story_overrides=req.overrides, scale=req.scale,
+    )  # fmt: skip
     name = f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx"
     return Response(
         data,

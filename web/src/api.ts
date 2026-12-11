@@ -140,6 +140,16 @@ export interface MonteCarlo {
   histogram: { edges: number[]; counts: number[] }
 }
 
+export interface LBOStory {
+  irr: number | null
+  moic: number | null
+  exit_ebitda: number
+  peak_revolver: number
+  breaches: number
+  first_breach: string | null
+  drivers: Record<string, number>
+}
+
 export interface LBOResponse {
   assumptions: Record<string, Sourced>
   ltm_ebitda: number
@@ -151,8 +161,14 @@ export interface LBOResponse {
     irr: number | null
     moic: number | null
     checks: string[]
-    covenants: { max_leverage: number; min_dscr: number; breaches: { year: number; covenant: 'leverage' | 'dscr'; value: number; limit: number }[] }
+    covenants: {
+      max_leverage: number
+      min_dscr: number
+      tested: string
+      breaches: { period: string; year: number; covenant: 'leverage' | 'dscr'; value: number; limit: number }[]
+    }
   }
+  stories: Record<'bear' | 'base' | 'bull', LBOStory>
   grid: { entry: number[]; exit: number[]; irr: (number | null)[][] }
 }
 
@@ -214,11 +230,11 @@ export const api = {
   lbo: (r: CaseRequest & { lbo: Record<string, number> }, s?: AbortSignal) => post<LBOResponse>('lbo', r, s),
   comps: (r: CaseRequest & { peers: string[] | null }, s?: AbortSignal) => post<CompsResponse>('comps', r, s),
   reference: async (): Promise<Reference> => (await fetch('/api/reference')).json(),
-  async exportXlsx(r: CaseRequest): Promise<{ blob: Blob; name: string }> {
+  async exportXlsx(r: CaseRequest, scale = 'auto'): Promise<{ blob: Blob; name: string }> {
     const res = await fetch('/api/export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(r),
+      body: JSON.stringify({ ...r, scale }),
     })
     if (!res.ok) throw new Error(`Export failed: ${res.status}`)
     const cd = res.headers.get('Content-Disposition') ?? ''

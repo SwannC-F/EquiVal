@@ -14,6 +14,7 @@ from typing import Any
 from equival.core.dcf import Bridge, Drivers, ModelError, Valuation, engine, to_arrays, value
 from equival.core.history import track_record
 from equival.core.lbo import LBOInputs
+from equival.core.lbo import run as lbo_run
 from equival.core.provenance import Source, Sourced
 from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference
 from equival.data.industries import FINANCIALS, match, region
@@ -549,6 +550,17 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
         "min_dscr",
         Sourced(1.0, Source.DEFAULT, "1.0x: cash available just covers interest and scheduled repayment"),
     )
+    setv(
+        "revolver_multiple",
+        Sourced(1.0, Source.DEFAULT, "convention: a revolving credit facility of 1.0x EBITDA, undrawn at close"),
+    )
+    setv("revolver_rate", Sourced(rf + 0.03, Source.DEFAULT, "convention: risk-free + 3 % margin"))
+    periods = int(
+        setv(
+            "periods_per_year",
+            Sourced(4.0, Source.DEFAULT, "quarterly: interest, repayments and covenant tests each quarter"),
+        )
+    )
 
     inputs = LBOInputs(
         ltm_revenue=revenue,
@@ -571,8 +583,48 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
         years=max(1, min(years, 10)),
         max_leverage=a["max_leverage"].value,
         min_dscr=a["min_dscr"].value,
+        revolver_multiple=a["revolver_multiple"].value,
+        revolver_rate=a["revolver_rate"].value,
+        periods_per_year=4 if periods >= 4 else 1,
     )
     return inputs, a
+
+
+def lbo_stories(
+    case: Case, lbo_overrides: dict[str, float] | None = None, story_overrides: dict[str, float] | None = None
+) -> dict[str, Any]:
+    """The same buyout on the bear, base and bull operating stories.
+
+    The purchase price and the debt are sized on last year's EBITDA, so they do not move: only the
+    projected revenue and operating income change, each story taking its drivers' edges."""
+    inputs, _ = lbo_case(case, lbo_overrides)
+    edges = scenarios(case, story_overrides)["drivers"]
+    d = case.drivers
+    out: dict[str, Any] = {}
+    for name in ("bear", "base", "bull"):
+        if name == "base":
+            story_inputs = inputs
+        else:
+            story = {k: edges[k][name]["value"] for k in SCENARIO_DRIVERS}
+            story["sales_to_capital_6_10"] = (
+                d.sales_to_capital_6_10 * story["sales_to_capital_1_5"] / d.sales_to_capital_1_5
+            )
+            r = engine(to_arrays(replace(d, **story)))
+            story_inputs = replace(
+                inputs, revenue=[float(x) for x in r["revenue"][:, 0]], ebit=[float(x) for x in r["ebit"][:, 0]]
+            )
+        res = lbo_run(story_inputs)
+        out[name] = {
+            "irr": res.irr,
+            "moic": res.moic,
+            "exit_ebitda": res.exit["ebitda"],
+            "exit_equity": res.exit["equity"],
+            "peak_revolver": max(res.years["revolver_end"], default=0.0),
+            "breaches": len(res.covenants["breaches"]),
+            "first_breach": res.covenants["breaches"][0]["period"] if res.covenants["breaches"] else None,
+            "drivers": {k: edges[k][name]["value"] if name != "base" else edges[k]["base"] for k in SCENARIO_DRIVERS},
+        }
+    return out
 
 
 # --- scenarios ------------------------------------------------------------------------------------
