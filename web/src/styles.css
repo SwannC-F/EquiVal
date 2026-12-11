@@ -1,20 +1,30 @@
 :root {
-  --paper: #f5f6f3;
-  --sheet: #ffffff;
-  --ink: #16202a;
-  --ink-2: #47515e;
-  --ink-3: #7b8491;
-  --rule: #dcdfd9;
-  --rule-2: #eceee9;
-  --input: #2350d6; /* blue = typed by you, as in a banker's spreadsheet */
-  --input-wash: #e9eefc;
-  --gain: #0f7a55;
-  --loss: #b42339;
-  --band: #c9d3e8;
-  --band-2: #93a6cf;
+  /* See DESIGN.md: a dark panel for inputs, a bright stage for the result, mint for what you set. */
+  --canvas: #ffffff;
+  --stone: #f5f4f1;
+  --ink: #121212;
+  --ink-2: #5c5c5c;
+  --ink-3: #9a9a9a;
+  --rule: #e8e7e3;
+  --rule-2: #f0efeb;
+  --you: #0b7a4c;
+  --you-mark: #2fd18a;
+  --you-wash: #e3f8ee;
+  --gain: #138a52;
+  --gain-wash: #e6f5ec;
+  --loss: #c43c35;
+  --loss-wash: #fbeceb;
+  --band: #ecebe7;
+  --band-2: #cfccc5;
 
-  --sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --serif: 'IBM Plex Serif', Georgia, serif;
+  /* kept for the components that still read them */
+  --paper: var(--canvas);
+  --sheet: var(--canvas);
+  --input: var(--you);
+  --input-wash: var(--you-wash);
+
+  --sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  --serif: var(--sans);
 
   --s1: 4px;
   --s2: 8px;
@@ -42,7 +52,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 14px/1.5 var(--sans);
-  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-variant-numeric: tabular-nums lining-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -87,9 +97,15 @@ p {
   width: min(560px, 100%);
 }
 
+.start {
+  background:
+    linear-gradient(90deg, #17181a 0 8px, transparent 8px),
+    var(--canvas);
+}
+
 .start h1 {
-  font: 600 44px/1.1 var(--serif);
-  letter-spacing: -0.01em;
+  font: 700 46px/1.05 var(--sans);
+  letter-spacing: -0.035em;
 }
 
 .start .lede {
@@ -111,8 +127,8 @@ p {
   height: 48px;
   padding: 0 var(--s4);
   border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--sheet);
+  border-radius: 999px;
+  background: var(--stone);
   font-size: 18px;
   letter-spacing: 0.02em;
 }
@@ -127,11 +143,16 @@ p {
   height: 48px;
   padding: 0 var(--s5);
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--ink);
   color: #fff;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.btn:hover {
+  background: #2a2a2a;
 }
 
 .btn:disabled {
@@ -149,6 +170,10 @@ p {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--rule);
+}
+
+.btn.quiet:hover {
+  background: var(--stone);
 }
 
 .examples {
@@ -186,8 +211,20 @@ p {
 }
 
 .story {
-  border-right: 1px solid var(--rule);
-  background: var(--sheet);
+  --canvas: #17181a;
+  --stone: #1f2023;
+  --ink: #f1f1f1;
+  --ink-2: #a3a3a3;
+  --ink-3: #6e6e6e;
+  --rule: #2a2b2e;
+  --rule-2: #222326;
+  --you: #2fd18a;
+  --you-wash: rgba(47, 209, 138, 0.14);
+  --input: var(--you);
+  --input-wash: var(--you-wash);
+  background: var(--canvas);
+  color: var(--ink);
+  color-scheme: dark;
   height: 100vh;
   position: sticky;
   top: 0;
@@ -203,7 +240,9 @@ p {
 }
 
 .wordmark {
-  font: 600 15px var(--serif);
+  font: 700 17px var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
   border: 0;
   background: none;
   padding: 0;
@@ -250,7 +289,8 @@ p {
 
 .group h2 {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: 0.01em;
 }
 
 .group .question {
@@ -276,7 +316,7 @@ p {
   width: 112px;
   height: 28px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 8px;
   background: transparent;
   text-align: right;
   padding: 0 var(--s2);
@@ -285,18 +325,18 @@ p {
 }
 
 .cell:hover {
-  border-color: var(--rule);
+  background: var(--stone);
 }
 
 .cell:focus {
-  border-color: var(--input);
-  background: var(--input-wash);
+  border-color: var(--you-mark);
+  background: var(--you-wash);
   outline: none;
 }
 
 .cell.user {
-  color: var(--input);
-  font-weight: 500;
+  color: var(--you);
+  font-weight: 650;
 }
 
 .reset {
@@ -346,8 +386,9 @@ p {
   border: 1.5px dashed var(--ink-3);
 }
 .mark[data-s='user'] {
-  background: var(--input);
+  background: var(--you-mark);
   border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(47, 209, 138, 0.25);
 }
 
 .tip {
@@ -355,11 +396,12 @@ p {
   z-index: 20;
   max-width: 340px;
   padding: var(--s2) var(--s3);
-  background: var(--ink);
-  color: #eef0f2;
+  background: #17181a;
+  color: #e8e8e8;
   font-size: 12.5px;
   line-height: 1.45;
-  border-radius: 6px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #2a2b2e;
   pointer-events: none;
 }
 
@@ -371,11 +413,12 @@ p {
 .industry-select {
   width: 100%;
   margin-top: var(--s1);
-  height: 32px;
+  height: 34px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--sheet);
-  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--stone);
+  color: var(--ink);
+  padding: 0 var(--s3);
   font-size: 13px;
 }
 
@@ -394,7 +437,8 @@ p {
 }
 
 .company h1 {
-  font: 600 30px/1.15 var(--serif);
+  font: 700 28px/1.12 var(--sans);
+  letter-spacing: -0.02em;
 }
 
 .company .facts {
@@ -416,8 +460,8 @@ p {
 }
 
 .verdict .big {
-  font: 600 56px/1 var(--serif);
-  letter-spacing: -0.02em;
+  font: 700 60px/1 var(--sans);
+  letter-spacing: -0.04em;
 }
 
 .verdict .big small {
@@ -504,6 +548,10 @@ p {
   cursor: pointer;
 }
 
+.tabs button:hover {
+  color: var(--ink-2);
+}
+
 .tabs button[aria-selected='true'] {
   color: var(--ink);
   border-bottom-color: var(--ink);
@@ -517,7 +565,9 @@ p {
 }
 
 .section h3 {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .section .sub {
@@ -561,7 +611,7 @@ td:first-child {
   text-align: left;
   position: sticky;
   left: 0;
-  background: var(--paper);
+  background: var(--canvas);
 }
 
 thead th {
@@ -599,7 +649,7 @@ td .why {
 td.actual,
 th.actual {
   color: var(--ink-2);
-  background: var(--rule-2);
+  background: var(--stone);
 }
 
 td.actual.last,
@@ -609,7 +659,7 @@ th.actual.last {
 
 td.terminal,
 th.terminal {
-  background: var(--rule-2);
+  background: var(--stone);
 }
 
 .bridge {
@@ -681,7 +731,8 @@ th.terminal {
 }
 
 .implied-row .num {
-  font: 600 22px var(--serif);
+  font: 700 22px var(--sans);
+  letter-spacing: -0.02em;
 }
 
 .peer-input {
@@ -694,9 +745,9 @@ th.terminal {
   flex: 1;
   height: 34px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
-  padding: 0 var(--s3);
-  background: var(--sheet);
+  border-radius: 999px;
+  padding: 0 var(--s4);
+  background: var(--stone);
 }
 
 .loading {
@@ -717,7 +768,6 @@ th.terminal {
     position: static;
     height: auto;
     border-right: 0;
-    border-bottom: 1px solid var(--rule);
   }
   .results {
     padding: var(--s5);
@@ -764,4 +814,32 @@ table.stories td.edge .reset {
 
 table.stories td.base {
   font-weight: 600;
+}
+
+/* The gap to the market price, as a pill under the value. */
+.verdict .vs .gain,
+.verdict .vs .loss {
+  display: inline-block;
+  padding: 2px 10px;
+  margin-right: var(--s1);
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+.verdict .vs .gain {
+  background: var(--gain-wash);
+}
+
+.verdict .vs .loss {
+  background: var(--loss-wash);
+}
+
+/* The panel's own scrollbar, dark like it. */
+.story {
+  scrollbar-color: #3a3b3f transparent;
+}
+
+.story .reset:hover,
+.story .legend .credit a:hover {
+  color: var(--you);
 }

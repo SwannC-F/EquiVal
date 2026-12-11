@@ -142,7 +142,7 @@ export function ProjectionChart({
           width={step * 0.64}
           y={y(Math.max(r, 0))}
           height={Math.abs(y(r) - y(0))}
-          fill={i < actual ? 'var(--ink-3)' : 'var(--band)'}
+          fill={i < actual ? 'var(--ink-3)' : 'var(--band-2)'}
           opacity={i < actual ? 0.55 : 1}
         />
       ))}
@@ -154,7 +154,7 @@ export function ProjectionChart({
         </text>
       ))}
       <text x={L} y={10} textAnchor="start" style={{ fill: 'var(--ink-2)' }}>
-        {unit === 1e9 ? 'billions' : 'millions'}: grey bars reported revenue, blue bars projected, line free cash flow
+        {unit === 1e9 ? 'billions' : 'millions'}: dark bars reported revenue, light bars projected, line free cash flow
       </text>
     </svg>
   )
