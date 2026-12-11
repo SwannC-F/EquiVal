@@ -93,3 +93,65 @@ def test_steady_sales_to_capital_is_the_companys_own(snap: Snapshot) -> None:
     a = build(replace(snap, history=history)).assumptions["sales_to_capital_1_5"]
     assert a.value == pytest.approx(12.5)
     assert a.note.startswith("average revenue / invested capital")
+
+
+def _solve(data: bytes) -> tuple[dict[str, object], openpyxl.Workbook]:
+    """Recalculate a workbook with the `formulas` engine; cells are keyed 'SHEET!A1' in upper case."""
+    import tempfile
+    from pathlib import Path
+
+    import formulas
+
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "model.xlsx"
+        path.write_bytes(data)
+        solution = formulas.ExcelModel().loads(str(path)).finish().calculate()
+    cells = {
+        k.split("]", 1)[-1].replace("'", "").upper(): v.value[0, 0]
+        for k, v in solution.items()
+        if "!" in k and ":" not in k
+    }
+    return cells, openpyxl.load_workbook(io.BytesIO(data))
+
+
+def _named(cells: dict[str, object], wb: openpyxl.Workbook, name: str) -> object:
+    sheet, ref = wb.defined_names[name].attr_text.split("!")
+    return cells[f"{sheet.strip(chr(39))}!{ref.replace('$', '')}".upper()]
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {},
+        {"entry_multiple": 12.0, "exit_multiple": 10.0, "senior_multiple": 5.5, "cash_sweep": 0.5},
+        {"max_leverage": 4.0, "min_dscr": 1.6, "senior_amortisation": 0.15, "years": 7},
+    ],
+)
+def test_excel_lbo_lands_on_the_same_returns(snap: Snapshot, overrides: dict[str, float]) -> None:
+    case = build(snap)
+    inputs, _ = lbo_case(case, overrides)
+    result = lbo.run(inputs)
+    cells, wb = _solve(workbook(case, lbo_overrides=overrides))
+    assert float(_named(cells, wb, "LBO_Equity0")) == pytest.approx(result.sources["sponsor_equity"], rel=1e-9)
+    assert float(_named(cells, wb, "LBO_ExitEquity")) == pytest.approx(result.exit["equity"], rel=1e-9)
+    assert float(_named(cells, wb, "LBO_MOIC")) == pytest.approx(result.moic, rel=1e-9)
+    assert float(_named(cells, wb, "LBO_IRR")) == pytest.approx(result.irr, abs=1e-9)
+    # Every covenant cell says what the Python engine found.
+    ws = wb["LBO"]
+    labels = {ws.cell(r, 1).value: r for r in range(1, ws.max_row + 1)}
+    found = {
+        (t, kind)
+        for kind, label in (("leverage", "Covenant: leverage"), ("dscr", "Covenant: debt service"))
+        for t in range(1, inputs.years + 1)
+        if cells[f"LBO!{openpyxl.utils.get_column_letter(2 + t)}{labels[label]}"] == "Breach"
+    }
+    assert found == {(b["year"], b["covenant"]) for b in result.covenants["breaches"]}
+
+
+def test_tight_covenants_are_reported(snap: Snapshot) -> None:
+    inputs, _ = lbo_case(build(snap), {"max_leverage": 3.0, "min_dscr": 5.0})
+    result = lbo.run(inputs)
+    assert {b["covenant"] for b in result.covenants["breaches"]} == {"leverage", "dscr"}
+    assert any("covenant breached" in c for c in result.checks)
+    loose = lbo.run(lbo_case(build(snap), {"max_leverage": 100.0, "min_dscr": 0.0})[0])
+    assert loose.covenants["breaches"] == []

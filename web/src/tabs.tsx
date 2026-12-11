@@ -670,6 +670,8 @@ const LBO_FIELDS: [string, string, 'mult' | 'pct' | 'year'][] = [
   ['sub_multiple', 'Subordinated debt / EBITDA', 'mult'],
   ['sub_rate', 'Subordinated rate', 'pct'],
   ['years', 'Holding period', 'year'],
+  ['max_leverage', 'Covenant: max net debt / EBITDA', 'mult'],
+  ['min_dscr', 'Covenant: min debt cover', 'mult'],
 ]
 
 export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
@@ -751,7 +753,10 @@ export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
             </Section>
           </div>
 
-          <Section title="Year by year">
+          <Section
+            title="Year by year"
+            sub={`Covenants tested each year: net debt / EBITDA at most ${num(r.covenants.max_leverage, 2)}x, debt service coverage at least ${num(r.covenants.min_dscr, 2)}x. Breaches in red.`}
+          >
             <div className="table-wrap">
               <table>
                 <thead>
@@ -782,12 +787,24 @@ export function LBOTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                       ))}
                     </tr>
                   ))}
-                  <tr className="muted">
-                    <td>Net debt / EBITDA</td>
-                    {r.years.leverage.map((x, i) => (
-                      <td key={i}>{x == null ? '–' : `${num(x, 1)}x`}</td>
-                    ))}
-                  </tr>
+                  {(
+                    [
+                      ['Net debt / EBITDA', 'leverage', 'leverage'],
+                      ['Debt service coverage', 'dscr', 'dscr'],
+                    ] as const
+                  ).map(([label, key, covenant]) => (
+                    <tr key={key} className="muted">
+                      <td>{label}</td>
+                      {r.years[key].map((x, i) => {
+                        const broken = r.covenants.breaches.some((b) => b.year === i + 1 && b.covenant === covenant)
+                        return (
+                          <td key={i} style={broken ? { color: 'var(--loss)', fontWeight: 600 } : undefined} title={broken ? 'Covenant breached' : undefined}>
+                            {x == null ? '–' : `${num(x, 2)}x`}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

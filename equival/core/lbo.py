@@ -7,6 +7,10 @@ mandatory amortisation on the senior tranche, then a cash sweep), and sells at a
 The operating case comes from the DCF projection (revenue and operating margin), so the LBO and
 the DCF argue from the same story. Interest is computed on the opening balance of each year, so
 the model has no circular reference and the Excel export can reproduce it with plain formulas.
+
+Two maintenance covenants are tested every year: net debt / EBITDA must stay at or under a
+ceiling, and the debt service coverage ratio (cash available for debt service over interest plus
+scheduled repayment) at or over a floor.
 """
 
 from __future__ import annotations
@@ -38,6 +42,8 @@ class LBOInputs:
     cash_sweep: float = 1.0  # share of excess cash used to repay senior debt early
     min_cash: float = 0.0
     years: int = 5
+    max_leverage: float = float("inf")  # covenant: net debt / EBITDA at most this
+    min_dscr: float = 0.0  # covenant: cash available for debt service / debt service at least this
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +55,7 @@ class LBOResult:
     irr: float | None
     moic: float
     checks: list[str] = field(default_factory=list)
+    covenants: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -86,7 +93,7 @@ def run(inp: LBOInputs) -> LBOResult:
     keys = [
         "revenue", "ebitda", "da", "ebit", "senior_interest", "sub_interest", "taxes", "capex",
         "nwc_change", "fcf", "mandatory", "sweep", "senior_end", "sub_end", "cash_end",
-        "leverage", "interest_cover",
+        "leverage", "interest_cover", "cfads", "debt_service", "dscr",
     ]  # fmt: skip
     y: dict[str, list[float]] = {k: [] for k in keys}
     senior, sub, cash = senior0, sub0, inp.min_cash
@@ -107,7 +114,9 @@ def run(inp: LBOInputs) -> LBOResult:
         senior = senior - mandatory - sweep
         cash = cash + fcf - mandatory - sweep
         if cash < 0:
-            checks.append(f"Year {i + 1}: free cash flow does not cover debt service.")
+            checks.append(f"Year {i + 1}: cash is negative, free cash flow has not covered debt service so far.")
+        cfads = ebitda - taxes - capex - dnwc
+        service = si + ji + mandatory
         for k, v in (
             ("revenue", rev), ("ebitda", ebitda), ("da", da), ("ebit", ebit),
             ("senior_interest", si), ("sub_interest", ji), ("taxes", taxes), ("capex", capex),
@@ -115,9 +124,24 @@ def run(inp: LBOInputs) -> LBOResult:
             ("senior_end", senior), ("sub_end", sub), ("cash_end", cash),
             ("leverage", (senior + sub - cash) / ebitda if ebitda > 0 else float("nan")),
             ("interest_cover", ebitda / (si + ji) if si + ji > 0 else float("inf")),
+            ("cfads", cfads), ("debt_service", service),
+            ("dscr", cfads / service if service > 0 else float("inf")),
         ):  # fmt: skip
             y[k].append(float(v))
         prev_revenue = rev
+
+    breaches = [
+        {"year": i + 1, "covenant": name, "value": y[key][i], "limit": limit}
+        for i in range(n)
+        for name, key, limit, broken in (
+            ("leverage", "leverage", inp.max_leverage, not y["leverage"][i] <= inp.max_leverage),
+            ("dscr", "dscr", inp.min_dscr, not y["dscr"][i] >= inp.min_dscr),
+        )
+        if broken
+    ]
+    for b in breaches:
+        what = "net debt / EBITDA above" if b["covenant"] == "leverage" else "debt service coverage below"
+        checks.append(f"Year {b['year']}: covenant breached, {what} {b['limit']:.2f}x ({b['value']:.2f}x).")
 
     exit_ebitda = y["ebitda"][-1] if n else 0.0
     exit_ev = exit_ebitda * inp.exit_multiple
@@ -150,6 +174,7 @@ def run(inp: LBOInputs) -> LBOResult:
         irr=rate,
         moic=float(moic),
         checks=checks,
+        covenants={"max_leverage": inp.max_leverage, "min_dscr": inp.min_dscr, "breaches": breaches},
     )
 
 
