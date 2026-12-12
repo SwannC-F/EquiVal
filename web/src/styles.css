@@ -1199,3 +1199,81 @@ table.implied-table td.muted {
 .sheet-tools .unit select {
   width: auto;
 }
+
+/* ---------------------------------------------------------------- home: two doors */
+
+.home .start-inner {
+  width: min(980px, 100%);
+}
+
+.home h1 {
+  max-width: 15em;
+}
+
+.doors {
+  margin-top: var(--s7);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+}
+
+.door {
+  padding: var(--s5) var(--s6) var(--s5) 0;
+}
+
+.door + .door {
+  padding: var(--s5) 0 var(--s5) var(--s6);
+  border-left: 1px solid var(--rule);
+}
+
+.door h2 {
+  font: 700 22px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.door > p:not(.examples) {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  line-height: 1.5;
+  min-height: 3em;
+}
+
+.door .ticker-form {
+  margin-top: var(--s4);
+}
+
+.door-actions {
+  margin-top: var(--s4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.door-actions a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .doors {
+    grid-template-columns: 1fr;
+  }
+  .door,
+  .door + .door {
+    padding: var(--s5) 0;
+    border-left: 0;
+  }
+  .door + .door {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 640px) {
+  .start h1 {
+    font-size: 32px;
+  }
+  .doors {
+    margin-top: var(--s5);
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type CaseRequest, type MonteCarlo, type PrivateSheet, type Recent, type Reference, type ValueResponse } from './api'
+import { EXAMPLE_SHEET } from './example'
 import { PrivateForm } from './Private'
 import { PriceRuler } from './charts'
 import { money, num, signedPct } from './format'
@@ -86,46 +87,76 @@ function RecentList({ items, onGo, busy }: { items: Recent[]; onGo: (t: string) 
   )
 }
 
-function Start({ onGo, onPrivate, error, busy }: { onGo: (t: string) => void; onPrivate: () => void; error: string | null; busy: boolean }) {
+function Start({
+  onGo,
+  onPrivate,
+  onExample,
+  error,
+  busy,
+}: {
+  onGo: (t: string) => void
+  onPrivate: () => void
+  onExample: () => void
+  error: string | null
+  busy: boolean
+}) {
   const [t, setT] = useState('')
   const [recent, setRecent] = useState<Recent[]>([])
   useEffect(() => {
     api.recent().then(setRecent, () => setRecent([]))
   }, [])
   return (
-    <main className="start">
+    <main className="start home">
       <div className="start-inner">
         <h1>What is the business worth, and what are you assuming to say so?</h1>
         <p className="lede">
-          Type a ticker. EquiVal builds a discounted cash flow valuation from the company's filings, market data and Damodaran's
-          industry figures, and tells you where every number came from so you can change the ones you disagree with.
+          EquiVal builds a discounted cash flow valuation the way Damodaran teaches it, and tells you where every number came from so you can change the
+          ones you disagree with. Then it checks the story against the price, the peers and a buyout.
         </p>
-        <form
-          className="ticker-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (t.trim()) onGo(t.trim().toUpperCase())
-          }}
-        >
-          <input value={t} onChange={(e) => setT(e.target.value)} placeholder="Ticker, e.g. MC.PA" aria-label="Ticker" autoFocus />
-          <button className="btn" disabled={busy}>
-            {busy ? 'Valuing…' : 'Value it'}
-          </button>
-        </form>
-        <p className="examples">
-          Or try
-          {EXAMPLES.map((e) => (
-            <button key={e} onClick={() => onGo(e)} disabled={busy}>
-              {e}
-            </button>
-          ))}
-        </p>
-        <p className="examples">
-          No ticker?
-          <button onClick={onPrivate} disabled={busy}>
-            Value a private company
-          </button>
-        </p>
+        <div className="doors">
+          <section className="door" aria-labelledby="door-listed">
+            <h2 id="door-listed">A listed company</h2>
+            <p>Type a ticker: EquiVal reads the filings, the market and the analysts' forecasts.</p>
+            <form
+              className="ticker-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (t.trim()) onGo(t.trim().toUpperCase())
+              }}
+            >
+              <input value={t} onChange={(e) => setT(e.target.value)} placeholder="Ticker, e.g. MC.PA" aria-label="Ticker" autoFocus />
+              <button className="btn" disabled={busy}>
+                {busy ? 'Valuing…' : 'Value it'}
+              </button>
+            </form>
+            <p className="examples">
+              Or try
+              {EXAMPLES.map((e) => (
+                <button key={e} onClick={() => onGo(e)} disabled={busy}>
+                  {e}
+                </button>
+              ))}
+            </p>
+          </section>
+          <section className="door" aria-labelledby="door-private">
+            <h2 id="door-private">A private company</h2>
+            <p>Enter its accounts and the management's business plan, or fill in the Excel template. Nothing you enter is kept.</p>
+            <div className="door-actions">
+              <button className="btn" onClick={onPrivate} disabled={busy}>
+                Enter its figures
+              </button>
+              <a className="btn quiet" href="/api/template" download>
+                Download the template
+              </a>
+            </div>
+            <p className="examples">
+              Or try
+              <button onClick={onExample} disabled={busy}>
+                a fictional machinery maker, with an asking price
+              </button>
+            </p>
+          </section>
+        </div>
         {recent.length > 0 && <RecentList items={recent} onGo={onGo} busy={busy} />}
         {error && <p className="error">{error}</p>}
       </div>
@@ -222,6 +253,12 @@ export default function App() {
         onPrivate={() => {
           setError(null)
           setSheetForm(true)
+        }}
+        onExample={() => {
+          setError(null)
+          setData(null)
+          setMc(null)
+          setReq({ ticker: '', company: EXAMPLE_SHEET, overrides: {}, industry: null })
         }}
         onGo={(t) => {
           setData(null)

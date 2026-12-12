@@ -86,3 +86,31 @@ def test_statements_are_asked_once(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     store.clear_memory()  # even after a restart
     rapidapi.statements("AAPL")
     assert len(sent) == 1
+
+
+def test_home_page_leaves_doubted_and_outlying_values_off(monkeypatch: Any) -> None:
+    from types import SimpleNamespace
+
+    from equival.api import main as api
+    from equival.data import store
+
+    remembered: list[str] = []
+    forgotten: list[str] = []
+    monkeypatch.setattr(store, "remember", lambda e: remembered.append(e["ticker"]))
+    monkeypatch.setattr(store, "forget", forgotten.append)
+
+    def case(ticker: str, notes: list[dict[str, str]]) -> Any:
+        a = {"shares": SimpleNamespace(value=10.0), "price": SimpleNamespace(value=100.0)}
+        snap = SimpleNamespace(ticker=ticker, name=ticker, currency="EUR")
+        return SimpleNamespace(assumptions=a, snapshot=snap, notes=notes)
+
+    def value(per_share: float) -> Any:
+        return SimpleNamespace(value_per_share=per_share, checks=[])
+
+    api._remember(case("OK", []), value(150.0))  # +50 %: shown
+    api._remember(case("FAR", []), value(400.0))  # +300 %: beyond the measured range
+    api._remember(case("LOW", []), value(20.0))  # -80 %
+    api._remember(case("DOUBT", [{"level": "high", "message": "debt missing"}]), value(110.0))
+    api._remember(case("NOTE", [{"level": "medium", "message": "minorities"}]), value(110.0))
+    assert remembered == ["OK", "NOTE"]
+    assert forgotten == ["FAR", "LOW", "DOUBT"]
