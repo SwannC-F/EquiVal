@@ -50,6 +50,7 @@ class Snapshot:
     history: list[dict[str, Any]] = field(default_factory=list)  # annual, oldest first
     estimates: dict[str, Any] = field(default_factory=dict)
     private: bool = False  # entered by hand (equival.data.private), not read from Yahoo
+    plan: list[dict[str, Any]] = field(default_factory=list)  # a private company's business plan, oldest first
 
     def get(self, key: str) -> float | None:
         s = self.fields.get(key)
@@ -231,6 +232,15 @@ def _snapshot(ticker: str, _bucket: str, _source: str) -> Snapshot:
         f"balance sheet {bs_date}",
     )
     put("cash", _first(annual_bs, CASH), Source.REPORTED, f"balance sheet {bs_date}")
+    # Operating working capital, for the buyout's cash needs as the business grows.
+    put(
+        "receivables",
+        _first(annual_bs, ("AccountsReceivable", "Receivables")),
+        Source.REPORTED,
+        f"balance sheet {bs_date}",
+    )
+    put("inventory", _first(annual_bs, ("Inventory",)), Source.REPORTED, f"balance sheet {bs_date}")
+    put("payables", _first(annual_bs, ("AccountsPayable", "Payables")), Source.REPORTED, f"balance sheet {bs_date}")
     put(
         "non_operating_assets",
         _first(annual_bs, NON_OPERATING),

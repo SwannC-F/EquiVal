@@ -212,6 +212,7 @@ export interface PastYear {
   year: string
   revenue: number
   operating_income?: number | null
+  [other: string]: number | string | null | undefined
 }
 
 /** A private company, as the API's PrivateCompany takes it: amounts in units. */
@@ -228,12 +229,19 @@ export interface PrivateSheet {
   interest_expense?: number | null
   pretax_income?: number | null
   tax_provision?: number | null
+  non_recurring?: number | null
   debt: number
   cash: number
   leases?: number | null
   book_equity?: number | null
   minority_interest?: number | null
   non_operating_assets?: number | null
+  other_debt_like?: number | null
+  tax_losses?: number | null
+  receivables?: number | null
+  inventory?: number | null
+  payables?: number | null
+  plan: PastYear[]
   history: PastYear[]
   asking_enterprise_value?: number | null
 }

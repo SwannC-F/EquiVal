@@ -179,3 +179,86 @@ def test_import_explains_what_is_wrong() -> None:
     assert "does not add up" in imported(_filled_template({k: v for k, v in base.items() if k != "debt"}, []))
     assert "date and its revenue" in imported(_filled_template(base, [(None, 40, 4)]))
     assert "not an Excel workbook" in imported(b"plain text")
+
+
+FULL: dict[str, Any] = {
+    **SHEET,
+    "non_recurring": 1.5e6,
+    "other_debt_like": 4e6,
+    "tax_losses": 3e6,
+    "receivables": 12e6,
+    "inventory": 3e6,
+    "payables": 5e6,
+    "plan": [
+        {"year": "2027", "revenue": 60e6, "operating_income": 8.4e6},
+        {"year": "2026", "revenue": 55e6, "operating_income": 7.2e6},
+        {"year": "2028", "revenue": 66e6, "operating_income": 9.9e6},
+    ],
+}
+
+
+def test_business_plan_sets_growth_and_margin() -> None:
+    a = build(PrivateCompany(**FULL).to_snapshot()).assumptions
+    assert a["growth_next_year"].value == pytest.approx(55 / 50 - 1)
+    assert a["growth_years_2_5"].value == pytest.approx((66 / 55) ** 0.5 - 1)
+    assert a["target_margin"].value == pytest.approx(9.9 / 66)
+    assert a["margin_convergence_year"].value == 3
+    for k in ("growth_next_year", "growth_years_2_5", "target_margin"):
+        assert a[k].source == Source.USER and "business plan" in a[k].note
+
+
+def test_one_offs_other_debts_and_tax_losses() -> None:
+    sheet = PrivateCompany(**{**FULL, "asking_enterprise_value": 60e6})
+    case = build(sheet.to_snapshot())
+    a = case.assumptions
+    assert a["operating_income"].value == 7.5e6 and "one-off" in a["operating_income"].note
+    assert a["debt"].value == 14e6 and "owed like debt" in a["debt"].note
+    assert a["nol"].value == 3e6
+    assert case.valuation().price == pytest.approx(60e6 - 14e6 + 4e6)  # the asking price nets the other debts too
+    inputs, _ = lbo_case(case, {})
+    assert inputs.entry_multiple == pytest.approx(60e6 / (7.5e6 + 1.5e6), rel=1e-3)
+
+
+def test_working_capital_comes_from_the_balance_sheet(snap: Any) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+
+    _, a = lbo_case(build(PrivateCompany(**FULL).to_snapshot()), {})
+    assert a["nwc_pct_change_revenue"].value == pytest.approx((12 + 3 - 5) / 50)
+    assert a["nwc_pct_change_revenue"].source == Source.USER
+    _, a = lbo_case(build(PrivateCompany(**SHEET).to_snapshot()), {})
+    assert a["nwc_pct_change_revenue"].source == Source.DEFAULT  # nothing entered: the 10 % convention
+    listed = {**snap.fields, "receivables": Sourced(1_500.0, Source.REPORTED, "fixture"),
+              "inventory": Sourced(1_000.0, Source.REPORTED, "fixture"),
+              "payables": Sourced(800.0, Source.REPORTED, "fixture")}  # fmt: skip
+    _, a = lbo_case(build(replace(snap, fields=listed)), {})
+    assert a["nwc_pct_change_revenue"].value == pytest.approx(1_700 / 10_000)
+    assert a["nwc_pct_change_revenue"].source == Source.DERIVED
+    odd = {**listed, "inventory": Sourced(9_000.0, Source.REPORTED, "fixture")}
+    _, a = lbo_case(build(replace(snap, fields=odd)), {})
+    assert a["nwc_pct_change_revenue"].value == 0.60 and "bounded" in a["nwc_pct_change_revenue"].note
+
+
+def test_template_carries_the_business_plan() -> None:
+    import base64
+    import io
+
+    from openpyxl import load_workbook
+
+    data = _filled_template(
+        {"name": "X", "country": "France", "industry": "Computer Services", "revenue": 50, "operating_income": 6,
+         "debt": 10, "cash": 4, "other_debt_like": 2, "receivables": 12, "non_recurring": 1},
+        [(2024, 47, 5.5)],
+    )  # fmt: skip
+    wb = load_workbook(io.BytesIO(data))
+    for i, (y, rv, oi) in enumerate([(2026, 55, 7.2), (2027, 60, 8.4)]):
+        for c, v in enumerate((y, rv, oi), start=1):
+            wb["Business plan"].cell(5 + i, c, v)
+    buf = io.BytesIO()
+    wb.save(buf)
+    sheet = (
+        TestClient(app).post("/api/import", json={"file": base64.b64encode(buf.getvalue()).decode()}).json()["company"]
+    )
+    assert [p["year"] for p in sheet["plan"]] == ["2026", "2027"] and sheet["plan"][1]["operating_income"] == 8.4e6
+    assert sheet["other_debt_like"] == 2e6 and sheet["receivables"] == 12e6 and sheet["non_recurring"] == 1e6

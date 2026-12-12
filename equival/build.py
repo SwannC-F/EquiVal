@@ -504,7 +504,18 @@ def build(
     hist = _cagr(snap.history)
     e0, e1 = snap.estimates.get("0y"), snap.estimates.get("+1y")
     path = consensus_path(snap)
-    if path:
+    plan = snap.plan
+    if plan:
+        plan_first, last_p = plan[0], plan[-1]
+        plan_g25 = (last_p["revenue"] / plan_first["revenue"]) ** (1 / (len(plan) - 1)) - 1 if len(plan) > 1 else None
+    if plan:
+        g1_default = Sourced(
+            plan_first["revenue"] / revenue - 1,
+            Source.USER,
+            f"management business plan: revenue {plan_first['revenue']:,.0f} in {str(plan_first['year'])[:4]}, "
+            f"against {revenue:,.0f} last year",
+        )
+    elif path:
         n0, n1 = (n or "?" for n in path["analysts"])
         when = (
             "the current fiscal year's estimate"
@@ -527,7 +538,18 @@ def build(
     else:
         g1_default = Sourced(0.03, Source.DEFAULT, "no history or estimate: 3 %")
     g1 = setv("growth_next_year", g1_default)
-    if path:
+    if plan and plan_g25 is not None:
+        g25 = min(plan_g25, MAX_GROWTH_2_5)
+        capped = ", capped at 25 % for four years" if g25 < plan_g25 else ""
+        g25_default = Sourced(
+            g25,
+            Source.USER,
+            f"management business plan: yearly growth from {str(plan_first['year'])[:4]} to "
+            f"{str(last_p['year'])[:4]}, held for years 2-5{capped}",
+        )
+    elif plan:
+        g25_default = Sourced(g1, Source.USER, "management business plan has one year: same as next year")
+    elif path:
         g25 = min(path["growth_years_2_5"], MAX_GROWTH_2_5)
         capped = ", capped at 25 % for four years" if g25 < path["growth_years_2_5"] else ""
         g25_default = Sourced(
@@ -572,7 +594,8 @@ def build(
                 "medium",
                 f"The forecast grows revenue {said}, against {lg:.1%} in the last reported year ({year}). "
                 f"More than {GROWTH_GAP * 100:.0f} points ahead of the record (a convention): check what the "
-                "analysts see that the accounts do not, or lower the growth.",
+                + ("business plan sees" if plan else "analysts see")
+                + " that the accounts do not, or lower the growth.",
             )
     g_t = setv(
         "terminal_growth",
@@ -586,7 +609,17 @@ def build(
     # --- profitability and reinvestment ---------------------------------------------------------
     current_margin = ebit_adj / revenue
     cycle = industry_cycle(ref, group)
-    if current_margin > 0 and cycle is not None:
+    plan_margin = next(
+        ((p["operating_income"] / p["revenue"], p["year"]) for p in reversed(plan) if "operating_income" in p), None
+    )
+    if plan_margin is not None:
+        tm = Sourced(
+            plan_margin[0],
+            Source.USER,
+            f"management business plan: operating margin in {str(plan_margin[1])[:4]} (today {current_margin:.1%}, "
+            f"{group} average {ind['operating_margin']:.1%})",
+        )
+    elif current_margin > 0 and cycle is not None:
         # Keep the company's standing against its industry, move the industry to mid-cycle.
         tm = Sourced(
             current_margin * cycle["median"] / cycle["latest"],
@@ -624,10 +657,11 @@ def build(
             "funds loans, not factories, and it inflates leverage, beta and the debt deducted from value. "
             "Enter the industrial net debt from the annual report in Debt.",
         )
+    plan_years = len(plan) if plan_margin is not None else 0
     a["margin_convergence_year"] = Sourced(
-        float(overrides.get("margin_convergence_year", 5)),
-        Source.USER if "margin_convergence_year" in overrides else Source.DEFAULT,
-        "year the target margin is reached",
+        float(overrides.get("margin_convergence_year", min(max(plan_years, 1), 10) if plan_years else 5)),
+        Source.USER if "margin_convergence_year" in overrides or plan_years else Source.DEFAULT,
+        "year the target margin is reached" + (", the business plan's last year" if plan_years else ""),
     )
 
     # The company's own ratio when its record is steady: a retailer paid before it pays its
@@ -670,10 +704,14 @@ def build(
     setv("terminal_roic", _terminal_roic(snap, group, wacc_t, lease_interest and coc.pre_tax_cost_of_debt, ref))
     setv(
         "nol",
-        Sourced(
+        F["nol"]
+        if "nol" in F
+        else Sourced(
             0.0,
             Source.DEFAULT,
-            "loss carry-forward not reported by Yahoo; enter it from the 10-K if any",
+            "no tax losses carried forward entered"
+            if snap.private
+            else "loss carry-forward not reported by Yahoo; enter it from the 10-K if any",
         ),
     )
     setv("probability_of_failure", Sourced(0.0, Source.DEFAULT, "going concern"))
@@ -738,6 +776,33 @@ def build(
 # --------------------------------------------------------------------------- LBO
 
 
+# A convention: outside these bounds the balance sheet lines are more likely wrong than the business.
+NWC_BOUNDS = (-0.30, 0.60)
+
+
+def _working_capital(fields: dict[str, Sourced], revenue: float) -> Sourced:
+    """Cash tied up by each extra unit of revenue: the company's own operating working capital when
+    the balance sheet gives it (receivables + inventory - payables), a convention otherwise."""
+    parts = [k for k in ("receivables", "inventory", "payables") if k in fields]
+    if not parts or revenue <= 0:
+        return Sourced(0.10, Source.DEFAULT, "working capital tied up: 10 % of each extra unit of revenue")
+
+    def get(k: str) -> float:
+        return fields[k].value if k in fields else 0.0
+
+    ratio = (get("receivables") + get("inventory") - get("payables")) / revenue
+    lo, hi = NWC_BOUNDS
+    missing = [k for k in ("receivables", "inventory", "payables") if k not in fields]
+    note = "operating working capital (receivables + inventory − payables) / revenue, last balance sheet" + (
+        f"; {', '.join(missing)} not reported, taken as 0" if missing else ""
+    )
+    if not lo <= ratio <= hi:
+        bound = min(max(ratio, lo), hi)
+        return Sourced(bound, Source.DEFAULT, f"{note}: {ratio:.0%}, bounded to {bound:.0%} (a convention)")
+    source = Source.USER if any(fields[k].source == Source.USER for k in parts) else Source.DERIVED
+    return Sourced(ratio, source, note)
+
+
 def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBOInputs, dict[str, Sourced]]:
     """An LBO on the DCF's operating case, with a typical sponsor structure as the default."""
     overrides = overrides or {}
@@ -763,10 +828,7 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
         Sourced(capex_reported / revenue, Source.DERIVED, "capital expenditure / revenue, last fiscal year")
         if capex_reported else Sourced(da_pct, Source.DEFAULT, "capex not reported: equal to D&A"),
     )  # fmt: skip
-    setv(
-        "nwc_pct_change_revenue",
-        Sourced(0.10, Source.DEFAULT, "working capital tied up: 10 % of each extra unit of revenue"),
-    )
+    setv("nwc_pct_change_revenue", _working_capital(case.snapshot.fields, revenue))
     ltm_ebitda = ebit + revenue * da_pct
     b = case.bridge
     priced = bool(b.price)

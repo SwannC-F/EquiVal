@@ -49,6 +49,7 @@ BALANCE = [
     "TotalDebt", "CapitalLeaseObligations", "CashCashEquivalentsAndShortTermInvestments",
     "CashAndCashEquivalents", "InvestmentsAndAdvances", "LongTermEquityInvestment",
     "InvestmentinFinancialAssets", "MinorityInterest", "StockholdersEquity", "CommonStockEquity",
+    "AccountsReceivable", "Receivables", "Inventory", "AccountsPayable", "Payables",
 ]  # fmt: skip
 CASH_FLOW = ["DepreciationAndAmortization", "DepreciationAmortizationDepletion", "CapitalExpenditure"]
 

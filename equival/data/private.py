@@ -30,6 +30,14 @@ class PastYear(BaseModel):
     book_equity: float | None = None
 
 
+class PlanYear(BaseModel):
+    """One year of the management's business plan."""
+
+    year: str = Field(description="Fiscal year end, e.g. 2026")
+    revenue: float = Field(gt=0)
+    operating_income: float | None = Field(default=None, description="Operating income (EBIT) in the plan")
+
+
 class PrivateCompany(BaseModel):
     """The company sheet. Amounts are in `currency`, in units (not thousands or millions)."""
 
@@ -47,6 +55,11 @@ class PrivateCompany(BaseModel):
     interest_expense: float | None = Field(default=None, ge=0)
     pretax_income: float | None = None
     tax_provision: float | None = None
+    non_recurring: float | None = Field(
+        default=None,
+        description="One-off charges included in operating income (restructuring, a non-market owner's pay...), "
+        "positive to add them back; negative for one-off gains",
+    )
 
     # Balance sheet at the same date.
     debt: float = Field(ge=0, description="Financial debt, lease liabilities included")
@@ -55,7 +68,15 @@ class PrivateCompany(BaseModel):
     book_equity: float | None = None
     minority_interest: float | None = Field(default=None, ge=0)
     non_operating_assets: float | None = Field(default=None, ge=0)
+    other_debt_like: float | None = Field(
+        default=None, ge=0, description="Unfunded pensions, earn-outs due, shareholder loans, factoring: owed like debt"
+    )
+    tax_losses: float | None = Field(default=None, ge=0, description="Tax losses carried forward")
+    receivables: float | None = Field(default=None, ge=0, description="Trade receivables")
+    inventory: float | None = Field(default=None, ge=0)
+    payables: float | None = Field(default=None, ge=0, description="Trade payables")
 
+    plan: list[PlanYear] = Field(default_factory=list, max_length=10, description="The management's business plan")
     history: list[PastYear] = Field(default_factory=list, description="Earlier fiscal years, any order")
 
     # What a seller asks for the whole business, debt included. Optional.
@@ -72,13 +93,17 @@ class PrivateCompany(BaseModel):
             raise ValueError("Leases are part of debt: debt must include them, so it cannot be smaller.")
         return self
 
+    def total_debt(self) -> float:
+        """Financial debt and the other claims owed like it, as Damodaran counts them."""
+        return self.debt + (self.other_debt_like or 0.0)
+
     def asking_equity_value(self) -> float | None:
         """What the asking price leaves for the shareholders, once debt and the rest are settled."""
         if self.asking_enterprise_value is None:
             return None
         return (
             self.asking_enterprise_value
-            - self.debt
+            - self.total_debt()
             + self.cash
             - (self.minority_interest or 0.0)
             + (self.non_operating_assets or 0.0)
@@ -88,10 +113,25 @@ class PrivateCompany(BaseModel):
         def entered(value: float, note: str = "entered in the company sheet") -> Sourced:
             return Sourced(float(value), Source.USER, note)
 
+        ebit = self.operating_income + (self.non_recurring or 0.0)
         fields: dict[str, Sourced] = {
             "revenue": entered(self.revenue),
-            "operating_income": entered(self.operating_income),
-            "debt": entered(self.debt),
+            "operating_income": entered(ebit)
+            if not self.non_recurring
+            else Sourced(
+                ebit,
+                Source.USER,
+                f"adjusted: {self.operating_income:,.0f} reported, {self.non_recurring:+,.0f} of one-off items "
+                "reversed",
+            ),
+            "debt": entered(self.total_debt())
+            if not self.other_debt_like
+            else Sourced(
+                self.total_debt(),
+                Source.USER,
+                f"{self.debt:,.0f} of financial debt and leases + {self.other_debt_like:,.0f} owed like debt "
+                "(pensions, earn-outs, shareholder loans)",
+            ),
             "cash": entered(self.cash),
             # Values are for the whole equity: one "share" is the company.
             "shares": Sourced(1.0, Source.DEFAULT, "private company: values are for the whole equity"),
@@ -104,13 +144,15 @@ class PrivateCompany(BaseModel):
             "book_equity": self.book_equity,
             "minority_interest": self.minority_interest,
             "non_operating_assets": self.non_operating_assets,
+            "nol": self.tax_losses,
+            "receivables": self.receivables,
+            "inventory": self.inventory,
+            "payables": self.payables,
         }
         fields.update({k: entered(v) for k, v in optional.items() if v is not None})
         if self.depreciation is not None:
             fields["da"] = entered(self.depreciation)
-            fields["ebitda"] = Sourced(
-                self.operating_income + self.depreciation, Source.DERIVED, "operating income + depreciation"
-            )
+            fields["ebitda"] = Sourced(ebit + self.depreciation, Source.DERIVED, "operating income + depreciation")
         if self.capex is not None:
             fields["capex"] = entered(-self.capex)  # the engine reads capex as a cash outflow
         equity_price = self.asking_equity_value()
@@ -156,5 +198,9 @@ class PrivateCompany(BaseModel):
             as_of=self.as_of,
             fields=fields,
             history=history,
+            plan=sorted(
+                ({k: v for k, v in p.model_dump().items() if v is not None} for p in self.plan),
+                key=lambda p: str(p["year"]),
+            ),
             private=True,
         )

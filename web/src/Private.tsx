@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type PrivateSheet, type Reference } from './api'
+import { api, type PastYear, type PrivateSheet, type Reference } from './api'
 
 /** How amounts are typed. The sheet itself is always sent in units. */
 const UNITS: Record<string, number> = { units: 1, thousands: 1e3, millions: 1e6 }
@@ -14,6 +14,7 @@ const LAST_YEAR: Field[] = [
   { key: 'interest_expense', label: 'Interest expense', hint: 'Sets the credit rating' },
   { key: 'pretax_income', label: 'Pre-tax income' },
   { key: 'tax_provision', label: 'Income tax' },
+  { key: 'non_recurring', label: 'One-off items in operating income', hint: 'Charges to add back, positive; one-off gains, negative' },
 ]
 
 const BALANCE: Field[] = [
@@ -23,19 +24,30 @@ const BALANCE: Field[] = [
   { key: 'book_equity', label: "Shareholders' equity", hint: 'Gives the invested capital' },
   { key: 'minority_interest', label: 'Minority interests' },
   { key: 'non_operating_assets', label: 'Non-operating assets' },
+  { key: 'other_debt_like', label: 'Other debts', hint: 'Unfunded pensions, earn-outs, shareholder loans' },
+  { key: 'tax_losses', label: 'Tax losses carried forward' },
+  { key: 'receivables', label: 'Trade receivables', hint: 'With inventory and payables: the working capital' },
+  { key: 'inventory', label: 'Inventory' },
+  { key: 'payables', label: 'Trade payables' },
 ]
 
 const AMOUNTS = [...LAST_YEAR, ...BALANCE].map((f) => f.key as string).concat('asking_enterprise_value')
 
-type Row = { year: string; revenue: string; operating_income: string }
+// `extra` carries the columns the form does not show (tax, debt, equity of past years), so an
+// imported template loses nothing on its way through the form.
+type Row = { year: string; revenue: string; operating_income: string; extra?: Record<string, number | string | null | undefined> }
 type Draft = Record<string, string>
 
 const lastYearEnd = () => `${new Date().getFullYear() - 1}-12-31`
 
-function blank(): { draft: Draft; rows: Row[] } {
+type Sheet = { draft: Draft; rows: Row[]; plan: Row[] }
+const emptyRows = (n: number): Row[] => Array.from({ length: n }, () => ({ year: '', revenue: '', operating_income: '' }))
+
+function blank(): Sheet {
   return {
     draft: { name: '', country: 'France', industry: '', currency: 'EUR', as_of: lastYearEnd() },
-    rows: [0, 1, 2].map(() => ({ year: '', revenue: '', operating_income: '' })),
+    rows: emptyRows(3),
+    plan: emptyRows(3),
   }
 }
 
@@ -50,12 +62,69 @@ function show(n: number | null | undefined, unit: number): string {
   return n == null ? '' : String(Math.round((n / unit) * 1000) / 1000)
 }
 
-function fromSheet(s: PrivateSheet, unit: number): { draft: Draft; rows: Row[] } {
+function toRows(years: PastYear[] | undefined, unit: number): Row[] {
+  const rows: Row[] = (years ?? []).map(({ year, revenue, operating_income, ...extra }) => ({
+    year,
+    revenue: show(revenue, unit),
+    operating_income: show(operating_income, unit),
+    extra,
+  }))
+  while (rows.length < 3) rows.push({ year: '', revenue: '', operating_income: '' })
+  return rows
+}
+
+function fromSheet(s: PrivateSheet, unit: number): Sheet {
   const draft: Draft = { name: s.name, country: s.country, industry: s.industry, currency: s.currency, as_of: s.as_of }
   for (const k of AMOUNTS) draft[k] = show(s[k as keyof PrivateSheet] as number | null, unit)
-  const rows = s.history.map((h) => ({ year: h.year, revenue: show(h.revenue, unit), operating_income: show(h.operating_income, unit) }))
-  while (rows.length < 3) rows.push({ year: '', revenue: '', operating_income: '' })
-  return { draft, rows }
+  return { draft, rows: toRows(s.history, unit), plan: toRows(s.plan, unit) }
+}
+
+/** Years typed in a table: earlier accounts or the business plan. */
+function YearsTable({ rows, onRow, onAdd, placeholder }: { rows: Row[]; onRow: (i: number, k: keyof Row, v: string) => void; onAdd: () => void; placeholder: (i: number) => string }) {
+  return (
+    <>
+      <table className="sheet-history">
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Revenue</th>
+            <th>Operating income</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              <td>
+                <input value={r.year} placeholder={placeholder(i)} onChange={(e) => onRow(i, 'year', e.target.value)} aria-label={`Year ${i + 1}`} />
+              </td>
+              <td>
+                <input inputMode="decimal" value={r.revenue} onChange={(e) => onRow(i, 'revenue', e.target.value)} aria-label={`Revenue, year ${i + 1}`} />
+              </td>
+              <td>
+                <input inputMode="decimal" value={r.operating_income} onChange={(e) => onRow(i, 'operating_income', e.target.value)} aria-label={`Operating income, year ${i + 1}`} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button type="button" className="add-year" onClick={onAdd}>
+        Add a year
+      </button>
+    </>
+  )
+}
+
+function readRows(rows: Row[], unit: number, what: string): PastYear[] | string {
+  const out: PastYear[] = []
+  for (const r of rows) {
+    if (!r.year.trim() && !r.revenue.trim()) continue
+    const revenue = amount(r.revenue, unit)
+    const oi = amount(r.operating_income, unit)
+    if (!r.year.trim() || revenue == null || Number.isNaN(revenue)) return `Each year of the ${what} needs its year and its revenue.`
+    if (Number.isNaN(oi)) return `Operating income for ${r.year}: not a number.`
+    out.push({ ...r.extra, year: r.year.trim(), revenue, operating_income: oi })
+  }
+  return out
 }
 
 function toBase64(file: File): Promise<string> {
@@ -84,15 +153,16 @@ export function PrivateForm({
 }) {
   const [unitName, setUnitName] = useState('millions')
   const unit = UNITS[unitName]
-  const [{ draft, rows }, setState] = useState(() => (initial ? fromSheet(initial, 1e6) : blank()))
+  const [{ draft, rows, plan }, setState] = useState<Sheet>(() => (initial ? fromSheet(initial, 1e6) : blank()))
   const [problem, setProblem] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
 
   useEffect(() => setProblem(error), [error])
 
   const set = (k: string, v: string) => setState((s) => ({ ...s, draft: { ...s.draft, [k]: v } }))
-  const setRow = (i: number, k: keyof Row, v: string) =>
-    setState((s) => ({ ...s, rows: s.rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)) }))
+  const setRow = (table: 'rows' | 'plan') => (i: number, k: keyof Row, v: string) =>
+    setState((s) => ({ ...s, [table]: s[table].map((r, j) => (j === i ? { ...r, [k]: v } : r)) }))
+  const addRow = (table: 'rows' | 'plan') => () => setState((s) => ({ ...s, [table]: [...s[table], ...emptyRows(1)] }))
 
   const industries = reference ? Object.keys(reference.industries).sort() : []
 
@@ -111,16 +181,12 @@ export function PrivateForm({
       if (n != null) out[k] = n
     }
     for (const f of [...LAST_YEAR, ...BALANCE]) if (f.required && out[f.key] == null) return `Fill in ${f.label.toLowerCase()}.`
-    const history = []
-    for (const r of rows) {
-      if (!r.year.trim() && !r.revenue.trim()) continue
-      const revenue = amount(r.revenue, unit)
-      const oi = amount(r.operating_income, unit)
-      if (!r.year.trim() || revenue == null || Number.isNaN(revenue)) return 'Each earlier year needs its year and its revenue.'
-      if (Number.isNaN(oi)) return `Operating income for ${r.year}: not a number.`
-      history.push({ year: r.year.trim(), revenue, operating_income: oi })
-    }
+    const history = readRows(rows, unit, 'earlier years')
+    if (typeof history === 'string') return history
+    const planned = readRows(plan, unit, 'business plan')
+    if (typeof planned === 'string') return planned
     out.history = history
+    out.plan = planned
     return out as unknown as PrivateSheet
   }
 
@@ -240,33 +306,13 @@ export function PrivateForm({
           <fieldset>
             <legend>Earlier years</legend>
             <p className="fine">Revenue is enough; with no consensus to go by, growth comes from this record.</p>
-            <table className="sheet-history">
-              <thead>
-                <tr>
-                  <th>Year</th>
-                  <th>Revenue</th>
-                  <th>Operating income</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <tr key={i}>
-                    <td>
-                      <input value={r.year} placeholder={String(new Date().getFullYear() - 2 - i)} onChange={(e) => setRow(i, 'year', e.target.value)} aria-label={`Year ${i + 1}`} />
-                    </td>
-                    <td>
-                      <input inputMode="decimal" value={r.revenue} onChange={(e) => setRow(i, 'revenue', e.target.value)} aria-label={`Revenue, year ${i + 1}`} />
-                    </td>
-                    <td>
-                      <input inputMode="decimal" value={r.operating_income} onChange={(e) => setRow(i, 'operating_income', e.target.value)} aria-label={`Operating income, year ${i + 1}`} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <button type="button" className="add-year" onClick={() => setState((s) => ({ ...s, rows: [...s.rows, { year: '', revenue: '', operating_income: '' }] }))}>
-              Add a year
-            </button>
+            <YearsTable rows={rows} onRow={setRow('rows')} onAdd={addRow('rows')} placeholder={(i) => String(new Date().getFullYear() - 2 - i)} />
+          </fieldset>
+
+          <fieldset>
+            <legend>Business plan (optional)</legend>
+            <p className="fine">The management's forecast for the years after the last accounts. With it, growth and the target margin come from the plan.</p>
+            <YearsTable rows={plan} onRow={setRow('plan')} onAdd={addRow('plan')} placeholder={(i) => String(new Date().getFullYear() + i)} />
           </fieldset>
 
           <fieldset>
