@@ -50,6 +50,12 @@ SCOPE_GAP = 0.10
 THIN_EQUITY = 0.10
 # Convention: a car maker with debt above half its revenue is probably carrying a lending arm.
 CAPTIVE_DEBT_TO_REVENUE = 0.5
+# Conventions for the data checks. Interest more than three times what the reported debt would
+# cost means debt is missing from the data; leases are the only debt when the two agree to 1 %;
+# minority interests are worth a look once they pass a tenth of the market value.
+INTEREST_TO_DEBT_COST = 3.0
+LEASE_ONLY_TOLERANCE = 0.01
+MINORITY_TO_MARKET_CAP = 0.10
 # Industries whose margins follow a commodity or business cycle (a convention): their margin is
 # normalised over Damodaran's ten years of industry margins instead of held at today's level.
 CYCLICAL = frozenset({
@@ -244,7 +250,20 @@ def build(
     if industry and industry in ref["industries"]:
         group, how = industry, "chosen by user"
     else:
-        group, how = match(snap.industry, groups)
+        group, how = match(snap.industry, groups, snap.sector)
+    if how.startswith("no match"):
+        seen = f"Yahoo's industry '{snap.industry}' has" if snap.industry else "Yahoo gives no industry, so it has"
+        note(
+            "medium",
+            f"{seen} no match among Damodaran's groups: betas, margins and returns come from the "
+            "market average. Pick the industry in the assumptions.",
+        )
+    if not snap.country:
+        note(
+            "medium",
+            "Yahoo gives no country for this company: no country risk premium, a 25 % tax rate and "
+            "global industry data are used. Check the tax rate and the country premium.",
+        )
     ind = ref["industries"][group]
     if group in FINANCIALS:
         note(
@@ -394,6 +413,49 @@ def build(
         first = leases * coc.pre_tax_cost_of_debt
         coc = coc_for(ebit + first, interest + first)
     lease_interest = leases * coc.pre_tax_cost_of_debt if adjust else 0.0
+
+    # --- checks on the data the bridge rests on ------------------------------------------------
+    kd = coc.pre_tax_cost_of_debt
+    if "debt" not in overrides:
+        if "debt" not in F and interest > 0:
+            note(
+                "high",
+                f"Yahoo reports no debt, yet the company paid {interest / 1e9:,.2f} bn {cur} of interest. "
+                "The debt is missing from the data, so the value of equity is overstated: enter the "
+                "debt from the annual report in Debt.",
+            )
+        elif (
+            leases > 0
+            and abs(debt - leases) <= LEASE_ONLY_TOLERANCE * debt
+            and ("interest_expense" not in F or interest > 2 * leases * kd)
+        ):
+            paid = (
+                f"interest paid ({interest / 1e9:,.2f} bn) is more than the leases alone would cost"
+                if "interest_expense" in F
+                else "no interest is reported to confirm it"
+            )
+            note(
+                "high",
+                f"The only debt Yahoo reports is the lease liability ({leases / 1e9:,.2f} bn {cur}), and "
+                f"{paid}. Bonds and bank loans are probably missing: check the annual report and enter "
+                "the total debt, leases included, in Debt.",
+            )
+        elif debt > 0 and interest > INTEREST_TO_DEBT_COST * debt * kd:
+            note(
+                "medium",
+                f"Interest paid ({interest / 1e9:,.2f} bn {cur}) is {interest / debt:.1%} of the reported "
+                f"debt, more than {INTEREST_TO_DEBT_COST:g} times the {kd:.2%} it should cost (a convention). "
+                "Either debt is missing from the data or the interest line carries other charges, such as "
+                "pension interest: check the annual report.",
+            )
+    if "minority_interest" not in overrides and market_cap > 0 and minority > MINORITY_TO_MARKET_CAP * market_cap:
+        note(
+            "medium",
+            f"Minority interests are deducted at their book value, {minority / 1e9:,.2f} bn {cur} "
+            f"({minority / market_cap:.0%} of the market value, over {MINORITY_TO_MARKET_CAP:.0%}, a convention). "
+            "If the subsidiary they own a share of is listed, their market value can be far higher: "
+            "enter that in Minority interest.",
+        )
     a["lease_interest"] = Sourced(
         lease_interest,
         Source.DERIVED,
