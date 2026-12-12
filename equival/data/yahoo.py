@@ -49,6 +49,7 @@ class Snapshot:
     fields: dict[str, Sourced] = field(default_factory=dict)
     history: list[dict[str, Any]] = field(default_factory=list)  # annual, oldest first
     estimates: dict[str, Any] = field(default_factory=dict)
+    private: bool = False  # entered by hand (equival.data.private), not read from Yahoo
 
     def get(self, key: str) -> float | None:
         s = self.fields.get(key)

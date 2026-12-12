@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -22,6 +23,7 @@ from equival.core.history import track_record
 from equival.core.wacc import reference
 from equival.data import store, yahoo
 from equival.data.industries import region
+from equival.data.private import PrivateCompany
 from equival.report.excel import workbook
 
 app = FastAPI(title="EquiVal", version="0.2.0")
@@ -45,13 +47,22 @@ def clean(x: Any) -> Any:
 
 
 class CaseRequest(BaseModel):
-    ticker: str
+    """A listed company by its ticker, or a private one by its company sheet: one of the two."""
+
+    ticker: str = ""
+    company: PrivateCompany | None = None
     overrides: dict[str, float] = Field(default_factory=dict)
     industry: str | None = None
 
 
 def load(req: CaseRequest) -> Case:
+    if bool(req.ticker) == (req.company is not None):
+        raise HTTPException(422, "Give either a ticker or a company sheet, not both and not neither.")
     try:
+        if req.company is not None:
+            if req.company.industry not in reference()["industries"]:
+                raise HTTPException(422, f"Unknown industry '{req.company.industry}': use a group from /api/reference.")
+            return build(req.company.to_snapshot(), req.overrides, req.industry)
         return build(yahoo.snapshot(req.ticker), req.overrides, req.industry)
     except yahoo.DataError as exc:
         raise HTTPException(404, str(exc)) from exc
@@ -109,7 +120,8 @@ def value(req: CaseRequest) -> JSONResponse:
         "valuation": v.to_dict(),
         "tornado": guard(analysis.tornado, case.drivers, case.bridge),
     }
-    if not req.overrides and not req.industry:  # only the default story is worth showing others
+    # Only the default story of a listed company is worth showing others; a private sheet stays private.
+    if not req.overrides and not req.industry and not snap.private:
         _remember(case, v)
     return JSONResponse(clean(body))
 
@@ -250,7 +262,9 @@ def run_comps(req: CompsRequest) -> JSONResponse:
     case = load(req)
     snap = case.snapshot
     suggestion = None
-    if req.peers is None:
+    if req.peers is None and snap.private:
+        tickers: list[str] = []  # no Yahoo neighbours for a private company: the user names the peers
+    elif req.peers is None:
         cap = (case.bridge.price or 0.0) * case.bridge.shares
         cap_usd = yahoo.usd(cap, snap.financial_currency)  # the bridge price is in the statements currency
         suggestion = yahoo.suggested_peers(snap.ticker, snap.sector, snap.industry, round(cap_usd, -6))
@@ -315,7 +329,8 @@ def export(req: ExportRequest) -> Response:
         case, sens, guard(scenarios, case, req.overrides),
         lbo_overrides=req.lbo, story_overrides=req.overrides, scale=req.scale,
     )  # fmt: skip
-    name = f"EquiVal_{case.snapshot.ticker}_{case.snapshot.as_of}.xlsx"
+    label = case.snapshot.ticker or re.sub(r"[^A-Za-z0-9]+", "_", case.snapshot.name).strip("_") or "company"
+    name = f"EquiVal_{label}_{case.snapshot.as_of}.xlsx"
     return Response(
         data,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

@@ -76,11 +76,17 @@ def cost_of_capital(
     interest_expense: float,
     country_risk_premium: float = 0.0,
     firm_type: FirmType = "large",
+    target_de: float | None = None,
 ) -> CostOfCapital:
-    if market_cap <= 0:
-        raise ValueError("Market capitalisation must be positive.")
+    """`target_de` replaces the market debt-to-equity ratio when there is no market value to weigh,
+    a private company: Damodaran's practice is to use the industry average as the target mix."""
     debt = max(debt, 0.0)
-    de = debt / market_cap
+    if target_de is not None:
+        de = max(target_de, 0.0)
+    else:
+        if market_cap <= 0:
+            raise ValueError("Market capitalisation must be positive.")
+        de = debt / market_cap
     beta = relever(unlevered_beta, de, marginal_tax)
     cost_of_equity = risk_free + beta * equity_risk_premium + country_risk_premium
 
@@ -98,8 +104,7 @@ def cost_of_capital(
     pre_tax = risk_free + spread + (country_risk_premium if debt > 0 else 0.0)
     after_tax = pre_tax * (1 - marginal_tax)
 
-    total = market_cap + debt
-    we, wd = market_cap / total, debt / total
+    we, wd = 1 / (1 + de), de / (1 + de)
     return CostOfCapital(
         risk_free=risk_free,
         equity_risk_premium=equity_risk_premium,

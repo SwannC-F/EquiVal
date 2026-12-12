@@ -64,6 +64,22 @@ equival export BVI.PA --lbo senior_multiple=5 --lbo exit_multiple=12   # with yo
 equival export AAPL --scale thousands                # amounts shown in thousands
 ```
 
+A private company has no ticker: describe it in a company sheet and post it to the API instead. Amounts are in units of the statements' currency; the industry is one of Damodaran's groups, as `GET /api/reference` lists them.
+
+```bash
+curl -X POST localhost:8000/api/value -H 'content-type: application/json' -d '{
+  "company": {
+    "name": "Example SAS", "country": "France", "industry": "Computer Services", "currency": "EUR",
+    "as_of": "2025-12-31", "revenue": 50e6, "operating_income": 6e6, "depreciation": 1.5e6, "capex": 1.8e6,
+    "interest_expense": 0.4e6, "debt": 10e6, "cash": 4e6, "leases": 3e6, "book_equity": 20e6,
+    "history": [{"year": "2023", "revenue": 44e6}, {"year": "2024", "revenue": 47e6}],
+    "asking_enterprise_value": 60e6
+  }
+}'
+```
+
+Every endpoint that takes a ticker takes a `company` instead. With no market value to weigh, the cost of capital uses the industry's average debt / equity (Damodaran's practice for private firms); growth comes from the revenue record, since there is no consensus; values are for the whole equity rather than per share. The asking price is optional: given, it plays the part of the market price, so the reverse DCF answers "what does this price assume?" and the buyout enters at it; without it, the buyout enters at the DCF value. Company sheets are never kept or listed.
+
 With Docker, `docker build -t equival . && docker run -p 8000:8000 equival` runs the same image Render deploys (`render.yaml`: New → Blueprint on render.com, pick the repository).
 
 During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run dev` in `web/`; Vite proxies `/api` to port 8000.

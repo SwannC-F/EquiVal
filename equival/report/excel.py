@@ -165,13 +165,26 @@ def _inputs(wb: Workbook, case: Case) -> None:
     ws.freeze_panes = "A6"
 
 
-def _wacc(wb: Workbook) -> None:
+def _wacc(wb: Workbook, target_de: float | None = None) -> None:
+    """`target_de`: a private company has no market value to weigh, so the industry's average
+    debt / equity is typed in as an input instead of computed from the price."""
     ws = wb.create_sheet("Cost of capital")
     ws["A1"], ws["A1"].font = "Cost of capital", TITLE
-    rows: list[tuple[str, str, str, str | None]] = [
-        ("Market value of equity", "=Price*Shares", NUM, "Equity_Market"),
-        ("Debt", "=Debt", NUM, None),
-        ("Debt / equity", "=Debt/Equity_Market", PCT, "Debt_to_Equity"),
+    head: list[tuple[str, Any, str, str | None]] = (
+        [
+            ("Market value of equity", "=Price*Shares", NUM, "Equity_Market"),
+            ("Debt", "=Debt", NUM, None),
+            ("Debt / equity", "=Debt/Equity_Market", PCT, "Debt_to_Equity"),
+        ]
+        if target_de is None
+        else [
+            ("Market value of equity: none, a private company", "", NUM, None),
+            ("Debt", "=Debt", NUM, None),
+            ("Debt / equity, industry average (Damodaran)", target_de, PCT, "Debt_to_Equity"),
+        ]
+    )
+    rows: list[tuple[str, Any, str, str | None]] = [
+        *head,
         (
             "Levered beta  βU × (1 + (1 − t) × D/E)",
             "=Beta_Unlevered*(1+(1-Tax_Marginal)*Debt_to_Equity)",
@@ -185,8 +198,8 @@ def _wacc(wb: Workbook) -> None:
             "Cost_Equity",
         ),
         ("After-tax cost of debt", "=Kd_PreTax*(1-Tax_Marginal)", PCT, "Kd_AfterTax"),
-        ("Equity_Value weight", "=Equity_Market/(Equity_Market+Debt)", PCT, "Weight_Equity"),
-        ("Debt weight", "=Debt/(Equity_Market+Debt)", PCT, "Weight_Debt"),
+        ("Equity weight", "=1/(1+Debt_to_Equity)", PCT, "Weight_Equity"),
+        ("Debt weight", "=Debt_to_Equity/(1+Debt_to_Equity)", PCT, "Weight_Debt"),
         (
             "Cost of capital, years 1-5",
             "=Weight_Equity*Cost_Equity+Weight_Debt*Kd_AfterTax",
@@ -198,6 +211,8 @@ def _wacc(wb: Workbook) -> None:
         ws.cell(i, 1, label).font = CALC
         c = ws.cell(i, 2, formula)
         c.number_format, c.font = fmt, KEY if name == "Wacc_Y1to5" else CALC
+        if not isinstance(formula, str):
+            c.font = INPUT  # typed in, not computed
         if name == "Wacc_Y1to5":
             ws.cell(i, 1).font, c.border = H, TOTAL
         if name:
@@ -387,7 +402,7 @@ def _valuation(wb: Workbook, sensitivity: dict[str, Any] | None, price: float | 
         ("Value of common equity", "=Equity_Value-Options", NUM, "Common_Equity"),
         ("Value per share", "=Common_Equity/Shares", NUM2, "ValuePerShare"),
         ("Price per share", "=Price", NUM2, None),
-        ("Upside", "=ValuePerShare/Price-1", PCT1, "Upside_Pct"),
+        ("Upside", '=IF(Price>0,ValuePerShare/Price-1,"")', PCT1, "Upside_Pct"),
         ("Share of value in the terminal value", "=PV_Terminal/Operating_Value", PCT1, None),
         (
             "Check: the equity bridge adds up",
@@ -1054,7 +1069,8 @@ def workbook(
 ) -> bytes:
     wb = Workbook()
     _inputs(wb, case)
-    _wacc(wb)
+    coc = case.cost_of_capital
+    _wacc(wb, coc.debt_weight / coc.equity_weight if case.snapshot.private else None)
     y1 = first_forecast_year(case)
     _dcf(wb, y1)
     _valuation(wb, sensitivity, case.assumptions["price"].value or None)
