@@ -48,6 +48,7 @@ def track_record(history: list[dict[str, Any]], lease_rate: float = 0.0) -> dict
                 "invested_capital": capital,
                 "sales_to_capital": _ratio(revenue, capital) if capital and capital > 0 else None,
                 "roic": _ratio(nopat, capital) if capital and capital > 0 else None,
+                "source": h.get("source"),  # the annual report it comes from, when read from the filings
             }
         )
         prev = h

@@ -23,6 +23,7 @@ class Fact:
     filing_date: date = date(2026, 10, 30)
     accession: str = "0000000000-26-000001"
     is_dimensioned: bool = False
+    period_start: date | None = None
 
 
 @dataclass
@@ -35,9 +36,9 @@ class TTM:
 class Facts:
     """Just enough of edgartools' EntityFacts: trailing twelve months by tag, and balance sheet facts."""
 
-    def __init__(self, ttm: dict[str, Any], balance: dict[str, float]) -> None:
+    def __init__(self, ttm: dict[str, Any], balance: dict[str, float], extra: list[Fact] | None = None) -> None:
         self.ttm = {k: (v if isinstance(v, TTM) else TTM(v)) for k, v in ttm.items()}
-        self.balance = [Fact("us-gaap:" + k, v) for k, v in balance.items()]
+        self.balance = [Fact("us-gaap:" + k, v) for k, v in balance.items()] + (extra or [])
 
     def get_ttm(self, tag: str) -> TTM:
         if tag not in self.ttm:
@@ -99,6 +100,13 @@ def test_notes_and_loans_count_as_debt() -> None:
     assert f["debt"].value == 5_400.0
 
 
+def test_nested_notes_tags_are_not_added_twice() -> None:
+    # Oracle files the total and its component at the same value.
+    balance = BASE_BALANCE | {"LongTermNotesAndLoans": 122.0, "LongTermNotesPayable": 122.0, "NotesPayableCurrent": 7.0}
+    f = sec.accounts(Facts({"Revenues": 10_000.0}, balance))
+    assert f["debt"].value == 129.0
+
+
 def test_cash_includes_short_term_investments() -> None:
     balance = BASE_BALANCE | {"MarketableSecuritiesCurrent": 1_100.0}
     f = sec.accounts(Facts({"Revenues": 10_000.0}, balance))
@@ -141,3 +149,61 @@ def test_foreign_listings_are_left_to_yahoo(snap: Snapshot, monkeypatch: pytest.
     from dataclasses import replace
 
     assert sec.enrich(replace(snap, ticker="MC.PA"), "test").statements == "Yahoo Finance"
+
+
+def _year(end: date, flows: dict[str, float], balance: dict[str, float], filed: date) -> list[Fact]:
+    start = date(end.year - 1, end.month, end.day)
+    out = [
+        Fact("us-gaap:" + k, v, end, "duration", "10-K", filed, f"acc-{end.year}", period_start=start)
+        for k, v in flows.items()
+    ]
+    return out + [Fact("us-gaap:" + k, v, end, "instant", "10-K", filed, f"acc-{end.year}") for k, v in balance.items()]
+
+
+def test_history_reads_each_annual_report_with_the_same_rules() -> None:
+    years = []
+    for y, rev in ((2023, 800.0), (2024, 900.0), (2025, 1_000.0)):
+        end = date(y, 12, 31)
+        years += _year(
+            end,
+            {
+                "Revenues": rev,
+                "RevenueFromContractWithCustomerExcludingAssessedTax": rev - 50,
+                "Depreciation": 30.0,
+                "AmortizationOfIntangibleAssets": 20.0,
+                "IncomeTaxExpenseBenefit": 25.0,
+            },
+            {
+                "Assets": 5_000.0,
+                "StockholdersEquity": 2_000.0,
+                "LongTermDebt": 600.0,
+                "OperatingLeaseLiability": 100.0,
+                "CashAndCashEquivalentsAtCarryingValue": 300.0,
+            },
+            date(y + 1, 2, 15),
+        )
+    # The 2024 revenue restated in the 2025 report: the later filing wins.
+    years.append(
+        Fact(
+            "us-gaap:Revenues",
+            950.0,
+            date(2024, 12, 31),
+            "duration",
+            "10-K",
+            date(2026, 2, 15),
+            "acc-2025",
+            period_start=date(2023, 12, 31),
+        )
+    )
+    rows = sec.history(Facts({"Revenues": 1_000.0}, BASE_BALANCE, years), years=2)
+    assert [r["year"] for r in rows] == ["2024-12-31", "2025-12-31"]
+    assert rows[0]["revenue"] == 950.0 and "acc-2025" in rows[0]["source"]
+    assert rows[1]["da"] == 50.0 and rows[1]["debt"] == 700.0 and rows[1]["operating_income"] is None
+
+
+def test_history_borrows_from_yahoo_only_where_the_filing_is_silent() -> None:
+    filed = [{"year": "2025-12-31", "revenue": 1_000.0, "operating_income": None, "source": "SEC 10-K"}]
+    yahoo = [{"year": "2025-12-31", "revenue": 990.0, "operating_income": 120.0}]
+    row = sec._merge_history(filed, yahoo)[0]
+    assert row["revenue"] == 1_000.0 and row["operating_income"] == 120.0
+    assert row["source"].endswith("operating income from Yahoo")

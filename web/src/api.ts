@@ -72,6 +72,7 @@ export interface TrackRow {
   invested_capital: number | null
   sales_to_capital: number | null
   roic: number | null
+  source?: string | null
 }
 
 export interface TrackRecord {

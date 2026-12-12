@@ -153,23 +153,35 @@ def _freshest(found: list[Filed]) -> list[Filed]:
     return [f for f in found if f.period == latest]
 
 
-def _balance_index(facts: Any) -> tuple[str | None, dict[str, Any]]:
-    """The latest balance sheet date, and each us-gaap concept's undimensioned fact at that date."""
-    latest: dict[str, Any] = {}
+FORMS = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT")
+ANNUAL_FORMS = ("10-K", "10-K/A", "10-KT")
+
+
+def _days(start: Any, end: Any) -> int:
+    return (date.fromisoformat(_iso(end)[:10]) - date.fromisoformat(_iso(start)[:10])).days
+
+
+def _indexes(facts: Any) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Undimensioned us-gaap facts, the latest filing of each: balance sheet values by date, and
+    full-year flows from annual reports by year end. A later filing wins, so restatements count."""
+    instants: dict[str, dict[str, Any]] = {}
+    annual: dict[str, dict[str, Any]] = {}
     for x in facts.get_all_facts():
-        if x.period_type != "instant" or x.is_dimensioned or not str(x.concept).startswith("us-gaap:"):
+        if x.is_dimensioned or x.numeric_value is None or not str(x.concept).startswith("us-gaap:"):
             continue
-        if x.numeric_value is None or x.form_type not in ("10-K", "10-Q", "10-K/A", "10-Q/A"):
+        if x.form_type not in FORMS:
             continue
         tag = str(x.concept).split(":", 1)[1]
-        key = (_iso(x.period_end), _iso(x.filing_date))
-        if tag not in latest or key > latest[tag][0]:
-            latest[tag] = (key, x)
-    assets = latest.get("Assets")
-    if assets is None:
-        return None, {}
-    end = assets[0][0]
-    return end, {tag: x for tag, ((d, _), x) in latest.items() if d == end}
+        end = _iso(x.period_end)[:10]
+        if x.period_type == "instant":
+            book = instants.setdefault(end, {})
+        elif x.form_type in ANNUAL_FORMS and x.period_start and 350 <= _days(x.period_start, x.period_end) <= 380:
+            book = annual.setdefault(end, {})
+        else:
+            continue
+        if tag not in book or _iso(x.filing_date) > _iso(book[tag].filing_date):
+            book[tag] = x
+    return instants, annual
 
 
 def _at(index: dict[str, Any], end: str, tag: str) -> Filed | None:
@@ -214,10 +226,26 @@ def _debt(index: dict[str, Any], end: str) -> tuple[float, str, Filed] | None:
             )
         )
     # Notes and loans, for companies that file no debt total (Oracle).
-    notes = [t for t in ("LongTermNotesAndLoans", "LongTermNotesPayable", "LongTermLoansPayable") if v(t) is not None]
-    if notes:
-        current = (v("NotesPayableCurrent") or 0.0) + (v("LoansPayableCurrent") or 0.0) + short
-        ways.append((sum(v(t) or 0.0 for t in notes) + current, "notes and loans", notes[0]))
+    # LongTermNotesAndLoans is the total of the two others: never add it to them.
+    if v("LongTermNotesAndLoans") is not None:
+        notes, anchor = v("LongTermNotesAndLoans"), "LongTermNotesAndLoans"
+    else:
+        parts = [t for t in ("LongTermNotesPayable", "LongTermLoansPayable") if v(t) is not None]
+        notes, anchor = (sum(v(t) or 0.0 for t in parts), parts[0]) if parts else (None, "")
+    if notes is not None:
+        current = v("DebtCurrent")
+        current = (
+            current if current is not None else (v("NotesPayableCurrent") or 0.0) + (v("LoansPayableCurrent") or 0.0)
+        )
+        ways.append((notes + current + short, "notes and loans", anchor))
+    if v("DebtLongtermAndShorttermCombinedAmount") is not None:  # a total, current part included
+        ways.append(
+            (
+                v("DebtLongtermAndShorttermCombinedAmount") + (v("CommercialPaper") or 0.0),  # type: ignore[operator]
+                "long- and short-term debt combined",
+                "DebtLongtermAndShorttermCombinedAmount",
+            )
+        )
     if not ways:
         return None
     total, how, anchor = max(ways)
@@ -226,42 +254,9 @@ def _debt(index: dict[str, Any], end: str) -> tuple[float, str, Filed] | None:
     return total, how, filed
 
 
-def accounts(facts: Any) -> dict[str, Sourced]:
-    """The accounts EquiVal needs, from one company's SEC facts, each with the filing it comes from."""
+def _balance(index: dict[str, Any], end: str) -> dict[str, Sourced]:
+    """Cash, debt with leases, equity and working capital at one balance sheet date."""
     f: dict[str, Sourced] = {}
-
-    revenue = _freshest(_ttm(facts, REVENUE))
-    if not revenue:
-        return f
-    best = max(revenue, key=lambda x: x.value)
-    f["revenue"] = best.sourced()
-    period = best.period
-
-    def same_period(tags: tuple[str, ...]) -> list[Filed]:
-        """Only the twelve months revenue covers: a tag the company stopped filing would be years old."""
-        return [x for x in _ttm(facts, tags) if x.period == period]
-
-    for key, tags in FLOWS.items():
-        found = same_period(tags)
-        if not found:
-            continue
-        order = {t: i for i, t in enumerate(tags)}
-        pick = min(found, key=lambda x: order[x.concept])
-        # Yahoo's convention: capital spending is a cash outflow, so negative.
-        f[key] = pick.sourced(-abs(pick.value) if key == "capex" else None)
-
-    da = same_period(DA_COMBINED)
-    if da:
-        order = {t: i for i, t in enumerate(DA_COMBINED)}
-        f["da"] = min(da, key=lambda x: order[x.concept]).sourced()
-    else:
-        parts = same_period(("Depreciation", "AmortizationOfIntangibleAssets"))
-        if parts:
-            f["da"] = parts[0].sourced(sum(p.value for p in parts), " + ".join(p.concept for p in parts))
-
-    end, index = _balance_index(facts)
-    if end is None:
-        return f
     cash = _first_at(index, end, CASH)
     if cash is not None:
         sti = _first_at(index, end, SHORT_TERM_INVESTMENTS)
@@ -309,11 +304,116 @@ def accounts(facts: Any) -> dict[str, Sourced]:
         if got is not None:
             f[key] = got.sourced()
 
+    return f
+
+
+def accounts(facts: Any) -> dict[str, Sourced]:
+    """The accounts EquiVal needs, from one company's SEC facts, each with the filing it comes from."""
+    f: dict[str, Sourced] = {}
+
+    revenue = _freshest(_ttm(facts, REVENUE))
+    if not revenue:
+        return f
+    best = max(revenue, key=lambda x: x.value)
+    f["revenue"] = best.sourced()
+    period = best.period
+
+    def same_period(tags: tuple[str, ...]) -> list[Filed]:
+        """Only the twelve months revenue covers: a tag the company stopped filing would be years old."""
+        return [x for x in _ttm(facts, tags) if x.period == period]
+
+    for key, tags in FLOWS.items():
+        found = same_period(tags)
+        if not found:
+            continue
+        order = {t: i for i, t in enumerate(tags)}
+        pick = min(found, key=lambda x: order[x.concept])
+        # Yahoo's convention: capital spending is a cash outflow, so negative.
+        f[key] = pick.sourced(-abs(pick.value) if key == "capex" else None)
+
+    da = same_period(DA_COMBINED)
+    if da:
+        order = {t: i for i, t in enumerate(DA_COMBINED)}
+        f["da"] = min(da, key=lambda x: order[x.concept]).sourced()
+    else:
+        parts = same_period(("Depreciation", "AmortizationOfIntangibleAssets"))
+        if parts:
+            f["da"] = parts[0].sourced(sum(p.value for p in parts), " + ".join(p.concept for p in parts))
+
+    instants, _ = _indexes(facts)
+    dated = [d for d, book in instants.items() if "Assets" in book]
+    if dated:
+        end = max(dated)
+        f.update(_balance(instants[end], end))
+
     if "operating_income" in f and "da" in f:
         f["ebitda"] = Sourced(
             f["operating_income"].value + f["da"].value, Source.DERIVED, "operating income + D&A, from the SEC filings"
         )
     return f
+
+
+HISTORY_YEARS = 4  # as many as Yahoo gives: the calibration and the growth checks were set on four
+
+
+def history(facts: Any, years: int = HISTORY_YEARS) -> list[dict[str, Any]]:
+    """The last fiscal years from the annual reports, oldest first, in the keys of Yahoo's history.
+
+    The same rules as for the current figures, applied year by year; each year names its 10-K.
+    """
+    instants, annual = _indexes(facts)
+    rows: list[dict[str, Any]] = []
+    for end in sorted(annual):
+        flows = annual[end]
+        revenues = [(float(flows[t].numeric_value), t) for t in REVENUE if t in flows]
+        if not revenues:
+            continue
+        revenue, tag = max(revenues)
+        x = flows[tag]
+
+        def first(tags: tuple[str, ...], flows: dict[str, Any] = flows) -> float | None:
+            return next((float(flows[t].numeric_value) for t in tags if t in flows), None)
+
+        da = first(DA_COMBINED)
+        if da is None:
+            parts = [
+                float(flows[t].numeric_value) for t in ("Depreciation", "AmortizationOfIntangibleAssets") if t in flows
+            ]
+            da = sum(parts) if parts else None
+        capex = first(FLOWS["capex"])
+        book = instants.get(end, {})
+        balance = _balance(book, end) if "Assets" in book else {}
+        rows.append(
+            {
+                "year": end,
+                "revenue": revenue,
+                "operating_income": first(FLOWS["operating_income"]),
+                "pretax_income": first(FLOWS["pretax_income"]),
+                "tax_provision": first(FLOWS["tax_provision"]),
+                "da": da,
+                "capex": None if capex is None else -abs(capex),
+                **{k: (balance[k].value if k in balance else None) for k in ("book_equity", "debt", "leases", "cash")},
+                "source": f"SEC {x.form_type} filed {_iso(x.filing_date)[:10]} (accession {x.accession})",
+            }
+        )
+    return rows[-years:]
+
+
+def _merge_history(filed: list[dict[str, Any]], yahoo: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The filings' years, with Yahoo's figure for the same year wherever the filing gives none."""
+    out = []
+    for row in filed:
+        same = next((h for h in yahoo if abs(_days(h["year"], row["year"])) <= 10), None)
+        row = dict(row)
+        borrowed = []
+        for key, value in row.items():
+            if value is None and same is not None and same.get(key) is not None:
+                row[key] = same[key]
+                borrowed.append(key.replace("_", " "))
+        if borrowed:
+            row["source"] += "; " + ", ".join(borrowed) + " from Yahoo"
+        out.append(row)
+    return out
 
 
 # --- combining with Yahoo -----------------------------------------------------------------------
@@ -326,9 +426,10 @@ def _load_facts(ticker: str) -> Any:
 
 
 @lru_cache(maxsize=64)
-def _accounts(ticker: str, _bucket: str) -> dict[str, Sourced] | None:
+def _accounts(ticker: str, _bucket: str) -> tuple[dict[str, Sourced], list[dict[str, Any]]] | None:
     try:
-        return accounts(_load_facts(ticker))
+        facts = _load_facts(ticker)
+        return accounts(facts), history(facts)
     except Exception:  # not a SEC filer, SEC unreachable: Yahoo's figures stand
         return None
 
@@ -341,9 +442,10 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
     """The snapshot with its accounts read from the SEC filings, Yahoo's kept where the filings say nothing."""
     if snap.private or not available() or not files_with_sec(snap.ticker) or snap.financial_currency != "USD":
         return snap
-    filed = _accounts(snap.ticker, bucket)
-    if not filed or "revenue" not in filed:
+    got = _accounts(snap.ticker, bucket)
+    if not got or "revenue" not in got[0]:
         return snap
+    filed, past = got
     fields = dict(snap.fields)
     checks = list(snap.checks)
     for key, label in CROSS_CHECKED.items():
@@ -382,4 +484,8 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
         )
     fields.update(filed)
     as_of = filed["revenue"].note.split("trailing twelve months to ", 1)[-1].split(" ", 1)[0]
-    return replace(snap, fields=fields, checks=checks, statements="SEC filings", as_of=as_of or snap.as_of)
+    # Two years at least, or the growth checks would have less to go on than with Yahoo's.
+    hist = _merge_history(past, snap.history) if len(past) >= 2 else snap.history
+    return replace(
+        snap, fields=fields, checks=checks, history=hist, statements="SEC filings", as_of=as_of or snap.as_of
+    )
