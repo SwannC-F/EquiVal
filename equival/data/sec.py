@@ -60,6 +60,10 @@ FLOWS: dict[str, tuple[str, ...]] = {
     "net_income": ("NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLoss"),
     "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
 }
+PRETAX_PARTS = (
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesForeign",
+)
 DA_COMBINED = (
     "DepreciationDepletionAndAmortization",
     "DepreciationAndAmortization",
@@ -331,6 +335,14 @@ def accounts(facts: Any) -> dict[str, Sourced]:
         # Yahoo's convention: capital spending is a cash outflow, so negative.
         f[key] = pick.sourced(-abs(pick.value) if key == "capex" else None)
 
+    if "operating_income" not in f and "pretax_income" in f and "interest_expense" in f:
+        f["operating_income"] = Sourced(
+            f["pretax_income"].value + f["interest_expense"].value,
+            Source.DERIVED,
+            "pretax income + interest expense, as the SEC filing has no operating income line; "
+            + f["pretax_income"].note,
+        )
+
     da = same_period(DA_COMBINED)
     if da:
         order = {t: i for i, t in enumerate(DA_COMBINED)}
@@ -381,14 +393,22 @@ def history(facts: Any, years: int = HISTORY_YEARS) -> list[dict[str, Any]]:
             ]
             da = sum(parts) if parts else None
         capex = first(FLOWS["capex"])
+        pretax = first(FLOWS["pretax_income"])
+        if pretax is None:  # McDonald's files only its US and foreign parts
+            halves = [flows.get(t) for t in PRETAX_PARTS]
+            pretax = sum(float(h.numeric_value) for h in halves if h) if all(halves) else None
+        operating = first(FLOWS["operating_income"])
+        if operating is None and pretax is not None:  # J&J and Exxon file no operating income line
+            interest = first(FLOWS["interest_expense"])
+            operating = None if interest is None else pretax + interest
         book = instants.get(end, {})
         balance = _balance(book, end) if "Assets" in book else {}
         rows.append(
             {
                 "year": end,
                 "revenue": revenue,
-                "operating_income": first(FLOWS["operating_income"]),
-                "pretax_income": first(FLOWS["pretax_income"]),
+                "operating_income": operating,
+                "pretax_income": pretax,
                 "tax_provision": first(FLOWS["tax_provision"]),
                 "da": da,
                 "capex": None if capex is None else -abs(capex),

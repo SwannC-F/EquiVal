@@ -207,3 +207,40 @@ def test_history_borrows_from_yahoo_only_where_the_filing_is_silent() -> None:
     row = sec._merge_history(filed, yahoo)[0]
     assert row["revenue"] == 1_000.0 and row["operating_income"] == 120.0
     assert row["source"].endswith("operating income from Yahoo")
+
+
+def test_pretax_from_its_us_and_foreign_parts_and_operating_income_from_pretax_plus_interest() -> None:
+    # McDonald's files its pretax income only as US and foreign parts; J&J files no operating income line.
+    end = date(2025, 12, 31)
+    facts = Facts(
+        {"Revenues": 1_000.0},
+        BASE_BALANCE,
+        _year(
+            end,
+            {
+                "Revenues": 1_000.0,
+                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic": 120.0,
+                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesForeign": 80.0,
+                "InterestExpense": 15.0,
+            },
+            {"Assets": 5_000.0},
+            date(2026, 2, 15),
+        ),
+    )
+    row = sec.history(facts)[-1]
+    assert row["pretax_income"] == 200.0
+    assert row["operating_income"] == 215.0
+
+
+def test_current_operating_income_is_derived_when_the_line_is_missing() -> None:
+    facts = Facts(
+        {
+            "Revenues": 1_000.0,
+            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 180.0,
+            "InterestExpense": 20.0,
+        },
+        BASE_BALANCE,
+    )
+    f = sec.accounts(facts)
+    assert f["operating_income"].value == 200.0
+    assert f["operating_income"].source == "derived" and "no operating income line" in f["operating_income"].note
