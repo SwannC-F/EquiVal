@@ -191,6 +191,11 @@ The engine tests use cases worked out by hand: a no-growth company is a perpetui
 - **Risk-free rate outside USD and EUR.** It falls back to the US Treasury yield, flagged as a proxy for you to override.
 - **Suggested peers.** Yahoo's similar companies follow what its readers look at next, not a business classification; the filters keep the list plausible, not right. Edit it. Peer multiples are Yahoo's own figures, not lease-adjusted.
 
+## Next
+
+- **European accounts from the filings.** US accounts come from the SEC; European ones still come from Yahoo. Listed companies in the EU file their annual reports in ESEF, but no free source serves them well today: on the CAC 40 and DAX companies of the calibration, filings.xbrl.org has none of the German ones and only part of the French, some a year late, and ESEF covers annual reports only, with no quarters. The EU's single access point for company filings (ESAP) is planned from 2027; EquiVal will read European accounts from it then, with the same rules and the same provenance as for the SEC.
+- **The four-year track record from the filings**, for US companies.
+
 ## Credits
 
 Method and reference data: Aswath Damodaran (NYU Stern), whose datasets are public at [pages.stern.nyu.edu/~adamodar](https://pages.stern.nyu.edu/~adamodar/). The first version's infrastructure branch (`architecture`) is by [Tanguy Ducrocq](https://github.com/tanguydcq).
