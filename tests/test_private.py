@@ -121,3 +121,61 @@ def test_private_workbook_recalculates_to_the_engine(recalculate: Any) -> None:
         case = build(PrivateCompany(**sheet).to_snapshot())
         data = workbook(case, None, scenarios(case, {}))
         assert recalculate(data) == pytest.approx(case.valuation().value_per_share, rel=1e-6)
+
+
+def _filled_template(values: dict[str, Any], history: list[tuple[Any, float, float]], unit: str = "millions") -> bytes:
+    import io
+
+    from openpyxl import load_workbook
+
+    from equival.report.template import write_template
+
+    ref = reference()
+    wb = load_workbook(io.BytesIO(write_template(list(ref["industries"]), list(ref["country"]["crp"]))))
+    for row in wb["Company"].iter_rows(min_row=1, max_col=4):
+        key = row[3].value
+        if key == "unit":
+            row[1].value = unit
+        elif key in values:
+            row[1].value = values[key]
+    for i, (year, revenue, ebit) in enumerate(history):
+        for col, v in enumerate((year, revenue, ebit), start=1):
+            wb["History"].cell(5 + i, col, v)
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def test_template_round_trips_through_the_import() -> None:
+    import base64
+
+    values = {"name": "Atelier Exemple", "country": "France", "industry": "Computer Services", "revenue": 50,
+              "operating_income": 6, "depreciation": 1.5, "debt": 10, "cash": 4, "leases": 3,
+              "asking_enterprise_value": 60}  # fmt: skip
+    data = _filled_template(values, [(2023, 44, 5), (2024.0, 47, 5.5)])
+    c = TestClient(app)
+    assert c.get("/api/template").status_code == 200
+    out = c.post("/api/import", json={"file": base64.b64encode(data).decode()}).json()
+    sheet = out["company"]
+    assert out["unit"] == "millions" and sheet["revenue"] == 50e6 and sheet["asking_enterprise_value"] == 60e6
+    assert [h["year"] for h in sheet["history"]] == ["2023", "2024"]  # a year typed as a number stays a year
+    assert sheet["history"][1]["revenue"] == 47e6
+    assert c.post("/api/value", json={"company": sheet}).status_code == 200
+
+
+def test_import_explains_what_is_wrong() -> None:
+    import base64
+
+    c = TestClient(app)
+
+    def imported(data: bytes) -> str:
+        r = c.post("/api/import", json={"file": base64.b64encode(data).decode()})
+        assert r.status_code == 422
+        return str(r.json()["detail"])
+
+    base = {"name": "X", "country": "France", "industry": "Computer Services", "revenue": 50, "operating_income": 6,
+            "debt": 10, "cash": 4}  # fmt: skip
+    assert "not a number" in imported(_filled_template({**base, "revenue": "fifty"}, []))
+    assert "does not add up" in imported(_filled_template({k: v for k, v in base.items() if k != "debt"}, []))
+    assert "date and its revenue" in imported(_filled_template(base, [(None, 40, 4)]))
+    assert "not an Excel workbook" in imported(b"plain text")

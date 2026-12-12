@@ -159,7 +159,8 @@ export function Story({
       <div className="group">
         <h2>Industry</h2>
         <p className="question">
-          Sets the beta and the fallback margin and reinvestment. Yahoo says “{yahooIndustry}”, {industryMatch}.
+          Sets the beta and the fallback margin and reinvestment.{' '}
+          {industryMatch.startsWith('entered') ? 'Entered in the company sheet.' : `Yahoo says “${yahooIndustry}”, ${industryMatch}.`}
         </p>
         <select
           className="industry-select"

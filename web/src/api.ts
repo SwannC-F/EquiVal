@@ -47,6 +47,7 @@ export interface CostOfCapital {
 
 export interface Company {
   ticker: string
+  private: boolean
   name: string
   currency: string
   financial_currency: string
@@ -204,10 +205,42 @@ export interface Reference {
   source: string
   updated: string
   industries: Record<string, { firms: number; unlevered_beta: number; sales_to_capital: number; operating_margin: number }>
+  countries: string[]
+}
+
+export interface PastYear {
+  year: string
+  revenue: number
+  operating_income?: number | null
+}
+
+/** A private company, as the API's PrivateCompany takes it: amounts in units. */
+export interface PrivateSheet {
+  name: string
+  country: string
+  industry: string
+  currency: string
+  as_of: string
+  revenue: number
+  operating_income: number
+  depreciation?: number | null
+  capex?: number | null
+  interest_expense?: number | null
+  pretax_income?: number | null
+  tax_provision?: number | null
+  debt: number
+  cash: number
+  leases?: number | null
+  book_equity?: number | null
+  minority_interest?: number | null
+  non_operating_assets?: number | null
+  history: PastYear[]
+  asking_enterprise_value?: number | null
 }
 
 export interface CaseRequest {
   ticker: string
+  company?: PrivateSheet
   overrides: Record<string, number>
   industry: string | null
 }
@@ -256,6 +289,7 @@ export const api = {
   lbo: (r: CaseRequest & { lbo: Record<string, number> }, s?: AbortSignal) => post<LBOResponse>('lbo', r, s),
   comps: (r: CaseRequest & { peers: string[] | null }, s?: AbortSignal) => post<CompsResponse>('comps', r, s),
   reference: async (): Promise<Reference> => (await fetch('/api/reference')).json(),
+  importSheet: (file: string) => post<{ company: PrivateSheet; unit: string }>('import', { file }),
   async exportXlsx(r: CaseRequest, scale = 'auto'): Promise<{ blob: Blob; name: string }> {
     const res = await fetch('/api/export', {
       method: 'POST',

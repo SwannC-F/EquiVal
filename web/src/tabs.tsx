@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type CaseRequest, type CompsResponse, type TrackRow, type Implied, type LBOResponse, type LBOStory, type MonteCarlo, type Scenarios, type Sensitivity, type Sourced, type ValueResponse } from './api'
 import { Histogram, ProjectionChart, Tornado } from './charts'
 import { axisText, heatColor } from './heat'
-import { editable, money, num, parse, pct, show, type Kind } from './format'
+import { editable, money, num, parse, pct, show, type Kind, terms } from './format'
 import { DRIVER_KIND, DRIVER_LABEL } from './model'
 import { Mark, type ShowTip } from './Story'
 
@@ -170,7 +170,9 @@ export function ModelTab({ v }: { v: ValueResponse }) {
                 </tr>
               ))}
               <tr className="total">
-                <td>Value per share ({cur})</td>
+                <td>
+                  {terms(v.company.private).perShare} ({cur})
+                </td>
                 <td>{num(val.value_per_share)}</td>
               </tr>
             </tbody>
@@ -267,7 +269,11 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
     <div className="panel">
       <Section
         title="What the price already assumes"
-        sub={`To justify today's price of ${price == null ? '–' : show(price, 'price')}, one driver alone would have to move to the first column, the rest of your story held. Set it against your story and against what the company last reported.`}
+        sub={
+          price == null
+            ? 'Enter an asking price in the company sheet to see what it assumes.'
+            : `To justify ${terms(v.company.private).price} of ${show(price, 'price')}, one driver alone would have to move to the first column, the rest of your story held. Set it against your story and against what the company last reported.`
+        }
       >
         {rev.error && <p className="error">{rev.error}</p>}
         <table className={`implied-table${rev.busy ? ' busy' : ''}`}>
@@ -416,7 +422,9 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
             <table className="bridge" style={{ marginTop: 24 }}>
               <thead>
                 <tr>
-                  <th>Value per share ({cur}) implied by</th>
+                  <th>
+                    {terms(v.company.private).perShare} ({cur}) implied by
+                  </th>
                   <th>Low</th>
                   <th>Median</th>
                   <th>High</th>
@@ -440,7 +448,9 @@ export function MarketTab({ req, v }: { req: CaseRequest; v: ValueResponse }) {
                   <td>Your DCF</td>
                   <td />
                   <td>{num(v.valuation.value_per_share)}</td>
-                  <td className="muted">price {num(price)}</td>
+                  <td className="muted">
+                    {terms(v.company.private).priceShort} {num(price)}
+                  </td>
                   <td />
                 </tr>
               </tbody>
@@ -553,7 +563,10 @@ export function RiskTab({
         <Tornado rows={rows} base={base} price={price} label={(n) => DRIVER_LABEL[n] ?? n} />
       </Section>
 
-      <Section title="Two drivers at once" sub="Value per share. Green cells are above today's price, red below; the outlined cell is your case.">
+      <Section
+        title="Two drivers at once"
+        sub={`${terms(v.company.private).perShare}. Green cells are above ${terms(v.company.private).todays}, red below; the outlined cell is your case.`}
+      >
         <div className="peer-input" style={{ maxWidth: 520 }}>
           <select className="industry-select" value={y} onChange={(e) => setY(e.target.value)} aria-label="Rows">
             {AXES.map(([k, l]) => (
@@ -643,7 +656,7 @@ export function RiskTab({
                   )
                 })}
                 <tr className="total">
-                  <td>Value per share</td>
+                  <td>{terms(v.company.private).perShare}</td>
                   {(['bear', 'base', 'bull'] as const).map((name) => (
                     <td key={name} title={stories.data!.values[name]?.message}>
                       {num(stories.data!.values[name]?.value_per_share)}
@@ -651,7 +664,7 @@ export function RiskTab({
                   ))}
                 </tr>
                 <tr className="muted">
-                  <td>Against today's price</td>
+                  <td>Against {terms(v.company.private).todays}</td>
                   {(['bear', 'base', 'bull'] as const).map((name) => {
                     const x = stories.data!.values[name]?.value_per_share
                     return <td key={name}>{x == null || !price ? '–' : `${x >= price ? '+' : '−'}${pct(Math.abs(x / price - 1), 0)}`}</td>
@@ -683,7 +696,7 @@ export function RiskTab({
               </span>
               {mc.probability_above_price != null && (
                 <span>
-                  Above today's price in <b>{pct(mc.probability_above_price, 0)}</b> of draws
+                  Above {terms(v.company.private).todays} in <b>{pct(mc.probability_above_price, 0)}</b> of draws
                 </span>
               )}
             </div>

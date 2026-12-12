@@ -18,6 +18,8 @@ export function money(x: number | null | undefined, unit?: 'bn' | 'm'): string {
 
 export function num(x: number | null | undefined, d = 2): string {
   if (x == null || !Number.isFinite(x)) return '–'
+  // A private company's "per share" value is its whole equity: show millions, not 84,279,104.09.
+  if (Math.abs(x) >= 1e6) return money(x)
   const s = nf(d).format(Math.abs(x))
   return x < 0 ? `−${s}` : s
 }
@@ -92,4 +94,11 @@ export const SOURCE_LABEL: Record<string, string> = {
   reference: 'Reference data',
   default: 'Convention',
   user: 'You',
+}
+
+/** The words that change for a private company: its value is for the whole equity, its price is the seller's. */
+export function terms(isPrivate: boolean) {
+  return isPrivate
+    ? { perShare: 'Equity value', price: 'the asking price', todays: 'the asking price', priceShort: 'asked' }
+    : { perShare: 'Value per share', price: "today's price", todays: "today's price", priceShort: 'price' }
 }

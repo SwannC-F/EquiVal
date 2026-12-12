@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import math
 import os
 import re
@@ -14,7 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from equival.build import Case, build, lbo_case, lbo_stories, scenarios
 from equival.core import analysis, comps, lbo
@@ -25,6 +26,7 @@ from equival.data import store, yahoo
 from equival.data.industries import region
 from equival.data.private import PrivateCompany
 from equival.report.excel import workbook
+from equival.report.template import TemplateError, read_template, write_template
 
 app = FastAPI(title="EquiVal", version="0.2.0")
 app.add_middleware(
@@ -90,7 +92,46 @@ def reference_data() -> Any:
         "updated": ref["country"]["updated"],
         "mature_erp": ref["country"]["mature_erp"],
         "industries": ref["industries"],
+        "countries": sorted(ref["country"]["crp"]),
     })  # fmt: skip
+
+
+@app.get("/api/template")
+def template() -> Response:
+    """The company sheet as an Excel workbook, to fill in and import back."""
+    ref = reference()
+    data = write_template(list(ref["industries"]), list(ref["country"]["crp"]))
+    return Response(
+        data,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="EquiVal_company_sheet.xlsx"'},
+    )
+
+
+class ImportRequest(BaseModel):
+    file: str  # the filled-in template, base64
+
+
+@app.post("/api/import")
+def import_sheet(req: ImportRequest) -> JSONResponse:
+    """Read a filled-in template back and check it, without valuing anything or keeping the file."""
+    try:
+        data = base64.b64decode(req.file, validate=True)
+    except ValueError as exc:
+        raise HTTPException(422, "The file could not be read.") from exc
+    if len(data) > 2_000_000:
+        raise HTTPException(413, "The file is over 2 MB: a company sheet is far smaller.")
+    try:
+        read = read_template(data)
+        sheet = PrivateCompany(**read["company"])
+    except TemplateError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except ValidationError as exc:
+        problems = "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors())
+        raise HTTPException(422, f"The sheet does not add up: {problems}") from exc
+    if sheet.industry not in reference()["industries"]:
+        raise HTTPException(422, f"Unknown industry '{sheet.industry}': pick one from the list in the template.")
+    return JSONResponse(clean({"company": sheet.model_dump(), "unit": read["unit"]}))
 
 
 @app.post("/api/value")
@@ -101,6 +142,7 @@ def value(req: CaseRequest) -> JSONResponse:
     body = {
         "company": {
             "ticker": snap.ticker,
+            "private": snap.private,
             "name": snap.name,
             "currency": snap.currency,
             "financial_currency": snap.financial_currency,
