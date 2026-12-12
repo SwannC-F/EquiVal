@@ -5846,5 +5846,1453 @@
     "2024": 0.10240304523413575
    }
   }
+ },
+ "growth": {
+  "US": {
+   "Advertising": {
+    "firms": 52.0,
+    "expected_revenue_growth_5y": 0.09217193994664999,
+    "past_revenue_growth_5y": 0.17674521739130433
+   },
+   "Aerospace/Defense": {
+    "firms": 79.0,
+    "expected_revenue_growth_5y": 0.19755330073920194,
+    "past_revenue_growth_5y": 0.11099880952380951
+   },
+   "Air Transport": {
+    "firms": 23.0,
+    "expected_revenue_growth_5y": 0.2490623886764023,
+    "past_revenue_growth_5y": 0.4778615384615385
+   },
+   "Apparel": {
+    "firms": 35.0,
+    "expected_revenue_growth_5y": 0.016385722478816533,
+    "past_revenue_growth_5y": 0.08102043478260869
+   },
+   "Auto & Truck": {
+    "firms": 33.0,
+    "expected_revenue_growth_5y": 0.10324038555565605,
+    "past_revenue_growth_5y": 0.08639999999999999
+   },
+   "Auto Parts": {
+    "firms": 35.0,
+    "expected_revenue_growth_5y": 0.06028872050161806,
+    "past_revenue_growth_5y": 0.15909478260869567
+   },
+   "Bank (Money Center)": {
+    "firms": 15.0,
+    "expected_revenue_growth_5y": 0.03087644636502853,
+    "past_revenue_growth_5y": 0.09056428571428571
+   },
+   "Banks (Regional)": {
+    "firms": 568.0,
+    "expected_revenue_growth_5y": 0.17826726139680252,
+    "past_revenue_growth_5y": 0.08046543624161075
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.0036498958249284452,
+    "past_revenue_growth_5y": 0.0342775
+   },
+   "Beverage (Soft)": {
+    "firms": 27.0,
+    "expected_revenue_growth_5y": 0.0504300605745317,
+    "past_revenue_growth_5y": 0.085835
+   },
+   "Broadcasting": {
+    "firms": 24.0,
+    "expected_revenue_growth_5y": 0.01625943759078737,
+    "past_revenue_growth_5y": 0.08410105263157895
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 32.0,
+    "expected_revenue_growth_5y": 0.05732822611478685,
+    "past_revenue_growth_5y": 0.3551565217391305
+   },
+   "Building Materials": {
+    "firms": 41.0,
+    "expected_revenue_growth_5y": 0.03098958697335133,
+    "past_revenue_growth_5y": 0.04138741935483869
+   },
+   "Business & Consumer Services": {
+    "firms": 155.0,
+    "expected_revenue_growth_5y": 0.02513438323270609,
+    "past_revenue_growth_5y": 0.058026913580246926
+   },
+   "Cable TV": {
+    "firms": 9.0,
+    "expected_revenue_growth_5y": -0.004421044873086144,
+    "past_revenue_growth_5y": 0.2694285714285714
+   },
+   "Chemical (Basic)": {
+    "firms": 29.0,
+    "expected_revenue_growth_5y": 0.1496789383344749,
+    "past_revenue_growth_5y": 0.13884705882352943
+   },
+   "Chemical (Diversified)": {
+    "firms": 4.0,
+    "expected_revenue_growth_5y": 0.017050070460989386,
+    "past_revenue_growth_5y": 0.014379999999999997
+   },
+   "Chemical (Specialty)": {
+    "firms": 59.0,
+    "expected_revenue_growth_5y": 0.07605642270313354,
+    "past_revenue_growth_5y": 0.08035348837209305
+   },
+   "Coal & Related Energy": {
+    "firms": 16.0,
+    "expected_revenue_growth_5y": 0.9316700287299322,
+    "past_revenue_growth_5y": 0.1923857142857143
+   },
+   "Computer Services": {
+    "firms": 64.0,
+    "expected_revenue_growth_5y": 0.19461255957032925,
+    "past_revenue_growth_5y": 0.2709984210526316
+   },
+   "Computers/Peripherals": {
+    "firms": 36.0,
+    "expected_revenue_growth_5y": 0.09951359241106256,
+    "past_revenue_growth_5y": 0.06710869565217391
+   },
+   "Construction Supplies": {
+    "firms": 40.0,
+    "expected_revenue_growth_5y": 0.6081423222756666,
+    "past_revenue_growth_5y": 0.13703928571428567
+   },
+   "Diversified": {
+    "firms": 20.0,
+    "expected_revenue_growth_5y": 0.024471693363917968,
+    "past_revenue_growth_5y": 0.08903
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 496.0,
+    "expected_revenue_growth_5y": 0.5147536568139803,
+    "past_revenue_growth_5y": 0.2892677777777777
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 228.0,
+    "expected_revenue_growth_5y": 0.33555368153012877,
+    "past_revenue_growth_5y": 0.1844677500000001
+   },
+   "Education": {
+    "firms": 32.0,
+    "expected_revenue_growth_5y": 0.04773917346090263,
+    "past_revenue_growth_5y": 0.07738312500000001
+   },
+   "Electrical Equipment": {
+    "firms": 112.0,
+    "expected_revenue_growth_5y": 0.2726852658171488,
+    "past_revenue_growth_5y": 0.19174545454545455
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 8.0,
+    "expected_revenue_growth_5y": 0.034638969451566526,
+    "past_revenue_growth_5y": -0.034859999999999995
+   },
+   "Electronics (General)": {
+    "firms": 114.0,
+    "expected_revenue_growth_5y": 0.13818936396269463,
+    "past_revenue_growth_5y": 0.07268302631578946
+   },
+   "Engineering/Construction": {
+    "firms": 48.0,
+    "expected_revenue_growth_5y": 0.06324258073968597,
+    "past_revenue_growth_5y": 0.11701107142857142
+   },
+   "Entertainment": {
+    "firms": 92.0,
+    "expected_revenue_growth_5y": 0.0720759724439951,
+    "past_revenue_growth_5y": 0.16430787878787878
+   },
+   "Environmental & Waste Services": {
+    "firms": 53.0,
+    "expected_revenue_growth_5y": 0.19879004381188223,
+    "past_revenue_growth_5y": 0.21702173913043477
+   },
+   "Farming/Agriculture": {
+    "firms": 35.0,
+    "expected_revenue_growth_5y": 0.009335178523611083,
+    "past_revenue_growth_5y": 0.14021952380952382
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 176.0,
+    "expected_revenue_growth_5y": 0.06377438763454427,
+    "past_revenue_growth_5y": 0.11297944444444441
+   },
+   "Food Processing": {
+    "firms": 78.0,
+    "expected_revenue_growth_5y": 0.01872118354996143,
+    "past_revenue_growth_5y": 0.07158021739130435
+   },
+   "Food Wholesalers": {
+    "firms": 13.0,
+    "expected_revenue_growth_5y": 0.030350125993061194,
+    "past_revenue_growth_5y": 0.13276666666666667
+   },
+   "Furn/Home Furnishings": {
+    "firms": 27.0,
+    "expected_revenue_growth_5y": 0.02345329697498022,
+    "past_revenue_growth_5y": 0.009873809523809528
+   },
+   "Green & Renewable Energy": {
+    "firms": 15.0,
+    "expected_revenue_growth_5y": 0.09428654395292065,
+    "past_revenue_growth_5y": 0.17101999999999998
+   },
+   "Healthcare Products": {
+    "firms": 204.0,
+    "expected_revenue_growth_5y": 0.3465680873491089,
+    "past_revenue_growth_5y": 0.18410674796747967
+   },
+   "Healthcare Support Services": {
+    "firms": 104.0,
+    "expected_revenue_growth_5y": 0.06221233821511167,
+    "past_revenue_growth_5y": 0.13121750000000001
+   },
+   "Heathcare Information and Technology": {
+    "firms": 115.0,
+    "expected_revenue_growth_5y": 0.07398723723600419,
+    "past_revenue_growth_5y": 0.15573530303030306
+   },
+   "Homebuilding": {
+    "firms": 30.0,
+    "expected_revenue_growth_5y": 0.022700811023856238,
+    "past_revenue_growth_5y": 0.09872173913043479
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 31.0,
+    "expected_revenue_growth_5y": 0.03821356269383522,
+    "past_revenue_growth_5y": 0.1594458823529412
+   },
+   "Hotel/Gaming": {
+    "firms": 63.0,
+    "expected_revenue_growth_5y": 0.08749019499489571,
+    "past_revenue_growth_5y": 0.21817099999999992
+   },
+   "Household Products": {
+    "firms": 110.0,
+    "expected_revenue_growth_5y": 0.04286425155447655,
+    "past_revenue_growth_5y": 0.08087382978723406
+   },
+   "Information Services": {
+    "firms": 15.0,
+    "expected_revenue_growth_5y": 0.02129455367945939,
+    "past_revenue_growth_5y": 0.06770909090909091
+   },
+   "Insurance (General)": {
+    "firms": 21.0,
+    "expected_revenue_growth_5y": 0.08285465106193467,
+    "past_revenue_growth_5y": 0.1182776923076923
+   },
+   "Insurance (Life)": {
+    "firms": 20.0,
+    "expected_revenue_growth_5y": 0.03188384940360758,
+    "past_revenue_growth_5y": 0.025189999999999997
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 57.0,
+    "expected_revenue_growth_5y": 0.05191886216002575,
+    "past_revenue_growth_5y": 0.08764183673469389
+   },
+   "Investments & Asset Management": {
+    "firms": 283.0,
+    "expected_revenue_growth_5y": 0.06396343773629239,
+    "past_revenue_growth_5y": 0.0568886274509804
+   },
+   "Machinery": {
+    "firms": 105.0,
+    "expected_revenue_growth_5y": 0.09799234473829344,
+    "past_revenue_growth_5y": 0.10368774647887326
+   },
+   "Metals & Mining": {
+    "firms": 73.0,
+    "expected_revenue_growth_5y": 0.3444091262156368,
+    "past_revenue_growth_5y": 0.0867066666666667
+   },
+   "Office Equipment & Services": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.05279562031308249,
+    "past_revenue_growth_5y": 0.08130000000000001
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 4.0,
+    "expected_revenue_growth_5y": -0.002574776420919448,
+    "past_revenue_growth_5y": 0.0462
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 142.0,
+    "expected_revenue_growth_5y": 0.05645295042344334,
+    "past_revenue_growth_5y": 0.17612520547945207
+   },
+   "Oil/Gas Distribution": {
+    "firms": 23.0,
+    "expected_revenue_growth_5y": 0.06229540507122133,
+    "past_revenue_growth_5y": 0.2012806666666667
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 97.0,
+    "expected_revenue_growth_5y": 0.050191117723462075,
+    "past_revenue_growth_5y": 0.1078592727272727
+   },
+   "Packaging & Container": {
+    "firms": 19.0,
+    "expected_revenue_growth_5y": 0.02241516459512567,
+    "past_revenue_growth_5y": 0.04662999999999999
+   },
+   "Paper/Forest Products": {
+    "firms": 6.0,
+    "expected_revenue_growth_5y": 0.01692072761921115,
+    "past_revenue_growth_5y": -0.0033999999999999985
+   },
+   "Power": {
+    "firms": 46.0,
+    "expected_revenue_growth_5y": 0.037810652247236294,
+    "past_revenue_growth_5y": 0.06735309523809524
+   },
+   "Precious Metals": {
+    "firms": 56.0,
+    "expected_revenue_growth_5y": 0.1932153040692146,
+    "past_revenue_growth_5y": 0.46045454545454545
+   },
+   "Publishing & Newspapers": {
+    "firms": 19.0,
+    "expected_revenue_growth_5y": 0.031918756937836856,
+    "past_revenue_growth_5y": 0.00039916666666666453
+   },
+   "R.E.I.T.": {
+    "firms": 190.0,
+    "expected_revenue_growth_5y": 0.029984642997186076,
+    "past_revenue_growth_5y": 0.12590256249999998
+   },
+   "Real Estate (Development)": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.06300442462507005,
+    "past_revenue_growth_5y": 0.2860833333333333
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 12.0,
+    "expected_revenue_growth_5y": null,
+    "past_revenue_growth_5y": 0.09596799999999998
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 54.0,
+    "expected_revenue_growth_5y": 0.07510704396012491,
+    "past_revenue_growth_5y": 0.1262712121212121
+   },
+   "Recreation": {
+    "firms": 49.0,
+    "expected_revenue_growth_5y": 0.006303857268662907,
+    "past_revenue_growth_5y": 0.0914083333333333
+   },
+   "Reinsurance": {
+    "firms": 1.0,
+    "expected_revenue_growth_5y": 0.0694280808405181,
+    "past_revenue_growth_5y": 0.09390000000000001
+   },
+   "Restaurant/Dining": {
+    "firms": 64.0,
+    "expected_revenue_growth_5y": 0.11325981854646631,
+    "past_revenue_growth_5y": 0.13935384615384616
+   },
+   "Retail (Automotive)": {
+    "firms": 34.0,
+    "expected_revenue_growth_5y": 0.021837563090471707,
+    "past_revenue_growth_5y": 0.15421952380952383
+   },
+   "Retail (Building Supply)": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.03162076701718,
+    "past_revenue_growth_5y": 0.0073341666666666624
+   },
+   "Retail (Distributors)": {
+    "firms": 62.0,
+    "expected_revenue_growth_5y": 0.057266171379675,
+    "past_revenue_growth_5y": 0.10115166666666661
+   },
+   "Retail (General)": {
+    "firms": 23.0,
+    "expected_revenue_growth_5y": 0.04011938413192602,
+    "past_revenue_growth_5y": 0.09921764705882354
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 15.0,
+    "expected_revenue_growth_5y": 0.03218068091759537,
+    "past_revenue_growth_5y": -0.026340000000000013
+   },
+   "Retail (REITs)": {
+    "firms": 26.0,
+    "expected_revenue_growth_5y": 0.04681986062737348,
+    "past_revenue_growth_5y": 0.131436
+   },
+   "Retail (Special Lines)": {
+    "firms": 94.0,
+    "expected_revenue_growth_5y": 0.0008893312633632503,
+    "past_revenue_growth_5y": 0.06960433333333332
+   },
+   "Rubber& Tires": {
+    "firms": 3.0,
+    "expected_revenue_growth_5y": -0.0023044248098936793,
+    "past_revenue_growth_5y": -0.13225
+   },
+   "Semiconductor": {
+    "firms": 66.0,
+    "expected_revenue_growth_5y": 0.11708742811483638,
+    "past_revenue_growth_5y": 0.11177130434782612
+   },
+   "Semiconductor Equip": {
+    "firms": 31.0,
+    "expected_revenue_growth_5y": 0.09971656312516193,
+    "past_revenue_growth_5y": 0.0937880769230769
+   },
+   "Shipbuilding & Marine": {
+    "firms": 8.0,
+    "expected_revenue_growth_5y": null,
+    "past_revenue_growth_5y": -0.0011799999999999996
+   },
+   "Shoe": {
+    "firms": 11.0,
+    "expected_revenue_growth_5y": 0.026532143552245868,
+    "past_revenue_growth_5y": 0.12427285714285714
+   },
+   "Software (Entertainment)": {
+    "firms": 77.0,
+    "expected_revenue_growth_5y": 0.07776422692296701,
+    "past_revenue_growth_5y": 0.16715064516129036
+   },
+   "Software (Internet)": {
+    "firms": 29.0,
+    "expected_revenue_growth_5y": 0.17712191582429146,
+    "past_revenue_growth_5y": 0.291795
+   },
+   "Software (System & Application)": {
+    "firms": 309.0,
+    "expected_revenue_growth_5y": 0.12332655187249371,
+    "past_revenue_growth_5y": 0.19564499999999993
+   },
+   "Steel": {
+    "firms": 19.0,
+    "expected_revenue_growth_5y": 0.04933922259980226,
+    "past_revenue_growth_5y": 0.11373529411764703
+   },
+   "Telecom (Wireless)": {
+    "firms": 12.0,
+    "expected_revenue_growth_5y": -0.203046797594161,
+    "past_revenue_growth_5y": 0.037001428571428574
+   },
+   "Telecom. Equipment": {
+    "firms": 57.0,
+    "expected_revenue_growth_5y": 0.11677367322513243,
+    "past_revenue_growth_5y": 0.032719756097560976
+   },
+   "Telecom. Services": {
+    "firms": 39.0,
+    "expected_revenue_growth_5y": 0.20377435658866944,
+    "past_revenue_growth_5y": 0.13567500000000002
+   },
+   "Tobacco": {
+    "firms": 10.0,
+    "expected_revenue_growth_5y": 0.02367045900631326,
+    "past_revenue_growth_5y": 0.02911
+   },
+   "Transportation": {
+    "firms": 19.0,
+    "expected_revenue_growth_5y": 0.2722430544179404,
+    "past_revenue_growth_5y": 0.09120833333333332
+   },
+   "Transportation (Railroads)": {
+    "firms": 4.0,
+    "expected_revenue_growth_5y": 0.034543195799619175,
+    "past_revenue_growth_5y": 0.049100000000000005
+   },
+   "Trucking": {
+    "firms": 26.0,
+    "expected_revenue_growth_5y": 0.03815491227478529,
+    "past_revenue_growth_5y": 0.033348823529411764
+   },
+   "Utility (General)": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.023960235008285702,
+    "past_revenue_growth_5y": 0.05332142857142856
+   },
+   "Utility (Water)": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.11913695467675307,
+    "past_revenue_growth_5y": 0.1329741666666667
+   },
+   "Total Market": {
+    "firms": 5994.0,
+    "expected_revenue_growth_5y": 0.15708229633910167,
+    "past_revenue_growth_5y": 0.1276619611360236
+   },
+   "Total Market (without financials)": {
+    "firms": 4822.0,
+    "expected_revenue_growth_5y": 0.1665978608348192,
+    "past_revenue_growth_5y": 0.13745559399824456
+   }
+  },
+  "Europe": {
+   "Advertising": {
+    "firms": 83.0,
+    "expected_revenue_growth_5y": 0.015992494541747025,
+    "past_revenue_growth_5y": 0.16273508196721312
+   },
+   "Aerospace/Defense": {
+    "firms": 67.0,
+    "expected_revenue_growth_5y": 0.0830950174606344,
+    "past_revenue_growth_5y": 0.09510708333333336
+   },
+   "Air Transport": {
+    "firms": 33.0,
+    "expected_revenue_growth_5y": 0.014052979995382959,
+    "past_revenue_growth_5y": 0.25500666666666666
+   },
+   "Apparel": {
+    "firms": 109.0,
+    "expected_revenue_growth_5y": 0.048263684833299375,
+    "past_revenue_growth_5y": 0.1828366279069767
+   },
+   "Auto & Truck": {
+    "firms": 31.0,
+    "expected_revenue_growth_5y": 0.10558819331932581,
+    "past_revenue_growth_5y": 0.14512714285714284
+   },
+   "Auto Parts": {
+    "firms": 58.0,
+    "expected_revenue_growth_5y": 0.02607850773797602,
+    "past_revenue_growth_5y": 0.15735325581395349
+   },
+   "Bank (Money Center)": {
+    "firms": 113.0,
+    "expected_revenue_growth_5y": 0.053144006407647444,
+    "past_revenue_growth_5y": 0.20051759259259255
+   },
+   "Banks (Regional)": {
+    "firms": 69.0,
+    "expected_revenue_growth_5y": 0.09091967758006196,
+    "past_revenue_growth_5y": 0.11707855072463765
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 52.0,
+    "expected_revenue_growth_5y": 0.015726220956642643,
+    "past_revenue_growth_5y": 0.08275560975609757
+   },
+   "Beverage (Soft)": {
+    "firms": 14.0,
+    "expected_revenue_growth_5y": 0.05050290744280909,
+    "past_revenue_growth_5y": 0.21997857142857147
+   },
+   "Broadcasting": {
+    "firms": 18.0,
+    "expected_revenue_growth_5y": 0.04280030881961405,
+    "past_revenue_growth_5y": 0.04820866666666666
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 69.0,
+    "expected_revenue_growth_5y": 0.1557139645422664,
+    "past_revenue_growth_5y": 0.2099149056603772
+   },
+   "Building Materials": {
+    "firms": 84.0,
+    "expected_revenue_growth_5y": 0.04661552260436282,
+    "past_revenue_growth_5y": 0.09595421875
+   },
+   "Business & Consumer Services": {
+    "firms": 176.0,
+    "expected_revenue_growth_5y": 0.05677381291010518,
+    "past_revenue_growth_5y": 0.11609374045801527
+   },
+   "Cable TV": {
+    "firms": 2.0,
+    "expected_revenue_growth_5y": 0.019555450031724764,
+    "past_revenue_growth_5y": -0.015935
+   },
+   "Chemical (Basic)": {
+    "firms": 58.0,
+    "expected_revenue_growth_5y": 0.0026544378448668774,
+    "past_revenue_growth_5y": 0.18892162162162163
+   },
+   "Chemical (Diversified)": {
+    "firms": 7.0,
+    "expected_revenue_growth_5y": 0.009065158150987362,
+    "past_revenue_growth_5y": 0.0013666666666666658
+   },
+   "Chemical (Specialty)": {
+    "firms": 92.0,
+    "expected_revenue_growth_5y": 0.05059975629966345,
+    "past_revenue_growth_5y": 0.14320323943661972
+   },
+   "Coal & Related Energy": {
+    "firms": 15.0,
+    "expected_revenue_growth_5y": 0.37286926094138617,
+    "past_revenue_growth_5y": 0.2237777777777778
+   },
+   "Computer Services": {
+    "firms": 210.0,
+    "expected_revenue_growth_5y": 0.08719424305919513,
+    "past_revenue_growth_5y": 0.12363653061224486
+   },
+   "Computers/Peripherals": {
+    "firms": 38.0,
+    "expected_revenue_growth_5y": 0.07665457388269509,
+    "past_revenue_growth_5y": 0.14520249999999998
+   },
+   "Construction Supplies": {
+    "firms": 119.0,
+    "expected_revenue_growth_5y": 0.08743182074362159,
+    "past_revenue_growth_5y": 0.22137934782608693
+   },
+   "Diversified": {
+    "firms": 72.0,
+    "expected_revenue_growth_5y": 0.30617118954865236,
+    "past_revenue_growth_5y": 0.18234033898305085
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 199.0,
+    "expected_revenue_growth_5y": 0.42580884861824747,
+    "past_revenue_growth_5y": 0.1837783695652174
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 115.0,
+    "expected_revenue_growth_5y": 0.2004776875584476,
+    "past_revenue_growth_5y": 0.22933914285714285
+   },
+   "Education": {
+    "firms": 18.0,
+    "expected_revenue_growth_5y": 0.07079385508082925,
+    "past_revenue_growth_5y": 0.2505171428571429
+   },
+   "Electrical Equipment": {
+    "firms": 146.0,
+    "expected_revenue_growth_5y": 0.1279939808322789,
+    "past_revenue_growth_5y": 0.14599739130434786
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 17.0,
+    "expected_revenue_growth_5y": 0.037168504440509176,
+    "past_revenue_growth_5y": 0.11832307692307692
+   },
+   "Electronics (General)": {
+    "firms": 142.0,
+    "expected_revenue_growth_5y": 0.12357642307394086,
+    "past_revenue_growth_5y": 0.09470183486238531
+   },
+   "Engineering/Construction": {
+    "firms": 160.0,
+    "expected_revenue_growth_5y": 0.04962068790514856,
+    "past_revenue_growth_5y": 0.13587111111111105
+   },
+   "Entertainment": {
+    "firms": 199.0,
+    "expected_revenue_growth_5y": 0.09914859915850331,
+    "past_revenue_growth_5y": 0.13728553719008268
+   },
+   "Environmental & Waste Services": {
+    "firms": 48.0,
+    "expected_revenue_growth_5y": 0.0630557806222333,
+    "past_revenue_growth_5y": 0.13610333333333333
+   },
+   "Farming/Agriculture": {
+    "firms": 46.0,
+    "expected_revenue_growth_5y": 0.019628185636176472,
+    "past_revenue_growth_5y": 0.16149051282051277
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 146.0,
+    "expected_revenue_growth_5y": 0.057332749954400186,
+    "past_revenue_growth_5y": 0.19110173469387756
+   },
+   "Food Processing": {
+    "firms": 173.0,
+    "expected_revenue_growth_5y": 0.14249819041161052,
+    "past_revenue_growth_5y": 0.19845816666666663
+   },
+   "Food Wholesalers": {
+    "firms": 11.0,
+    "expected_revenue_growth_5y": 0.02637281162529237,
+    "past_revenue_growth_5y": 0.12926666666666667
+   },
+   "Furn/Home Furnishings": {
+    "firms": 53.0,
+    "expected_revenue_growth_5y": -0.0019642559843688037,
+    "past_revenue_growth_5y": 0.1691088095238095
+   },
+   "Green & Renewable Energy": {
+    "firms": 60.0,
+    "expected_revenue_growth_5y": 0.10408712779657223,
+    "past_revenue_growth_5y": 0.18726031249999994
+   },
+   "Healthcare Products": {
+    "firms": 163.0,
+    "expected_revenue_growth_5y": 0.18096287375455974,
+    "past_revenue_growth_5y": 0.22755078740157475
+   },
+   "Healthcare Support Services": {
+    "firms": 47.0,
+    "expected_revenue_growth_5y": 0.05512685007486492,
+    "past_revenue_growth_5y": 0.13214718749999999
+   },
+   "Heathcare Information and Technology": {
+    "firms": 89.0,
+    "expected_revenue_growth_5y": 0.09770121839672359,
+    "past_revenue_growth_5y": 0.1376719117647059
+   },
+   "Homebuilding": {
+    "firms": 36.0,
+    "expected_revenue_growth_5y": 0.11620823253654056,
+    "past_revenue_growth_5y": 0.049640967741935486
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 29.0,
+    "expected_revenue_growth_5y": 0.043598748661936,
+    "past_revenue_growth_5y": 0.180828
+   },
+   "Hotel/Gaming": {
+    "firms": 103.0,
+    "expected_revenue_growth_5y": 0.07988342756517741,
+    "past_revenue_growth_5y": 0.320371111111111
+   },
+   "Household Products": {
+    "firms": 65.0,
+    "expected_revenue_growth_5y": 0.03714889094209643,
+    "past_revenue_growth_5y": 0.1640939130434783
+   },
+   "Information Services": {
+    "firms": 6.0,
+    "expected_revenue_growth_5y": 0.01055889412496569,
+    "past_revenue_growth_5y": 0.0348
+   },
+   "Insurance (General)": {
+    "firms": 34.0,
+    "expected_revenue_growth_5y": 0.05540946519729452,
+    "past_revenue_growth_5y": 0.060001250000000006
+   },
+   "Insurance (Life)": {
+    "firms": 15.0,
+    "expected_revenue_growth_5y": 0.013994290950689247,
+    "past_revenue_growth_5y": 0.07561384615384616
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 19.0,
+    "expected_revenue_growth_5y": 0.012936713204159256,
+    "past_revenue_growth_5y": 0.24148125
+   },
+   "Investments & Asset Management": {
+    "firms": 338.0,
+    "expected_revenue_growth_5y": 0.03552218061769246,
+    "past_revenue_growth_5y": 0.17502884615384617
+   },
+   "Machinery": {
+    "firms": 210.0,
+    "expected_revenue_growth_5y": 0.13194603914105335,
+    "past_revenue_growth_5y": 0.08444313953488372
+   },
+   "Metals & Mining": {
+    "firms": 118.0,
+    "expected_revenue_growth_5y": 0.05628193252160501,
+    "past_revenue_growth_5y": 0.18426999999999996
+   },
+   "Office Equipment & Services": {
+    "firms": 20.0,
+    "expected_revenue_growth_5y": -0.03820441569766658,
+    "past_revenue_growth_5y": 0.061678750000000004
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 12.0,
+    "expected_revenue_growth_5y": 0.005614592456143757,
+    "past_revenue_growth_5y": 0.10701666666666666
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 83.0,
+    "expected_revenue_growth_5y": 0.24981298627136184,
+    "past_revenue_growth_5y": 0.18862309523809523
+   },
+   "Oil/Gas Distribution": {
+    "firms": 30.0,
+    "expected_revenue_growth_5y": 0.043220775584367654,
+    "past_revenue_growth_5y": 0.10994090909090908
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 58.0,
+    "expected_revenue_growth_5y": 0.017501623302924922,
+    "past_revenue_growth_5y": 0.12942066666666668
+   },
+   "Packaging & Container": {
+    "firms": 42.0,
+    "expected_revenue_growth_5y": 0.02166652403622099,
+    "past_revenue_growth_5y": 0.2098515625
+   },
+   "Paper/Forest Products": {
+    "firms": 36.0,
+    "expected_revenue_growth_5y": 0.028259213408335246,
+    "past_revenue_growth_5y": 0.07695666666666665
+   },
+   "Power": {
+    "firms": 69.0,
+    "expected_revenue_growth_5y": 0.018770720518111364,
+    "past_revenue_growth_5y": 0.14971818181818183
+   },
+   "Precious Metals": {
+    "firms": 39.0,
+    "expected_revenue_growth_5y": 0.07545247944197644,
+    "past_revenue_growth_5y": 0.13800166666666666
+   },
+   "Publishing & Newspapers": {
+    "firms": 59.0,
+    "expected_revenue_growth_5y": -0.007905721484507248,
+    "past_revenue_growth_5y": 0.0799214
+   },
+   "R.E.I.T.": {
+    "firms": 138.0,
+    "expected_revenue_growth_5y": 0.023157006381394857,
+    "past_revenue_growth_5y": 0.19748091743119267
+   },
+   "Real Estate (Development)": {
+    "firms": 61.0,
+    "expected_revenue_growth_5y": 0.17471977121796753,
+    "past_revenue_growth_5y": 0.08617702702702702
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 45.0,
+    "expected_revenue_growth_5y": 0.044353079903997,
+    "past_revenue_growth_5y": 0.2389386842105263
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 219.0,
+    "expected_revenue_growth_5y": 0.13108814432813756,
+    "past_revenue_growth_5y": 0.08844263803680982
+   },
+   "Recreation": {
+    "firms": 59.0,
+    "expected_revenue_growth_5y": 0.04675251431918781,
+    "past_revenue_growth_5y": 0.09998190476190477
+   },
+   "Reinsurance": {
+    "firms": 4.0,
+    "expected_revenue_growth_5y": 0.031102656188190192,
+    "past_revenue_growth_5y": 0.011909999999999999
+   },
+   "Restaurant/Dining": {
+    "firms": 38.0,
+    "expected_revenue_growth_5y": 0.04281140221214369,
+    "past_revenue_growth_5y": 0.2125866666666666
+   },
+   "Retail (Automotive)": {
+    "firms": 22.0,
+    "expected_revenue_growth_5y": 0.0607540249922182,
+    "past_revenue_growth_5y": 0.21276000000000003
+   },
+   "Retail (Building Supply)": {
+    "firms": 26.0,
+    "expected_revenue_growth_5y": 0.029029245166567075,
+    "past_revenue_growth_5y": 0.062855
+   },
+   "Retail (Distributors)": {
+    "firms": 117.0,
+    "expected_revenue_growth_5y": 0.04166697334157903,
+    "past_revenue_growth_5y": 0.09535164835164829
+   },
+   "Retail (General)": {
+    "firms": 31.0,
+    "expected_revenue_growth_5y": 0.057786060298186004,
+    "past_revenue_growth_5y": 0.0998842105263158
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 34.0,
+    "expected_revenue_growth_5y": 0.03647122061897648,
+    "past_revenue_growth_5y": 0.1178207142857143
+   },
+   "Retail (REITs)": {
+    "firms": 28.0,
+    "expected_revenue_growth_5y": 0.08411607716443201,
+    "past_revenue_growth_5y": 0.1577908333333333
+   },
+   "Retail (Special Lines)": {
+    "firms": 105.0,
+    "expected_revenue_growth_5y": 0.02702403445187795,
+    "past_revenue_growth_5y": 0.08014916666666666
+   },
+   "Rubber& Tires": {
+    "firms": 10.0,
+    "expected_revenue_growth_5y": -0.010926949951001935,
+    "past_revenue_growth_5y": 0.16145800000000002
+   },
+   "Semiconductor": {
+    "firms": 36.0,
+    "expected_revenue_growth_5y": 0.06805957411686284,
+    "past_revenue_growth_5y": 0.11805473684210525
+   },
+   "Semiconductor Equip": {
+    "firms": 21.0,
+    "expected_revenue_growth_5y": 0.22617986820506086,
+    "past_revenue_growth_5y": 0.06337466666666666
+   },
+   "Shipbuilding & Marine": {
+    "firms": 65.0,
+    "expected_revenue_growth_5y": -0.00032325445319986157,
+    "past_revenue_growth_5y": 0.18562833333333334
+   },
+   "Shoe": {
+    "firms": 9.0,
+    "expected_revenue_growth_5y": 0.05159322664074924,
+    "past_revenue_growth_5y": 0.04928285714285715
+   },
+   "Software (Entertainment)": {
+    "firms": 51.0,
+    "expected_revenue_growth_5y": 0.08416164429861595,
+    "past_revenue_growth_5y": 0.4263953571428571
+   },
+   "Software (Internet)": {
+    "firms": 23.0,
+    "expected_revenue_growth_5y": 0.026276255998311675,
+    "past_revenue_growth_5y": 0.1711894736842105
+   },
+   "Software (System & Application)": {
+    "firms": 290.0,
+    "expected_revenue_growth_5y": 0.11548965285710905,
+    "past_revenue_growth_5y": 0.1331767708333333
+   },
+   "Steel": {
+    "firms": 57.0,
+    "expected_revenue_growth_5y": 0.043608340916778905,
+    "past_revenue_growth_5y": 0.17704386363636362
+   },
+   "Telecom (Wireless)": {
+    "firms": 11.0,
+    "expected_revenue_growth_5y": 0.05086762029458994,
+    "past_revenue_growth_5y": 0.04887777777777777
+   },
+   "Telecom. Equipment": {
+    "firms": 50.0,
+    "expected_revenue_growth_5y": 0.026832690780247706,
+    "past_revenue_growth_5y": 0.07825547619047618
+   },
+   "Telecom. Services": {
+    "firms": 62.0,
+    "expected_revenue_growth_5y": 0.035021222270342586,
+    "past_revenue_growth_5y": 0.0634704255319149
+   },
+   "Tobacco": {
+    "firms": 5.0,
+    "expected_revenue_growth_5y": -0.014584762026984499,
+    "past_revenue_growth_5y": 0.035668
+   },
+   "Transportation": {
+    "firms": 56.0,
+    "expected_revenue_growth_5y": -0.005116032139328219,
+    "past_revenue_growth_5y": 0.12212729729729727
+   },
+   "Transportation (Railroads)": {
+    "firms": 8.0,
+    "expected_revenue_growth_5y": -0.07203241126994447,
+    "past_revenue_growth_5y": 0.10698333333333332
+   },
+   "Trucking": {
+    "firms": 7.0,
+    "expected_revenue_growth_5y": 0.07688223283035252,
+    "past_revenue_growth_5y": 0.14225
+   },
+   "Utility (General)": {
+    "firms": 18.0,
+    "expected_revenue_growth_5y": -0.0025380613075977145,
+    "past_revenue_growth_5y": 0.11709333333333331
+   },
+   "Utility (Water)": {
+    "firms": 12.0,
+    "expected_revenue_growth_5y": 0.04466313642105916,
+    "past_revenue_growth_5y": 0.0808111111111111
+   },
+   "Grand Total": {
+    "firms": 6560.0,
+    "expected_revenue_growth_5y": 0.08773128686418344,
+    "past_revenue_growth_5y": 0.14948858910353824
+   },
+   "Total Market (without financials)": {
+    "firms": 5757.0,
+    "expected_revenue_growth_5y": 0.09202319533169505,
+    "past_revenue_growth_5y": 0.1460137416810957
+   }
+  },
+  "Global": {
+   "Advertising": {
+    "firms": 419.0,
+    "expected_revenue_growth_5y": 0.048602205756955064,
+    "past_revenue_growth_5y": 0.07674594488188972
+   },
+   "Aerospace/Defense": {
+    "firms": 319.0,
+    "expected_revenue_growth_5y": 0.15898717682298533,
+    "past_revenue_growth_5y": 0.10030113861386131
+   },
+   "Air Transport": {
+    "firms": 150.0,
+    "expected_revenue_growth_5y": 0.06222864288811811,
+    "past_revenue_growth_5y": 0.20654283464566922
+   },
+   "Apparel": {
+    "firms": 1207.0,
+    "expected_revenue_growth_5y": 0.044046796656662654,
+    "past_revenue_growth_5y": 0.09614445595854917
+   },
+   "Auto & Truck": {
+    "firms": 165.0,
+    "expected_revenue_growth_5y": 0.09876057870309682,
+    "past_revenue_growth_5y": 0.14186650485436894
+   },
+   "Auto Parts": {
+    "firms": 797.0,
+    "expected_revenue_growth_5y": 0.0456679869948897,
+    "past_revenue_growth_5y": 0.11602433962264154
+   },
+   "Bank (Money Center)": {
+    "firms": 604.0,
+    "expected_revenue_growth_5y": 0.06708208632916837,
+    "past_revenue_growth_5y": 0.19201112299465237
+   },
+   "Banks (Regional)": {
+    "firms": 825.0,
+    "expected_revenue_growth_5y": 0.08593303753436014,
+    "past_revenue_growth_5y": 0.08385352769679301
+   },
+   "Beverage (Alcoholic)": {
+    "firms": 217.0,
+    "expected_revenue_growth_5y": 0.035511229994444116,
+    "past_revenue_growth_5y": 0.08623367231638417
+   },
+   "Beverage (Soft)": {
+    "firms": 94.0,
+    "expected_revenue_growth_5y": 0.03850699637316303,
+    "past_revenue_growth_5y": 0.11468484848484849
+   },
+   "Broadcasting": {
+    "firms": 127.0,
+    "expected_revenue_growth_5y": 0.03164188642522391,
+    "past_revenue_growth_5y": 0.04378435185185185
+   },
+   "Brokerage & Investment Banking": {
+    "firms": 623.0,
+    "expected_revenue_growth_5y": 0.11512363006742472,
+    "past_revenue_growth_5y": 0.20560422037422033
+   },
+   "Building Materials": {
+    "firms": 469.0,
+    "expected_revenue_growth_5y": 0.04793334121017964,
+    "past_revenue_growth_5y": 0.061503543956043946
+   },
+   "Business & Consumer Services": {
+    "firms": 994.0,
+    "expected_revenue_growth_5y": 0.0565492906979142,
+    "past_revenue_growth_5y": 0.08317985294117648
+   },
+   "Cable TV": {
+    "firms": 42.0,
+    "expected_revenue_growth_5y": 0.011027462966729134,
+    "past_revenue_growth_5y": 0.043443243243243244
+   },
+   "Chemical (Basic)": {
+    "firms": 909.0,
+    "expected_revenue_growth_5y": 0.08146879514977741,
+    "past_revenue_growth_5y": 0.10223551440329219
+   },
+   "Chemical (Diversified)": {
+    "firms": 63.0,
+    "expected_revenue_growth_5y": 0.008399157489502415,
+    "past_revenue_growth_5y": 0.08666413793103449
+   },
+   "Chemical (Specialty)": {
+    "firms": 952.0,
+    "expected_revenue_growth_5y": 0.08288105556683673,
+    "past_revenue_growth_5y": 0.10482979108635097
+   },
+   "Coal & Related Energy": {
+    "firms": 212.0,
+    "expected_revenue_growth_5y": 0.7017105681634441,
+    "past_revenue_growth_5y": 0.14176457943925233
+   },
+   "Computer Services": {
+    "firms": 1225.0,
+    "expected_revenue_growth_5y": 0.07679563086382449,
+    "past_revenue_growth_5y": 0.13624416067146283
+   },
+   "Computers/Peripherals": {
+    "firms": 343.0,
+    "expected_revenue_growth_5y": 0.0868570080537142,
+    "past_revenue_growth_5y": 0.03269141263940521
+   },
+   "Construction Supplies": {
+    "firms": 804.0,
+    "expected_revenue_growth_5y": 0.13985152705341952,
+    "past_revenue_growth_5y": 0.10728846635367761
+   },
+   "Diversified": {
+    "firms": 329.0,
+    "expected_revenue_growth_5y": 0.10373108924525794,
+    "past_revenue_growth_5y": 0.1528802214022139
+   },
+   "Drugs (Biotechnology)": {
+    "firms": 1193.0,
+    "expected_revenue_growth_5y": 0.4786773247043064,
+    "past_revenue_growth_5y": 0.27468802443991824
+   },
+   "Drugs (Pharmaceutical)": {
+    "firms": 1260.0,
+    "expected_revenue_growth_5y": 0.1870106384159427,
+    "past_revenue_growth_5y": 0.14050234523809507
+   },
+   "Education": {
+    "firms": 281.0,
+    "expected_revenue_growth_5y": 0.04693797394157686,
+    "past_revenue_growth_5y": 0.1620242780748663
+   },
+   "Electrical Equipment": {
+    "firms": 1158.0,
+    "expected_revenue_growth_5y": 0.16940459838635233,
+    "past_revenue_growth_5y": 0.12262514465408814
+   },
+   "Electronics (Consumer & Office)": {
+    "firms": 122.0,
+    "expected_revenue_growth_5y": 0.07095601486046436,
+    "past_revenue_growth_5y": 0.0487872
+   },
+   "Electronics (General)": {
+    "firms": 1481.0,
+    "expected_revenue_growth_5y": 0.12460881698204507,
+    "past_revenue_growth_5y": 0.06761983578219538
+   },
+   "Engineering/Construction": {
+    "firms": 1390.0,
+    "expected_revenue_growth_5y": 0.04678968386996634,
+    "past_revenue_growth_5y": 0.1039016103379722
+   },
+   "Entertainment": {
+    "firms": 733.0,
+    "expected_revenue_growth_5y": 0.07755220309439535,
+    "past_revenue_growth_5y": 0.09896481707317072
+   },
+   "Environmental & Waste Services": {
+    "firms": 397.0,
+    "expected_revenue_growth_5y": 0.1292839598886425,
+    "past_revenue_growth_5y": 0.12319487394957986
+   },
+   "Farming/Agriculture": {
+    "firms": 428.0,
+    "expected_revenue_growth_5y": 0.07915276039609417,
+    "past_revenue_growth_5y": 0.14780628125000012
+   },
+   "Financial Svcs. (Non-bank & Insurance)": {
+    "firms": 1138.0,
+    "expected_revenue_growth_5y": 0.09820706345202583,
+    "past_revenue_growth_5y": 0.17024585365853662
+   },
+   "Food Processing": {
+    "firms": 1450.0,
+    "expected_revenue_growth_5y": 0.07145676461156789,
+    "past_revenue_growth_5y": 0.09651845656192226
+   },
+   "Food Wholesalers": {
+    "firms": 183.0,
+    "expected_revenue_growth_5y": -0.010722027691959127,
+    "past_revenue_growth_5y": 0.17566223076923074
+   },
+   "Furn/Home Furnishings": {
+    "firms": 383.0,
+    "expected_revenue_growth_5y": 0.048440329718854154,
+    "past_revenue_growth_5y": 0.05826565517241379
+   },
+   "Green & Renewable Energy": {
+    "firms": 258.0,
+    "expected_revenue_growth_5y": 0.13361746681641068,
+    "past_revenue_growth_5y": 0.15465707317073177
+   },
+   "Healthcare Products": {
+    "firms": 842.0,
+    "expected_revenue_growth_5y": 0.24305854620270909,
+    "past_revenue_growth_5y": 0.1487204181818183
+   },
+   "Healthcare Support Services": {
+    "firms": 478.0,
+    "expected_revenue_growth_5y": 0.071874075551637,
+    "past_revenue_growth_5y": 0.09901601351351355
+   },
+   "Heathcare Information and Technology": {
+    "firms": 430.0,
+    "expected_revenue_growth_5y": 0.14277353884822294,
+    "past_revenue_growth_5y": 0.1298355252918289
+   },
+   "Homebuilding": {
+    "firms": 160.0,
+    "expected_revenue_growth_5y": 0.06579807821369073,
+    "past_revenue_growth_5y": 0.07172586466165419
+   },
+   "Hospitals/Healthcare Facilities": {
+    "firms": 249.0,
+    "expected_revenue_growth_5y": 0.06853201913135595,
+    "past_revenue_growth_5y": 0.14257273809523807
+   },
+   "Hotel/Gaming": {
+    "firms": 656.0,
+    "expected_revenue_growth_5y": 0.07609165818965014,
+    "past_revenue_growth_5y": 0.18380844357976664
+   },
+   "Household Products": {
+    "firms": 588.0,
+    "expected_revenue_growth_5y": 0.04413299978097669,
+    "past_revenue_growth_5y": 0.0821528092783505
+   },
+   "Information Services": {
+    "firms": 86.0,
+    "expected_revenue_growth_5y": 0.042695994909814614,
+    "past_revenue_growth_5y": 0.10515932203389827
+   },
+   "Insurance (General)": {
+    "firms": 204.0,
+    "expected_revenue_growth_5y": 0.04370106387092058,
+    "past_revenue_growth_5y": 0.11401363636363636
+   },
+   "Insurance (Life)": {
+    "firms": 143.0,
+    "expected_revenue_growth_5y": 0.038232315015499715,
+    "past_revenue_growth_5y": 0.062243166666666655
+   },
+   "Insurance (Prop/Cas.)": {
+    "firms": 248.0,
+    "expected_revenue_growth_5y": 0.025744031184364545,
+    "past_revenue_growth_5y": 0.12782212560386477
+   },
+   "Investments & Asset Management": {
+    "firms": 1315.0,
+    "expected_revenue_growth_5y": 0.08061026365316837,
+    "past_revenue_growth_5y": 0.1776110707456979
+   },
+   "Machinery": {
+    "firms": 1553.0,
+    "expected_revenue_growth_5y": 0.10091796752233098,
+    "past_revenue_growth_5y": 0.0867889780405405
+   },
+   "Metals & Mining": {
+    "firms": 1874.0,
+    "expected_revenue_growth_5y": 0.5358068247602954,
+    "past_revenue_growth_5y": 0.2560405020080321
+   },
+   "Office Equipment & Services": {
+    "firms": 139.0,
+    "expected_revenue_growth_5y": 0.012194197878166316,
+    "past_revenue_growth_5y": 0.0466839175257732
+   },
+   "Oil/Gas (Integrated)": {
+    "firms": 34.0,
+    "expected_revenue_growth_5y": 0.038951571092370976,
+    "past_revenue_growth_5y": 0.10255882352941176
+   },
+   "Oil/Gas (Production and Exploration)": {
+    "firms": 539.0,
+    "expected_revenue_growth_5y": 0.18508320055618835,
+    "past_revenue_growth_5y": 0.22485934426229515
+   },
+   "Oil/Gas Distribution": {
+    "firms": 186.0,
+    "expected_revenue_growth_5y": 0.08568571129579496,
+    "past_revenue_growth_5y": 0.09591255639097744
+   },
+   "Oilfield Svcs/Equip.": {
+    "firms": 431.0,
+    "expected_revenue_growth_5y": 0.038569978431618634,
+    "past_revenue_growth_5y": 0.11601196923076922
+   },
+   "Packaging & Container": {
+    "firms": 438.0,
+    "expected_revenue_growth_5y": 0.03659572077321525,
+    "past_revenue_growth_5y": 0.07855668674698799
+   },
+   "Paper/Forest Products": {
+    "firms": 271.0,
+    "expected_revenue_growth_5y": 0.020022737158355803,
+    "past_revenue_growth_5y": 0.06921285714285713
+   },
+   "Power": {
+    "firms": 486.0,
+    "expected_revenue_growth_5y": 0.026897985176121613,
+    "past_revenue_growth_5y": 0.10156057279236279
+   },
+   "Precious Metals": {
+    "firms": 777.0,
+    "expected_revenue_growth_5y": 0.38398339952196386,
+    "past_revenue_growth_5y": 0.37462456989247334
+   },
+   "Publishing & Newspapers": {
+    "firms": 307.0,
+    "expected_revenue_growth_5y": 0.01699366404532198,
+    "past_revenue_growth_5y": 0.030572470588235295
+   },
+   "R.E.I.T.": {
+    "firms": 643.0,
+    "expected_revenue_growth_5y": 0.07539979514010486,
+    "past_revenue_growth_5y": 0.11494384458077717
+   },
+   "Real Estate (Development)": {
+    "firms": 895.0,
+    "expected_revenue_growth_5y": 0.1269864554475711,
+    "past_revenue_growth_5y": 0.10927880785413732
+   },
+   "Real Estate (General/Diversified)": {
+    "firms": 312.0,
+    "expected_revenue_growth_5y": 0.06781245839312326,
+    "past_revenue_growth_5y": 0.11694891050583667
+   },
+   "Real Estate (Operations & Services)": {
+    "firms": 752.0,
+    "expected_revenue_growth_5y": 0.19094778039304333,
+    "past_revenue_growth_5y": 0.10695155080213904
+   },
+   "Recreation": {
+    "firms": 332.0,
+    "expected_revenue_growth_5y": 0.06160943470874761,
+    "past_revenue_growth_5y": 0.08771458498023714
+   },
+   "Reinsurance": {
+    "firms": 32.0,
+    "expected_revenue_growth_5y": -0.03023758624683322,
+    "past_revenue_growth_5y": 0.08274785714285715
+   },
+   "Restaurant/Dining": {
+    "firms": 410.0,
+    "expected_revenue_growth_5y": 0.07290900317665175,
+    "past_revenue_growth_5y": 0.08904744897959184
+   },
+   "Retail (Automotive)": {
+    "firms": 212.0,
+    "expected_revenue_growth_5y": 0.03349696293116242,
+    "past_revenue_growth_5y": 0.10983979729729727
+   },
+   "Retail (Building Supply)": {
+    "firms": 121.0,
+    "expected_revenue_growth_5y": 0.042176359421561484,
+    "past_revenue_growth_5y": 0.04394159090909091
+   },
+   "Retail (Distributors)": {
+    "firms": 1079.0,
+    "expected_revenue_growth_5y": 0.04778628603572296,
+    "past_revenue_growth_5y": 0.16979288437102913
+   },
+   "Retail (General)": {
+    "firms": 252.0,
+    "expected_revenue_growth_5y": 0.05150551735914101,
+    "past_revenue_growth_5y": 0.025061675126903563
+   },
+   "Retail (Grocery and Food)": {
+    "firms": 215.0,
+    "expected_revenue_growth_5y": 0.0163632434012383,
+    "past_revenue_growth_5y": 0.0550627380952381
+   },
+   "Retail (REITs)": {
+    "firms": 113.0,
+    "expected_revenue_growth_5y": 0.02988020730375911,
+    "past_revenue_growth_5y": 0.1011641935483871
+   },
+   "Retail (Special Lines)": {
+    "firms": 649.0,
+    "expected_revenue_growth_5y": 0.040606053331364585,
+    "past_revenue_growth_5y": 0.0864061434977579
+   },
+   "Rubber& Tires": {
+    "firms": 91.0,
+    "expected_revenue_growth_5y": 0.018278936822901642,
+    "past_revenue_growth_5y": 0.09210848101265828
+   },
+   "Semiconductor": {
+    "firms": 675.0,
+    "expected_revenue_growth_5y": 0.11708727003123845,
+    "past_revenue_growth_5y": 0.07810913865546222
+   },
+   "Semiconductor Equip": {
+    "firms": 391.0,
+    "expected_revenue_growth_5y": 0.12240620311973455,
+    "past_revenue_growth_5y": 0.1108540569395017
+   },
+   "Shipbuilding & Marine": {
+    "firms": 359.0,
+    "expected_revenue_growth_5y": 0.05230952966631971,
+    "past_revenue_growth_5y": 0.09747634408602146
+   },
+   "Shoe": {
+    "firms": 84.0,
+    "expected_revenue_growth_5y": 0.15883039703992896,
+    "past_revenue_growth_5y": 0.06383772727272728
+   },
+   "Software (Entertainment)": {
+    "firms": 298.0,
+    "expected_revenue_growth_5y": 0.12629669772434687,
+    "past_revenue_growth_5y": 0.1652429999999999
+   },
+   "Software (Internet)": {
+    "firms": 150.0,
+    "expected_revenue_growth_5y": 0.1527362107806331,
+    "past_revenue_growth_5y": 0.140739633027523
+   },
+   "Software (System & Application)": {
+    "firms": 1532.0,
+    "expected_revenue_growth_5y": 0.129140030999712,
+    "past_revenue_growth_5y": 0.1484352099031216
+   },
+   "Steel": {
+    "firms": 719.0,
+    "expected_revenue_growth_5y": 0.04132313210108295,
+    "past_revenue_growth_5y": 0.11385029720279716
+   },
+   "Telecom (Wireless)": {
+    "firms": 101.0,
+    "expected_revenue_growth_5y": 0.03732848065732239,
+    "past_revenue_growth_5y": 0.049522195121951225
+   },
+   "Telecom. Equipment": {
+    "firms": 437.0,
+    "expected_revenue_growth_5y": 0.12773496527790318,
+    "past_revenue_growth_5y": 0.05152247956403265
+   },
+   "Telecom. Services": {
+    "firms": 283.0,
+    "expected_revenue_growth_5y": 0.05518850332827083,
+    "past_revenue_growth_5y": 0.07276163551401871
+   },
+   "Tobacco": {
+    "firms": 48.0,
+    "expected_revenue_growth_5y": 0.054724072113049214,
+    "past_revenue_growth_5y": 0.1982317073170732
+   },
+   "Transportation": {
+    "firms": 451.0,
+    "expected_revenue_growth_5y": 0.05453789448299719,
+    "past_revenue_growth_5y": 0.08420713375796175
+   },
+   "Transportation (Railroads)": {
+    "firms": 54.0,
+    "expected_revenue_growth_5y": 0.014014023891603585,
+    "past_revenue_growth_5y": 0.06665086956521737
+   },
+   "Trucking": {
+    "firms": 130.0,
+    "expected_revenue_growth_5y": 0.03968847317234135,
+    "past_revenue_growth_5y": 0.07890906976744189
+   },
+   "Utility (General)": {
+    "firms": 52.0,
+    "expected_revenue_growth_5y": 0.012133814697251622,
+    "past_revenue_growth_5y": 0.07534782608695653
+   },
+   "Utility (Water)": {
+    "firms": 106.0,
+    "expected_revenue_growth_5y": 0.04814515048517672,
+    "past_revenue_growth_5y": 0.060592906976744194
+   },
+   "Total Market": {
+    "firms": 48156.0,
+    "expected_revenue_growth_5y": 0.11439832831113853,
+    "past_revenue_growth_5y": 0.11813410514944139
+   },
+   "Total Market (without financials)": {
+    "firms": 43056.0,
+    "expected_revenue_growth_5y": 0.11815548698874924,
+    "past_revenue_growth_5y": 0.11344441839347491
+   }
+  }
  }
 }

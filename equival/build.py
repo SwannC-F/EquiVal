@@ -8,6 +8,7 @@ model".
 
 from __future__ import annotations
 
+import statistics
 from dataclasses import dataclass, field, fields, replace
 from datetime import date
 from typing import Any
@@ -193,6 +194,36 @@ def _cagr(history: list[dict[str, Any]], years: int = 3) -> tuple[float, str] | 
     if first <= 0 or last <= 0:
         return None
     return (last / first) ** (1 / n) - 1, f"{n}-year revenue CAGR {rows[0]['year'][:4]}-{rows[-1]['year'][:4]}"
+
+
+def industry_growth(ref: dict[str, Any], country: str, group: str) -> tuple[float, str] | None:
+    """What analysts expect the whole industry's revenue to grow by a year over five years
+    (Damodaran's aggregate), in the company's region when enough firms are there, with its source."""
+    table = ref.get("growth") or {}
+    area = region(country)
+    row = (table.get(area) or {}).get(group) or {}
+    if (row.get("firms") or 0) < MIN_INDUSTRY_FIRMS or row.get("expected_revenue_growth_5y") is None:
+        area, row = "Global", (table.get("Global") or {}).get(group) or {}
+    g = row.get("expected_revenue_growth_5y")
+    if g is None:
+        return None
+    source = f"{group}, {int(row['firms'])} firms, Damodaran {area} data, January {ref['country']['updated'][:4]}"
+    # The figure averages every firm's forecast, so a few small firms can pull an industry far out
+    # (US construction supplies: 61 %). Bounded by where most industries of the region sit: the
+    # 10th and 90th percentiles of the same table, measured, not chosen.
+    peers = [
+        r["expected_revenue_growth_5y"]
+        for r in table[area].values()
+        if r.get("expected_revenue_growth_5y") is not None and (r.get("firms") or 0) >= MIN_INDUSTRY_FIRMS
+    ]
+    if len(peers) >= 20:
+        cuts = statistics.quantiles(peers, n=10)
+        lo, hi = cuts[0], cuts[-1]
+        if not lo <= g <= hi:
+            bounded = min(max(g, lo), hi)
+            which = "90th percentile" if g > hi else "10th percentile"
+            return bounded, f"{source}; {g:.1%} published, bounded to the {area} industries' {which}"
+    return float(g), source
 
 
 def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float, ref: dict[str, Any]) -> Sourced:
@@ -579,6 +610,23 @@ def build(
         )
     else:
         g25_default = Sourced(g1, Source.DERIVED, "same as next year")
+    # Beyond next year, the company's own figure converges halfway to its industry's: analysts know the
+    # company best for the year ahead, the industry is the better guide after that (Damodaran's practice
+    # of tying a story to its sector). A business plan is the user's story and is kept as it is.
+    industry_g = industry_growth(ref, snap.country, group)
+    if industry_g is not None and not plan and g25_default.source != Source.USER:
+        own = g25_default.value
+        whose = (
+            f"the analysts' {own:.1%} for the next fiscal year"
+            if g25_default.source == Source.MARKET
+            else f"the company's own {own:.1%} ({g25_default.note.split(',')[0]})"
+        )
+        g25_default = Sourced(
+            (own + industry_g[0]) / 2,
+            Source.DERIVED,
+            f"halfway between {whose} and the {industry_g[0]:.1%} a year expected for its industry over five "
+            f"years ({industry_g[1]})",
+        )
     g25 = setv("growth_years_2_5", g25_default)
     # The forecast is checked against what the company last did: consensus can run ahead of it.
     last = last_reported_growth(snap.history)

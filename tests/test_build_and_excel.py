@@ -253,10 +253,12 @@ def test_growth_far_ahead_of_the_record_is_flagged(snap: Snapshot) -> None:
     case = build(_flat_last_year(snap))
     flagged = [n["message"] for n in case.notes if "last reported year" in n["message"]]
     assert len(flagged) == 1
-    assert "9.0% for years 2 to 5" in flagged[0] and "1.0%" in flagged[0]
+    g25 = case.assumptions["growth_years_2_5"].value  # analysts' 9 %, halfway to the industry
+    assert f"{g25:.1%} for years 2 to 5" in flagged[0] and "1.0%" in flagged[0]
     assert "next year" not in flagged[0]  # 3.5 % is within three points of 1 %
     # In line with the record: nothing to say.
-    assert not [n for n in build(snap).notes if "last reported year" in n["message"]]
+    steady = build(snap, overrides={"growth_years_2_5": 0.05})
+    assert not [n for n in steady.notes if "last reported year" in n["message"]]
 
 
 def test_the_bear_story_starts_from_the_last_reported_year(snap: Snapshot) -> None:
@@ -480,3 +482,29 @@ def test_a_slowing_hypergrowth_is_not_a_change_of_scope(snap: Snapshot) -> None:
     history[-2] = {"year": "2025-09-30", "revenue": 4_700.0}  # +113 % last year
     fast = replace(snap, history=history, estimates={"0y": {"growth": 0.90, "analysts": 12}})
     assert not [n for n in build(fast).notes if "change of scope" in n["message"]]
+
+
+def test_years_two_to_five_converge_halfway_to_the_industry(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.build import industry_growth
+    from equival.core.wacc import reference
+
+    case = build(_flat_last_year(snap))
+    g25 = case.assumptions["growth_years_2_5"]
+    found = industry_growth(reference(), snap.country, case.industry)
+    assert found is not None
+    assert g25.source == "derived" and "halfway between the analysts'" in g25.note and "Damodaran" in g25.note
+    own = float(g25.note.split("analysts' ")[1].split("%")[0]) / 100
+    assert g25.value == pytest.approx((own + found[0]) / 2, abs=1e-3)
+    # A business plan is the user's story: kept as it is.
+    planned = replace(snap, plan=[{"year": "2027", "revenue": 11_000.0}, {"year": "2028", "revenue": 12_100.0}])
+    assert build(planned).assumptions["growth_years_2_5"].value == pytest.approx(0.10)
+
+
+def test_an_industry_far_out_is_bounded_by_its_peers() -> None:
+    from equival.build import industry_growth
+    from equival.core.wacc import reference
+
+    found = industry_growth(reference(), "United States", "Construction Supplies")  # 61 % published
+    assert found is not None and found[0] < 0.30 and "bounded" in found[1] and "90th percentile" in found[1]
