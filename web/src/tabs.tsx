@@ -112,7 +112,7 @@ export function ModelTab({ v }: { v: ValueResponse }) {
 
       <Section
         title="Ten years, then stable growth"
-        sub={`In ${cur}. Grey columns are reported fiscal years; year 1 starts after the twelve months to ${v.company.as_of}.`}
+        sub={`In ${cur}. Grey columns are reported fiscal years${past.some((r) => r.source?.startsWith('SEC')) ? ', from the annual reports filed with the SEC (hover a year for its filing)' : ''}; year 1 starts after the twelve months to ${v.company.as_of}.`}
       >
         <ProjectionChart
           revenue={[...past.map((r) => r.revenue as number), ...(y.revenue as number[]), val.terminal.t_revenue ?? 0]}
@@ -126,7 +126,7 @@ export function ModelTab({ v }: { v: ValueResponse }) {
               <tr>
                 <th />
                 {pastLabels.map((l, i) => (
-                  <th key={l} className={i === past.length - 1 ? 'actual last' : 'actual'}>
+                  <th key={l} className={i === past.length - 1 ? 'actual last' : 'actual'} title={past[i].source ?? undefined}>
                     {l}
                   </th>
                 ))}
