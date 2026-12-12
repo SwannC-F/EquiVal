@@ -23,7 +23,8 @@ function savedSheet(): PrivateSheet | null {
 function readUrl(): CaseRequest | null {
   const p = new URLSearchParams(window.location.search)
   const ticker = p.get('t')
-  const sheet = p.get('private') ? savedSheet() : null
+  // ?example=1 opens the fictional private company: one link to share, nothing to fill in.
+  const sheet = p.get('example') ? EXAMPLE_SHEET : p.get('private') ? savedSheet() : null
   if (!ticker && !sheet) return null
   let overrides: Record<string, number> = {}
   try {

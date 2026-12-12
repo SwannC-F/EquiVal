@@ -4,9 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "equival"
-version = "0.2.0"
-description = "Intrinsic valuation workbench: Damodaran-style FCFF DCF, reverse DCF, Monte Carlo, LBO and comparables, with every assumption traced to its source."
+version = "0.3.0"
+description = "Damodaran's valuation method, executable and auditable: DCF, reverse DCF, comparables and LBO for listed and private companies, every assumption sourced, with a live Excel model and an MCP server for AI agents."
 readme = "README.md"
+license = { text = "MIT" }
+keywords = ["valuation", "dcf", "damodaran", "lbo", "private-equity", "mcp"]
 requires-python = ">=3.12"
 authors = [{ name = "Swann Charlery-Fontes" }]
 dependencies = [
@@ -17,11 +19,12 @@ dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
   "pydantic>=2.7",
+  "mcp>=2.3",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27", "formulas>=1.2", "mcp>=2.3"]
-mcp = ["mcp>=2.3"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27", "formulas>=1.2"]
+mcp = []  # kept so that "equival[mcp]" still installs: the MCP server is now part of the package
 
 [project.scripts]
 equival = "equival.cli:main"

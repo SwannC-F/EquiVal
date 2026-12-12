@@ -24,3 +24,5 @@ web/dist/
 # Exports
 EquiVal_*.xlsx
 !examples/EquiVal_*.xlsx
+build/
+dist/
