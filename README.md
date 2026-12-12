@@ -90,6 +90,43 @@ Yahoo refuses most requests that come from cloud servers. A deployment therefore
 
 Answers are kept so they are not asked twice: statements for a week, prices and consensus for six hours. Render's free plan wipes memory and disk when the service sleeps, so a deployment keeps them in [Upstash Redis](https://upstash.com) (set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Locally, `EQUIVAL_CACHE_DIR` keeps them in a folder instead.
 
+## Use it from an AI agent (MCP)
+
+EquiVal is also an [MCP](https://modelcontextprotocol.io) server, so an agent such as Claude can drive it. The split is the point: the agent reads the annual report and argues the story, the engine does the arithmetic and says where every number came from. The agent is told never to compute a value itself.
+
+It runs on your own machine, over stdio. With [uv](https://docs.astral.sh/uv/), nothing to install first:
+
+```bash
+claude mcp add equival -- uvx --from "equival[mcp] @ git+https://github.com/SwannC-F/EquiVal" equival-mcp
+```
+
+For Claude Desktop, add it to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "equival": {
+      "command": "uvx",
+      "args": ["--from", "equival[mcp] @ git+https://github.com/SwannC-F/EquiVal", "equival-mcp"]
+    }
+  }
+}
+```
+
+From a clone, `pip install -e ".[mcp]"` gives the same `equival-mcp` command.
+
+| Tool | What it does |
+|---|---|
+| `value_listed_company` | Values a ticker: equity value against the market, every assumption with its source, the data checks |
+| `value_private_company` | Values a company from its figures, the same company sheet the site takes |
+| `what_the_price_assumes` | Reverse DCF on the market price, or on a seller's asking price |
+| `run_buyout` | The LBO on the same story: debt, revolver, covenants, IRR on three stories |
+| `compare_with_peers` | Peer multiples and Damodaran's industry benchmark |
+| `export_excel` | Writes the live Excel model to the Downloads folder |
+| `list_industries_and_countries` | The groups and countries the reference data covers |
+
+A typical run: the agent values E.ON, reads the note that Yahoo reports no debt although the company pays 2.45 bn EUR of interest, finds the debt in the annual report, runs the case again with it in `overrides` and says where the figure came from. Tickers are read from Yahoo Finance on your machine, so no key is needed.
+
 ## How it is built
 
 ```
