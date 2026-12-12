@@ -1277,3 +1277,33 @@ table.implied-table td.muted {
     margin-top: var(--s5);
   }
 }
+
+/* A valuation listed with its alert: a dot by the gap, the reason on hover (and in words on a phone). */
+.recent .alert-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  vertical-align: 2px;
+  background: var(--loss);
+}
+
+.recent .alert-why {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .recent .alert-why {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    grid-column: 1 / -1;
+    margin-top: -4px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-3);
+    text-align: left;
+  }
+}

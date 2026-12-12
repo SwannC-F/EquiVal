@@ -281,6 +281,7 @@ export interface Recent {
   price: number
   equity_value: number
   market_cap: number
+  alert?: { level: 'high'; message: string; count: number } | null
   at: number
 }
 
