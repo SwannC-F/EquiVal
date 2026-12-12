@@ -168,8 +168,9 @@ def value(req: CaseRequest) -> JSONResponse:
     return JSONResponse(clean(body))
 
 
-# The home page lists recent valuations as examples, so it leaves out the ones EquiVal itself doubts.
-# The bounds are measured, not chosen: on the calibration sample of 108 large companies (CAC 40,
+# The home page lists recent valuations as examples. Those with a data alert are shown with it, so
+# a visitor sees what EquiVal doubts; only gaps far out of the usual range are left off. The bounds
+# are measured, not chosen: on the calibration sample of 108 large companies (CAC 40,
 # DAX 40 and 50 US names, 12/12/2026), 80 % of values fell between -74 % and +98 % of the price;
 # further out, the cause was almost always the data.
 SHOWCASE_GAP = (-0.75, 1.00)
@@ -181,10 +182,13 @@ def _remember(case: Case, v: Any) -> None:
     if not (shares and price and math.isfinite(v.value_per_share)):
         return
     gap = v.value_per_share / price - 1
-    doubted = any(n["level"] == "high" for n in [*case.notes, *v.checks])
-    if doubted or not SHOWCASE_GAP[0] <= gap <= SHOWCASE_GAP[1]:
+    if not SHOWCASE_GAP[0] <= gap <= SHOWCASE_GAP[1]:
         store.forget(snap.ticker)
         return
+    # Only high-level alerts mark the list: nearly every company has a medium review point, and a
+    # mark on every line would say nothing.
+    flagged = [n["message"] for n in [*case.notes, *v.checks] if n["level"] == "high"]
+    alert = {"level": "high", "message": flagged[0], "count": len(flagged)} if flagged else None
     store.remember({
         "ticker": snap.ticker,
         "name": snap.name,
@@ -193,6 +197,7 @@ def _remember(case: Case, v: Any) -> None:
         "price": price,
         "equity_value": v.value_per_share * shares,
         "market_cap": price * shares,
+        "alert": alert,
         "at": int(time.time()),
     })  # fmt: skip
 

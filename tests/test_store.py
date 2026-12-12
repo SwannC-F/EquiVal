@@ -96,7 +96,13 @@ def test_home_page_leaves_doubted_and_outlying_values_off(monkeypatch: Any) -> N
 
     remembered: list[str] = []
     forgotten: list[str] = []
-    monkeypatch.setattr(store, "remember", lambda e: remembered.append(e["ticker"]))
+    alerts: dict[str, Any] = {}
+
+    def keep(e: dict[str, Any]) -> None:
+        remembered.append(e["ticker"])
+        alerts[e["ticker"]] = e["alert"]
+
+    monkeypatch.setattr(store, "remember", keep)
     monkeypatch.setattr(store, "forget", forgotten.append)
 
     def case(ticker: str, notes: list[dict[str, str]]) -> Any:
@@ -112,5 +118,8 @@ def test_home_page_leaves_doubted_and_outlying_values_off(monkeypatch: Any) -> N
     api._remember(case("LOW", []), value(20.0))  # -80 %
     api._remember(case("DOUBT", [{"level": "high", "message": "debt missing"}]), value(110.0))
     api._remember(case("NOTE", [{"level": "medium", "message": "minorities"}]), value(110.0))
-    assert remembered == ["OK", "NOTE"]
-    assert forgotten == ["FAR", "LOW", "DOUBT"]
+    assert remembered == ["OK", "DOUBT", "NOTE"]  # an alert is shown with the value, not hidden
+    assert forgotten == ["FAR", "LOW"]
+    assert alerts["OK"] is None
+    assert alerts["DOUBT"] == {"level": "high", "message": "debt missing", "count": 1}
+    assert alerts["NOTE"] is None  # a medium review point does not mark the list

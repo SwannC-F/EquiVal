@@ -196,6 +196,15 @@ def _cagr(history: list[dict[str, Any]], years: int = 3) -> tuple[float, str] | 
     return (last / first) ** (1 / n) - 1, f"{n}-year revenue CAGR {rows[0]['year'][:4]}-{rows[-1]['year'][:4]}"
 
 
+def _amount(x: float, currency: str) -> str:
+    """An amount as people say it: 2.45 bn EUR, 3.2 m EUR."""
+    if abs(x) >= 1e9:
+        return f"{x / 1e9:,.2f} bn {currency}"
+    if abs(x) >= 1e6:
+        return f"{x / 1e6:,.1f} m {currency}"
+    return f"{x:,.0f} {currency}"
+
+
 def industry_growth(ref: dict[str, Any], country: str, group: str) -> tuple[float, str] | None:
     """What analysts expect the whole industry's revenue to grow by a year over five years
     (Damodaran's aggregate), in the company's region when enough firms are there, with its source."""
@@ -459,7 +468,7 @@ def build(
         if "debt" not in F and interest > 0:
             note(
                 "high",
-                f"Yahoo reports no debt, yet the company paid {interest / 1e9:,.2f} bn {cur} of interest. "
+                f"Yahoo reports no debt, yet the company paid {_amount(interest, cur)} of interest. "
                 "The debt is missing from the data, so the value of equity is overstated: enter the "
                 "debt from the annual report in Debt.",
             )
@@ -471,15 +480,15 @@ def build(
             if "interest_expense" in F:  # evidence: the interest says there is more debt than the leases
                 note(
                     "high",
-                    f"The only debt Yahoo reports is the lease liability ({leases / 1e9:,.2f} bn {cur}), and "
-                    f"interest paid ({interest / 1e9:,.2f} bn) is more than the leases alone would cost. Bonds and "
+                    f"The only debt Yahoo reports is the lease liability ({_amount(leases, cur)}), and "
+                    f"interest paid ({_amount(interest, cur)}) is more than the leases alone would cost. Bonds and "
                     "bank loans are probably missing: check the annual report and enter the total debt, leases "
                     "included, in Debt.",
                 )
             else:  # no evidence either way: many cash-rich companies have no financial debt at all
                 note(
                     "medium",
-                    f"The only debt Yahoo reports is the lease liability ({leases / 1e9:,.2f} bn {cur}), and no "
+                    f"The only debt Yahoo reports is the lease liability ({_amount(leases, cur)}), and no "
                     "interest is reported to tell whether that is all. The company may have no financial debt, "
                     "or Yahoo may be missing its bonds and loans: check the annual report, and if there is more, "
                     "enter the total debt, leases included, in Debt.",
@@ -487,7 +496,7 @@ def build(
         elif debt > 0 and interest > INTEREST_TO_DEBT_COST * debt * kd:
             note(
                 "medium",
-                f"Interest paid ({interest / 1e9:,.2f} bn {cur}) is {interest / debt:.1%} of the reported "
+                f"Interest paid ({_amount(interest, cur)}) is {interest / debt:.1%} of the reported "
                 f"debt, more than {INTEREST_TO_DEBT_COST:g} times the {kd:.2%} it should cost (a convention). "
                 "Either debt is missing from the data or the interest line carries other charges, such as "
                 "pension interest: check the annual report.",
@@ -495,7 +504,7 @@ def build(
     if "minority_interest" not in overrides and market_cap > 0 and minority > MINORITY_TO_MARKET_CAP * market_cap:
         note(
             "medium",
-            f"Minority interests are deducted at their book value, {minority / 1e9:,.2f} bn {cur} "
+            f"Minority interests are deducted at their book value, {_amount(minority, cur)} "
             f"({minority / market_cap:.0%} of the market value, over {MINORITY_TO_MARKET_CAP:.0%}, a convention). "
             "If the subsidiary they own a share of is listed, their market value can be far higher: "
             "enter that in Minority interest.",
