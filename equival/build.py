@@ -45,6 +45,11 @@ MAX_GROWTH_2_5 = 0.25
 GROWTH_GAP = 0.03
 # Convention: a forecast this far below the last reported year usually means a change of scope.
 SCOPE_GAP = 0.10
+# Convention: book equity under this share of invested capital makes the capital base unreliable
+# (losses or buybacks wiped the equity), so revenue per unit of capital is the industry's.
+THIN_EQUITY = 0.10
+# Convention: a car maker with debt above half its revenue is probably carrying a lending arm.
+CAPTIVE_DEBT_TO_REVENUE = 0.5
 # Industries whose margins follow a commodity or business cycle (a convention): their margin is
 # normalised over Damodaran's ten years of industry margins instead of held at today's level.
 CYCLICAL = frozenset({
@@ -312,9 +317,26 @@ def build(
 
     pretax = F["pretax_income"].value if "pretax_income" in F else 0.0
     tax_paid = F["tax_provision"].value if "tax_provision" in F else 0.0
-    if pretax > 0:
-        eff = _clamp(tax_paid / pretax, 0.0, max(marginal_tax, 0.0) + 0.10)
-        eff_src = Sourced(eff, Source.DERIVED, f"tax provision / pre-tax income, {snap.as_of}")
+    ceiling = max(marginal_tax, 0.0) + 0.10
+    if pretax > 0 and 0.0 <= tax_paid / pretax <= ceiling:
+        eff_src = Sourced(tax_paid / pretax, Source.DERIVED, f"tax provision / pre-tax income, {snap.as_of}")
+    elif pretax > 0:
+        # A tax credit on a profit, or a rate above the statutory one, is a one-off (deferred tax
+        # recognised, a settlement): the reported years say more than the last twelve months.
+        past_rates = [
+            r["tax_rate"]
+            for r in track_record(snap.history)["rows"]
+            if r["tax_rate"] is not None and 0.0 < r["tax_rate"] <= ceiling
+        ]
+        odd = f"tax provision / pre-tax income is {tax_paid / pretax:.0%} over the last twelve months, a one-off"
+        if past_rates:
+            eff_src = Sourced(
+                sum(past_rates) / len(past_rates),
+                Source.DERIVED,
+                f"{odd}: average of the {len(past_rates)} reported years with a normal rate",
+            )
+        else:
+            eff_src = Sourced(marginal_tax, Source.REFERENCE, f"{odd}: the country's marginal rate")
     else:
         eff_src = Sourced(0.0, Source.DEFAULT, "no pre-tax profit: no tax until the losses are used")
     effective_tax = setv("effective_tax", eff_src)
@@ -523,6 +545,14 @@ def build(
             f"loss-making today: converges to the {group} average, {dated}",
         )
     target_margin = setv("target_margin", tm)
+    if group == "Auto & Truck" and revenue > 0 and debt > CAPTIVE_DEBT_TO_REVENUE * revenue:
+        note(
+            "high",
+            f"Debt is {debt / revenue:.0%} of revenue. A car maker this indebted is probably carrying its "
+            "lending arm (the bank that finances its customers), which Yahoo does not separate: that debt "
+            "funds loans, not factories, and it inflates leverage, beta and the debt deducted from value. "
+            "Enter the industrial net debt from the annual report in Debt.",
+        )
     a["margin_convergence_year"] = Sourced(
         float(overrides.get("margin_convergence_year", 5)),
         Source.USER if "margin_convergence_year" in overrides else Source.DEFAULT,
@@ -536,7 +566,15 @@ def build(
         for r in track_record(snap.history, lease_interest and coc.pre_tax_cost_of_debt)["rows"]
         if r["sales_to_capital"] is not None
     ]
-    if len(past) >= 3 and max(past) / min(past) <= STEADY_RATIO_SPREAD:
+    thin = invested > 0 and book_equity < THIN_EQUITY * invested and "invested_capital" not in overrides
+    if thin:
+        s2c = Sourced(
+            ind["sales_to_capital"],
+            Source.REFERENCE,
+            f"{group} average, {dated}: book equity is {book_equity / invested:.0%} of invested capital "
+            f"(under {THIN_EQUITY:.0%}, a convention), so the company's capital base is not a reliable guide",
+        )
+    elif len(past) >= 3 and max(past) / min(past) <= STEADY_RATIO_SPREAD:
         years = [h["year"][:4] for h in snap.history if h.get("revenue")]
         s2c = Sourced(
             sum(past) / len(past),
