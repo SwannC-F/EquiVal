@@ -453,3 +453,21 @@ def test_exchanges_and_unmatched_financials_are_financial(snap: Snapshot) -> Non
     assert exchange.industry in FINANCIALS and "financial firm" in _messages(exchange)
     odd = build(replace(snap, industry="Something New", sector="Financial Services"))
     assert odd.industry == "Financial Svcs. (Non-bank & Insurance)"
+
+
+def test_leases_as_only_debt_is_high_only_with_evidence(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+
+    leases = {**snap.fields, "debt": Sourced(300.0, Source.REPORTED, "fixture"),
+              "leases": Sourced(300.0, Source.REPORTED, "fixture")}  # fmt: skip
+    paid = {**leases, "interest_expense": Sourced(-90.0, Source.REPORTED, "fixture")}
+    silent = {k: v for k, v in leases.items() if k != "interest_expense"}
+
+    def level(fields: dict[str, Sourced]) -> str | None:
+        notes = build(replace(snap, fields=fields)).notes
+        return next((n["level"] for n in notes if "only debt Yahoo reports" in n["message"]), None)
+
+    assert level(paid) == "high"  # the interest says there is more debt than the leases
+    assert level(silent) == "medium"  # a debt-free company and missing bonds look the same
