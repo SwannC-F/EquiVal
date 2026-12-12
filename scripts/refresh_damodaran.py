@@ -37,6 +37,7 @@ for _region, _suffix in REGIONS.items():
     FILES[f"ps_{_region}"] = f"datasets/{'psdata' if not _suffix else 'ps' + _suffix}.xls"
     FILES[f"pe_{_region}"] = f"datasets/{'pedata' if not _suffix else 'pe' + _suffix}.xls"
     FILES[f"eva_{_region}"] = f"datasets/EVA{_suffix}.xls"
+    FILES[f"growth_{_region}"] = f"datasets/histgr{_suffix}.xls"
 # Ten years of industry operating margins, from Damodaran's yearly archives: the cycle a
 # cyclical company's margin is normalised over. Archive NN holds the data for year 20NN.
 MARGIN_YEARS = range(2016, 2026)
@@ -166,6 +167,28 @@ def returns(raw: dict[str, bytes]) -> dict[str, dict[str, dict[str, float | None
     return out
 
 
+def growth(raw: dict[str, bytes]) -> dict[str, dict[str, dict[str, float | None]]]:
+    """Revenue growth by industry: what analysts expect over the next five years, summed over the
+    industry, and what it was over the last five. The anchor a company's growth converges to."""
+    out: dict[str, dict[str, dict[str, float | None]]] = {}
+    for region in REGIONS:
+        sheet = pd.read_excel(io.BytesIO(raw[f"growth_{region}"]), sheet_name="Industry Averages", header=None)
+        header = next(i for i in range(len(sheet)) if str(sheet.iloc[i, 0]).strip() == "Industry Name")
+        names = [str(x).strip() for x in sheet.iloc[header]]
+        ahead = names.index("Expected Growth in Revenues - Next 5 years")
+        past = names.index("CAGR in Revenues- Last 5 years")
+        out[region] = {
+            r.iloc[0].strip(): {
+                "firms": _num(r.iloc[1]),
+                "expected_revenue_growth_5y": _num(r.iloc[ahead]),
+                "past_revenue_growth_5y": _num(r.iloc[past]),
+            }
+            for _, r in sheet.iloc[header + 1 :].iterrows()
+            if isinstance(r.iloc[0], str) and _num(r.iloc[1])
+        }
+    return out
+
+
 def margin_history(raw: dict[str, bytes]) -> dict[str, Any]:
     """Pre-tax unadjusted operating margin by industry and year (column 5, as for today's margin)."""
     series: dict[str, dict[str, float]] = {}
@@ -185,6 +208,9 @@ def main() -> None:
     parser.add_argument(
         "--only-margin-history", action="store_true", help="add the margin history, keep everything else as it is"
     )
+    parser.add_argument(
+        "--only-growth", action="store_true", help="add the industry growth, keep everything else as it is"
+    )
     args = parser.parse_args()
     warnings.simplefilter("ignore")
     if args.only_margin_history:
@@ -193,6 +219,13 @@ def main() -> None:
         data["margin_history"] = margin_history(raw)
         OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
         print(f"added the margin history to {OUT} ({len(data['margin_history']['industries'])} industries)")
+        return
+    if args.only_growth:
+        raw = {name: _read(name, args.dir) for name in FILES if name.startswith("growth_")}
+        data = json.loads(OUT.read_text())
+        data["growth"] = growth(raw)
+        OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+        print(f"added the industry growth to {OUT} ({len(data['growth']['Global'])} industries)")
         return
     raw = {name: _read(name, args.dir) for name in FILES}
     data = {
@@ -205,6 +238,7 @@ def main() -> None:
         "multiples": multiples(raw),
         "returns": returns(raw),
         "margin_history": margin_history(raw),
+        "growth": growth(raw),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
