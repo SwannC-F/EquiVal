@@ -6,9 +6,11 @@ name: Publish
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch: # re-runs the registry step alone, for a version already on PyPI
 
 jobs:
   pypi:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -32,6 +34,7 @@ jobs:
 
   mcp-registry:
     needs: pypi
+    if: ${{ !cancelled() && (needs.pypi.result == 'success' || needs.pypi.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write # OIDC login to the MCP Registry
@@ -42,7 +45,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Wait for PyPI to serve the new version
         run: |
-          version=${GITHUB_REF_NAME#v}
+          version=$(python3 -c "import json;print(json.load(open('server.json'))['version'])")
           for i in $(seq 1 30); do
             curl -sf "https://pypi.org/pypi/equival/$version/json" >/dev/null && exit 0
             sleep 10
