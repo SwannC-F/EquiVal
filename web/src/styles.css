@@ -1307,3 +1307,44 @@ table.implied-table td.muted {
     text-align: left;
   }
 }
+
+/* The reason for the dot, at once on hover: the same look as the assumption tips. */
+.recent .flagged {
+  position: relative;
+}
+
+.recent .alert-tip {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: 340px;
+  padding: var(--s2) var(--s3);
+  background: #17181a;
+  color: #e8e8e8;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #2a2b2e;
+  pointer-events: none;
+}
+
+.recent .alert-tip b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.recent li button:hover .alert-tip,
+.recent li button:focus-visible .alert-tip {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .recent li button:hover .alert-tip,
+  .recent li button:focus-visible .alert-tip {
+    display: none; /* the reason is written under the line instead */
+  }
+}
