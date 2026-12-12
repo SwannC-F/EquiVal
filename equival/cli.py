@@ -21,10 +21,16 @@ def main(argv: list[str] | None = None) -> int:
         "--scale", choices=["auto", "units", "thousands", "millions"], default="auto", help="how amounts are shown"
     )
     e.add_argument("-o", "--output", type=Path)
+    sub.add_parser("mcp", help="run the MCP server over stdio, for an AI agent")
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
 
+    if args.command == "mcp":
+        from equival.mcp_server import main as serve_mcp
+
+        serve_mcp()
+        return 0
     if args.command == "serve":
         import uvicorn
 

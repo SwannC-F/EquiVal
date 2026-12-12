@@ -1,12 +1,19 @@
 # EquiVal
 
-An intrinsic valuation workbench for listed companies. Type a ticker and EquiVal builds a discounted cash flow valuation from the company's filings, market data and Aswath Damodaran's industry datasets. It then tells you where every number came from, so you can argue with a specific assumption instead of with "the model".
+**Damodaran's valuation method, executable and auditable.** Value a listed company from its ticker, or a private one from its accounts and business plan. EquiVal builds the discounted cash flow valuation, says where every number came from, flags the data it does not trust, and checks the story against the price, the peers and a leveraged buyout. Then it hands you a live Excel model, or lets an AI agent drive the whole thing through MCP.
 
-Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026. Live at [equival.onrender.com](https://equival.onrender.com/?t=AIR.PA) (the free plan sleeps: the first load can take half a minute).
+Live at **[equival.onrender.com](https://equival.onrender.com)** (the free plan sleeps: the first load can take half a minute). Two links to start with:
 
-**[Download an example model](examples/EquiVal_BVI.PA.xlsx)** (Bureau Veritas, December 2026): the DCF and a leveraged buyout in Excel, every cell a formula. Change an input and the value per share, the debt schedule and the IRR follow.
+- **[A private company in one click](https://equival.onrender.com/?example=1)**: a fictional machinery maker with a business plan and a seller's asking price.
+- **[A listed company](https://equival.onrender.com/?t=SWP.PA)**: Sword Group, where the value implies 23 times operating income and the market pays 12.
 
-![Airbus valued in EquiVal: value per share against the price, every assumption marked with its source, and the last four reported years set against the forecast](docs/screenshot.png)
+**[Download an example model](https://github.com/SwannC-F/EquiVal/blob/main/examples/EquiVal_BVI.PA.xlsx)** (Bureau Veritas, December 2026): the DCF and a leveraged buyout in Excel, every cell a formula. Change an input and the value per share, the debt schedule and the IRR follow. **[A filled company sheet](https://github.com/SwannC-F/EquiVal/blob/main/examples/company_sheet_example.xlsx)** shows what to give it for a private company.
+
+<!-- mcp-name: io.github.SwannC-F/equival -->
+
+Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026. Open source under the [MIT licence](https://github.com/SwannC-F/EquiVal/blob/main/LICENSE).
+
+![EquiVal in four screens: the home page with its two doors, a private company valued against its asking price, Sword Group whose value implies 23 times operating income against 12 at market, and Airbus](https://raw.githubusercontent.com/SwannC-F/EquiVal/main/docs/demo.gif)
 
 ## What it does
 
@@ -78,7 +85,7 @@ curl -X POST localhost:8000/api/value -H 'content-type: application/json' -d '{
 }'
 ```
 
-Beyond the last accounts, the sheet takes what a deal team always has: the management's business plan (growth and the target margin then come from it), one-off items to reverse out of operating income, other debts (unfunded pensions, earn-outs, shareholder loans), tax losses carried forward, and trade receivables, inventory and payables for the working capital. A filled example is in [`examples/company_sheet_example.xlsx`](examples/company_sheet_example.xlsx).
+Beyond the last accounts, the sheet takes what a deal team always has: the management's business plan (growth and the target margin then come from it), one-off items to reverse out of operating income, other debts (unfunded pensions, earn-outs, shareholder loans), tax losses carried forward, and trade receivables, inventory and payables for the working capital. A filled example is in [`examples/company_sheet_example.xlsx`](https://github.com/SwannC-F/EquiVal/blob/main/examples/company_sheet_example.xlsx).
 
 Every endpoint that takes a ticker takes a `company` instead. With no market value to weigh, the cost of capital uses the industry's average debt / equity (Damodaran's practice for private firms); growth comes from the revenue record, since there is no consensus; values are for the whole equity rather than per share. The asking price is optional: given, it plays the part of the market price, so the reverse DCF answers "what does this price assume?" and the buyout enters at it; without it, the buyout enters at the DCF value. Company sheets are never kept or listed.
 
@@ -99,8 +106,10 @@ EquiVal is also an [MCP](https://modelcontextprotocol.io) server, so an agent su
 It runs on your own machine, over stdio. With [uv](https://docs.astral.sh/uv/), nothing to install first:
 
 ```bash
-claude mcp add equival -- uvx --from "equival[mcp] @ git+https://github.com/SwannC-F/EquiVal" equival-mcp
+claude mcp add equival -- uvx equival mcp
 ```
+
+Straight from GitHub, for the latest unreleased code: `claude mcp add equival -- uvx --from git+https://github.com/SwannC-F/EquiVal equival mcp`.
 
 For Claude Desktop, add it to `claude_desktop_config.json`:
 
@@ -109,13 +118,13 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
   "mcpServers": {
     "equival": {
       "command": "uvx",
-      "args": ["--from", "equival[mcp] @ git+https://github.com/SwannC-F/EquiVal", "equival-mcp"]
+      "args": ["equival", "mcp"]
     }
   }
 }
 ```
 
-From a clone, `pip install -e ".[mcp]"` gives the same `equival-mcp` command.
+From a clone, `pip install -e .` gives the same `equival mcp` command. The server is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.SwannC-F/equival`.
 
 | Tool | What it does |
 |---|---|
@@ -180,3 +189,7 @@ The engine tests use cases worked out by hand: a no-growth company is a perpetui
 ## Credits
 
 Method and reference data: Aswath Damodaran (NYU Stern), whose datasets are public at [pages.stern.nyu.edu/~adamodar](https://pages.stern.nyu.edu/~adamodar/). The first version's infrastructure branch (`architecture`) is by [Tanguy Ducrocq](https://github.com/tanguydcq).
+
+## Licence
+
+[MIT](https://github.com/SwannC-F/EquiVal/blob/main/LICENSE). The bundled reference data (`equival/data/damodaran.json`) is compiled from Aswath Damodaran's public datasets; credit him when you use it.
