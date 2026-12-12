@@ -6,9 +6,9 @@ from collections.abc import Callable
 import openpyxl
 import pytest
 
-from equival.build import build, lbo_case
+from equival.build import build, lbo_case, reference
 from equival.core import lbo
-from equival.core.provenance import Source
+from equival.core.provenance import Source, Sourced
 from equival.data.yahoo import Snapshot
 from equival.report.excel import workbook
 
@@ -508,3 +508,32 @@ def test_an_industry_far_out_is_bounded_by_its_peers() -> None:
 
     found = industry_growth(reference(), "United States", "Construction Supplies")  # 61 % published
     assert found is not None and found[0] < 0.30 and "bounded" in found[1] and "90th percentile" in found[1]
+
+
+def _scaling_snap(snap: Snapshot, margins: list[float]) -> Snapshot:
+    """A company at a 5 % margin today, growing 30 % next year, with a chosen margin record."""
+    from dataclasses import replace
+
+    revenues = [6_000.0, 7_500.0, 9_000.0, 10_000.0]
+    history = [
+        {"year": f"{2023 + i}-09-30", "revenue": r, "operating_income": r * m}
+        for i, (r, m) in enumerate(zip(revenues, margins, strict=True))
+    ]
+    fields = dict(snap.fields)
+    fields["operating_income"] = Sourced(500.0, Source.REPORTED, "fixture")
+    return replace(snap, fields=fields, history=history, estimates={"0y": {"growth": 0.30, "analysts": 10}})
+
+
+def test_a_company_still_scaling_converges_to_its_industry_margin(snap: Snapshot) -> None:
+    case = build(_scaling_snap(snap, [0.00, 0.02, 0.035, 0.05]))
+    tm = case.assumptions["target_margin"]
+    industry = reference()["industries"][case.industry]["operating_margin"]
+    assert industry > 0.05
+    assert tm.value == industry and "still scaling" in tm.note
+
+
+def test_a_thin_but_steady_margin_is_kept(snap: Snapshot) -> None:
+    # Same company, but its margin has not moved: a business model (Costco), not a firm building scale.
+    case = build(_scaling_snap(snap, [0.05, 0.05, 0.05, 0.05]))
+    tm = case.assumptions["target_margin"]
+    assert tm.value == pytest.approx(0.05) and tm.note.startswith("current operating margin held")
