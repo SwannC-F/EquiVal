@@ -350,3 +350,47 @@ def test_a_cyclical_margin_is_normalised_over_the_industry_cycle(snap: Snapshot)
     # A steady industry keeps today's margin.
     assert build(snap).assumptions["target_margin"].value == pytest.approx(0.15)
     assert industry_cycle(reference(), "Computer Services") is None
+
+
+def test_a_tax_credit_on_a_profit_falls_back_on_the_reported_years(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+
+    credit = {**snap.fields, "tax_provision": Sourced(-40.0, Source.REPORTED, "fixture")}
+    history = [
+        {**h, "pretax_income": 1_000.0, "tax_provision": t}
+        for h, t in zip(snap.history, (-200.0, 140.0, 160.0, 60.0), strict=True)
+    ]
+    tax = build(replace(snap, fields=credit, history=history)).assumptions["effective_tax"]
+    # The credit year (-20 %) is left out: the average of 14 %, 16 % and 6 %.
+    assert tax.value == pytest.approx(0.12)
+    assert "one-off" in tax.note and "3 reported years" in tax.note
+    # No usable year: the country's marginal rate.
+    bare = build(replace(snap, fields=credit)).assumptions
+    assert bare["effective_tax"].value == pytest.approx(bare["marginal_tax"].value)
+
+
+def test_thin_book_equity_uses_the_industrys_sales_to_capital(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+    from equival.core.wacc import reference
+
+    thin = {**snap.fields, "book_equity": Sourced(200.0, Source.REPORTED, "fixture")}
+    case = build(replace(snap, fields=thin))
+    s2c = case.assumptions["sales_to_capital_1_5"]
+    assert s2c.source == Source.REFERENCE and "book equity is 8%" in s2c.note
+    assert s2c.value == pytest.approx(reference()["industries"][case.industry]["sales_to_capital"])
+    assert build(snap).assumptions["sales_to_capital_1_5"].source != Source.REFERENCE
+
+
+def test_a_heavily_indebted_car_maker_is_flagged(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+
+    lender = {**snap.fields, "debt": Sourced(8_000.0, Source.REPORTED, "fixture")}
+    notes = build(replace(snap, fields=lender), industry="Auto & Truck").notes
+    assert any("lending arm" in n["message"] for n in notes)
+    assert not any("lending arm" in n["message"] for n in build(snap, industry="Auto & Truck").notes)
