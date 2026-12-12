@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type CaseRequest, type MonteCarlo, type Recent, type Reference, type ValueResponse } from './api'
+import { api, type CaseRequest, type MonteCarlo, type PrivateSheet, type Recent, type Reference, type ValueResponse } from './api'
+import { PrivateForm } from './Private'
 import { PriceRuler } from './charts'
 import { money, num, signedPct } from './format'
 import { Story, type TipState } from './Story'
@@ -7,22 +8,39 @@ import { LBOTab, MarketTab, ModelTab, RiskTab } from './tabs'
 
 const EXAMPLES = ['AAPL', 'MC.PA', 'NVDA', 'AIR.PA', 'RIVN']
 
+// A private company's sheet stays in this browser tab: never in the link, never on the server.
+const SHEET_KEY = 'equival.private-sheet'
+
+function savedSheet(): PrivateSheet | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(SHEET_KEY) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
 function readUrl(): CaseRequest | null {
   const p = new URLSearchParams(window.location.search)
   const ticker = p.get('t')
-  if (!ticker) return null
+  const sheet = p.get('private') ? savedSheet() : null
+  if (!ticker && !sheet) return null
   let overrides: Record<string, number> = {}
   try {
     overrides = JSON.parse(p.get('o') ?? '{}')
   } catch {
     /* ignore a broken link */
   }
-  return { ticker, overrides, industry: p.get('i') }
+  return { ticker: ticker ?? '', company: sheet ?? undefined, overrides, industry: p.get('i') }
 }
 
 function writeUrl(req: CaseRequest | null) {
   const p = new URLSearchParams()
-  if (req) {
+  if (req?.company) {
+    sessionStorage.setItem(SHEET_KEY, JSON.stringify(req.company))
+    p.set('private', '1')
+    if (Object.keys(req.overrides).length) p.set('o', JSON.stringify(req.overrides))
+    if (req.industry) p.set('i', req.industry)
+  } else if (req) {
     p.set('t', req.ticker)
     if (Object.keys(req.overrides).length) p.set('o', JSON.stringify(req.overrides))
     if (req.industry) p.set('i', req.industry)
@@ -68,7 +86,7 @@ function RecentList({ items, onGo, busy }: { items: Recent[]; onGo: (t: string) 
   )
 }
 
-function Start({ onGo, error, busy }: { onGo: (t: string) => void; error: string | null; busy: boolean }) {
+function Start({ onGo, onPrivate, error, busy }: { onGo: (t: string) => void; onPrivate: () => void; error: string | null; busy: boolean }) {
   const [t, setT] = useState('')
   const [recent, setRecent] = useState<Recent[]>([])
   useEffect(() => {
@@ -102,6 +120,12 @@ function Start({ onGo, error, busy }: { onGo: (t: string) => void; error: string
             </button>
           ))}
         </p>
+        <p className="examples">
+          No ticker?
+          <button onClick={onPrivate} disabled={busy}>
+            Value a private company
+          </button>
+        </p>
         {recent.length > 0 && <RecentList items={recent} onGo={onGo} busy={busy} />}
         {error && <p className="error">{error}</p>}
       </div>
@@ -128,6 +152,7 @@ export default function App() {
   const [reference, setReference] = useState<Reference | null>(null)
   const [exporting, setExporting] = useState(false)
   const [scale, setScale] = useState('auto')
+  const [sheetForm, setSheetForm] = useState(false)
 
   useEffect(() => {
     api.reference().then(setReference).catch(() => setReference(null))
@@ -165,9 +190,39 @@ export default function App() {
 
   const band = useMemo(() => (mc ? { p5: mc.percentiles.p5, p25: mc.percentiles.p25, p50: mc.percentiles.p50, p75: mc.percentiles.p75, p95: mc.percentiles.p95 } : null), [mc])
 
+  const goHome = () => {
+    setReq(null)
+    setData(null)
+    setMc(null)
+    setSheetForm(false)
+    setError(null)
+    document.title = 'EquiVal'
+  }
+
+  if (sheetForm || (req?.company && !data && error)) {
+    return (
+      <PrivateForm
+        reference={reference}
+        initial={req?.company ?? savedSheet()}
+        busy={busy}
+        error={error}
+        onBack={goHome}
+        onValue={(s) => {
+          setData(null)
+          setMc(null)
+          setSheetForm(false)
+          setReq({ ticker: '', company: s, overrides: {}, industry: null })
+        }}
+      />
+    )
+  }
   if (!req || (!data && error)) {
     return (
       <Start
+        onPrivate={() => {
+          setError(null)
+          setSheetForm(true)
+        }}
         onGo={(t) => {
           setData(null)
           setMc(null)
@@ -181,7 +236,7 @@ export default function App() {
   if (!data) {
     return (
       <main className="start">
-        <p className="loading">Reading {req.ticker}'s statements and market data…</p>
+        <p className="loading">{req.company ? `Valuing ${req.company.name}…` : `Reading ${req.ticker}'s statements and market data…`}</p>
       </main>
     )
   }
@@ -221,12 +276,7 @@ export default function App() {
         overrideCount={Object.keys(overrides).length + (req.industry ? 1 : 0)}
         onIndustry={(name) => set({ industry: name })}
         onTip={setTip}
-        onHome={() => {
-          setReq(null)
-          setData(null)
-          setMc(null)
-          document.title = 'EquiVal'
-        }}
+        onHome={goHome}
       />
 
       <main className={`results${busy ? ' busy' : ''}`}>
@@ -234,17 +284,23 @@ export default function App() {
           <div className="company">
             <h1>{c.name}</h1>
             <p className="facts">
-              {c.ticker}, {c.industry}, {c.country}. Statements to {c.as_of}, in {c.financial_currency}.
+              {c.private ? 'Private company' : c.ticker}, {c.industry}, {c.country}. {c.private ? 'Figures' : 'Statements'} to {c.as_of}, in {c.financial_currency}.
             </p>
           </div>
           <div className="actions">
-            <button
-              className="btn small quiet"
-              onClick={() => navigator.clipboard?.writeText(window.location.href)}
-              title="Copy a link that reopens this case with your changes"
-            >
-              Copy link
-            </button>
+            {c.private ? (
+              <button className="btn small quiet" onClick={() => setSheetForm(true)} title="Change the figures of the company sheet">
+                Edit the figures
+              </button>
+            ) : (
+              <button
+                className="btn small quiet"
+                onClick={() => navigator.clipboard?.writeText(window.location.href)}
+                title="Copy a link that reopens this case with your changes"
+              >
+                Copy link
+              </button>
+            )}
             <select
               className="btn small quiet"
               value={scale}
@@ -290,9 +346,11 @@ export default function App() {
             <div className="vs">
               {cap != null ? (
                 <>
-                  <span className={gap != null && gap >= 0 ? 'gain' : 'loss'}>{signedPct(gap)}</span> against a market
-                  capitalisation of {money(cap)} {cur}
+                  <span className={gap != null && gap >= 0 ? 'gain' : 'loss'}>{signedPct(gap)}</span>{' '}
+                  {c.private ? `against the ${money(cap)} ${cur} of equity the asking price implies` : `against a market capitalisation of ${money(cap)} ${cur}`}
                 </>
+              ) : c.private ? (
+                'No asking price entered: edit the figures to add one and see what it assumes'
               ) : (
                 'No market price'
               )}
@@ -301,16 +359,18 @@ export default function App() {
               <div>
                 <dt>Enterprise value</dt>
                 <dd>
-                  {money(equity + claims)} against {cap != null ? money(cap + claims) : '–'} at market
+                  {money(equity + claims)} against {cap != null ? money(cap + claims) : '–'} {c.private ? 'asked' : 'at market'}
                 </dd>
               </div>
-              <div>
-                <dt>Per share</dt>
-                <dd>
-                  {num(v.value_per_share)} against a price of {num(v.price)}{' '}
-                  <span className={up ? 'gain' : 'loss'}>{signedPct(v.upside)}</span>
-                </dd>
-              </div>
+              {!c.private && (
+                <div>
+                  <dt>Per share</dt>
+                  <dd>
+                    {num(v.value_per_share)} against a price of {num(v.price)}{' '}
+                    <span className={up ? 'gain' : 'loss'}>{signedPct(v.upside)}</span>
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
           <PriceRuler value={v.value_per_share} price={v.price} band={band} currency={c.financial_currency} />

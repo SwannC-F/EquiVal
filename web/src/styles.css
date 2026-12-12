@@ -1008,3 +1008,194 @@ table.implied-table td.muted {
 .peer-check .check {
   margin-top: var(--s2);
 }
+
+/* ---------------------------------------------------------------- private company sheet */
+
+.sheet-page {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+  align-items: start;
+}
+
+.sheet {
+  width: 100%;
+  min-width: 0;
+  padding: var(--s6) 0;
+}
+
+.sheet h1 {
+  font: 700 38px/1.08 var(--sans);
+  letter-spacing: -0.03em;
+}
+
+.sheet .back {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-bottom: var(--s4);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.sheet-tools {
+  margin-top: var(--s5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.sheet-tools a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.sheet-tools .file {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.sheet-tools .file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sheet-tools .file:focus-within {
+  box-shadow: 0 0 0 3px var(--input-wash);
+}
+
+.sheet-tools .unit {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.sheet fieldset {
+  min-width: 0; /* a fieldset is as wide as its content otherwise */
+  margin-top: var(--s5);
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: var(--s4) 0 0;
+}
+
+.sheet legend {
+  padding-right: var(--s2);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3) var(--s4);
+}
+
+.sheet-grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.sheet-grid label.wide {
+  grid-column: 1 / -1;
+}
+
+.sheet-grid label.req > span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sheet-grid small,
+.sheet .fine {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.sheet input,
+.sheet select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--stone);
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet input:focus,
+.sheet select:focus {
+  border-color: var(--input);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--input-wash);
+}
+
+.sheet-history {
+  margin-top: var(--s2);
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.sheet-history th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding-bottom: 4px;
+}
+
+.sheet-history td {
+  padding: 3px var(--s2) 3px 0;
+}
+
+.sheet-history input {
+  width: 100%;
+}
+
+.sheet .add-year {
+  margin-top: var(--s2);
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.sheet-submit {
+  margin-top: var(--s5);
+}
+
+@media (max-width: 640px) {
+  .sheet h1 {
+    font-size: 30px;
+  }
+  .sheet-grid {
+    grid-template-columns: 1fr;
+  }
+  .sheet-tools .unit {
+    margin-left: 0;
+  }
+}
+
+.sheet-tools .unit select {
+  width: auto;
+}

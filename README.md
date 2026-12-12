@@ -64,7 +64,7 @@ equival export BVI.PA --lbo senior_multiple=5 --lbo exit_multiple=12   # with yo
 equival export AAPL --scale thousands                # amounts shown in thousands
 ```
 
-A private company has no ticker: describe it in a company sheet and post it to the API instead. Amounts are in units of the statements' currency; the industry is one of Damodaran's groups, as `GET /api/reference` lists them.
+A private company has no ticker. On the site, choose *Value a private company* and type its figures, or download the Excel template (`GET /api/template`), fill it in and import it back; only that template is read, never an arbitrary workbook. Through the API, post a company sheet instead of a ticker. Amounts are in units of the statements' currency; the industry is one of Damodaran's groups, as `GET /api/reference` lists them.
 
 ```bash
 curl -X POST localhost:8000/api/value -H 'content-type: application/json' -d '{
