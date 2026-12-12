@@ -471,3 +471,12 @@ def test_leases_as_only_debt_is_high_only_with_evidence(snap: Snapshot) -> None:
 
     assert level(paid) == "high"  # the interest says there is more debt than the leases
     assert level(silent) == "medium"  # a debt-free company and missing bonds look the same
+
+
+def test_a_slowing_hypergrowth_is_not_a_change_of_scope(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    history = [*snap.history[:-1], {"year": "2026-09-30", "revenue": 10_000.0}]
+    history[-2] = {"year": "2025-09-30", "revenue": 4_700.0}  # +113 % last year
+    fast = replace(snap, history=history, estimates={"0y": {"growth": 0.90, "analysts": 12}})
+    assert not [n for n in build(fast).notes if "change of scope" in n["message"]]
