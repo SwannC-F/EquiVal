@@ -84,6 +84,7 @@ def _summary(body: dict[str, Any]) -> dict[str, Any]:
         - a["cash"]["value"] - a["non_operating_assets"]["value"]
     ) * fx  # fmt: skip
     equity = v["value_per_share"] * shares
+    ebit = (a["operating_income"]["value"] + a["lease_interest"]["value"]) * fx
     market = v["price"] * shares if v["price"] else None
     years = v["years"]
     keep = ("growth", "revenue", "margin", "ebit", "reinvestment", "fcff", "roic", "wacc")
@@ -101,6 +102,8 @@ def _summary(body: dict[str, Any]) -> dict[str, Any]:
             "market_or_asking_equity_value": market,
             "gap": v["upside"],
             "terminal_value_share": v["terminal_share"],
+            "ev_to_operating_income": (equity + claims) / ebit if ebit > 0 else None,
+            "market_ev_to_operating_income": (market + claims) / ebit if market is not None and ebit > 0 else None,
             "currency": company["currency"],
         },
         "notes": case["notes"] + v["checks"],

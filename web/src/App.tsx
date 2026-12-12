@@ -292,6 +292,13 @@ export default function App() {
   const claims = (a.debt.value + a.minority_interest.value + a.options_value.value - a.cash.value - a.non_operating_assets.value) * fx
   const equity = v.value_per_share * shares
   const cap = v.price != null ? v.price * shares : null
+  // What the value implies as a multiple, against what the market (or the seller) pays: the same
+  // gap, said in the terms a deal team uses. Operating income after the lease adjustment, the figure
+  // the model values; revenue when there is no operating profit to divide by.
+  const ebit = (a.operating_income.value + (a.lease_interest?.value ?? 0)) * fx
+  const base = ebit > 0 ? ebit : a.revenue.value * fx
+  const baseLabel = ebit > 0 ? 'operating income' : 'revenue'
+  const times = (x: number | null) => (x == null || !Number.isFinite(x) || base <= 0 ? '–' : `${x.toFixed(1)}x`)
   const gap = cap ? equity / cap - 1 : null
   const cur = c.currency
 
@@ -397,6 +404,17 @@ export default function App() {
                 <dt>Enterprise value</dt>
                 <dd>
                   {money(equity + claims)} against {cap != null ? money(cap + claims) : '–'} {c.private ? 'asked' : 'at market'}
+                </dd>
+              </div>
+              <div>
+                <dt>As a multiple of {baseLabel}</dt>
+                <dd>
+                  {times((equity + claims) / base)} for this value
+                  {cap != null && (
+                    <>
+                      , against {times((cap + claims) / base)} {c.private ? 'in the asking price' : 'paid by the market'}
+                    </>
+                  )}
                 </dd>
               </div>
               {!c.private && (
