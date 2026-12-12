@@ -127,6 +127,9 @@ YAHOO_TO_DAMODARAN = {
     "Banks - Regional": "Banks (Regional)",
     "Asset Management": "Investments & Asset Management",
     "Capital Markets": "Brokerage & Investment Banking",
+    "Financial Data & Stock Exchanges": "Brokerage & Investment Banking",
+    "Financial Conglomerates": "Financial Svcs. (Non-bank & Insurance)",
+    "Mortgage Finance": "Financial Svcs. (Non-bank & Insurance)",
     "Credit Services": "Financial Svcs. (Non-bank & Insurance)",
     "Insurance—Life": "Insurance (Life)",
     "Insurance - Life": "Insurance (Life)",
@@ -151,7 +154,7 @@ FINANCIALS = {
 }  # fmt: skip
 
 
-def match(yahoo_industry: str, available: list[str]) -> tuple[str, str]:
+def match(yahoo_industry: str, available: list[str], sector: str = "") -> tuple[str, str]:
     """Damodaran group for a Yahoo industry, with how it was matched."""
     if yahoo_industry in YAHOO_TO_DAMODARAN and YAHOO_TO_DAMODARAN[yahoo_industry] in available:
         return YAHOO_TO_DAMODARAN[yahoo_industry], "mapped by hand"
@@ -160,6 +163,9 @@ def match(yahoo_industry: str, available: list[str]) -> tuple[str, str]:
     close = difflib.get_close_matches(yahoo_industry, available, n=1, cutoff=0.6)
     if close:
         return close[0], "closest name"
+    if sector == "Financial Services" and "Financial Svcs. (Non-bank & Insurance)" in available:
+        # A financial firm must not fall into the market average without financials.
+        return "Financial Svcs. (Non-bank & Insurance)", "Yahoo sector, Financial Services"
     return FALLBACK, "no match, market average"
 
 

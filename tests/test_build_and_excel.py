@@ -394,3 +394,62 @@ def test_a_heavily_indebted_car_maker_is_flagged(snap: Snapshot) -> None:
     notes = build(replace(snap, fields=lender), industry="Auto & Truck").notes
     assert any("lending arm" in n["message"] for n in notes)
     assert not any("lending arm" in n["message"] for n in build(snap, industry="Auto & Truck").notes)
+
+
+def _messages(case: object) -> str:
+    assert hasattr(case, "notes")
+    return " | ".join(n["message"] for n in case.notes)
+
+
+def test_missing_debt_is_flagged(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+
+    no_debt = {k: v for k, v in snap.fields.items() if k != "debt"}
+    assert "Yahoo reports no debt" in _messages(build(replace(snap, fields=no_debt)))
+    # Lease liability as the only debt, with interest well above what the leases cost.
+    leases_only = {**snap.fields, "debt": Sourced(300.0, Source.REPORTED, "fixture"),
+                   "leases": Sourced(300.0, Source.REPORTED, "fixture"),
+                   "interest_expense": Sourced(-90.0, Source.REPORTED, "fixture")}  # fmt: skip
+    assert "only debt Yahoo reports is the lease liability" in _messages(build(replace(snap, fields=leases_only)))
+    # Interest far above the cost of the reported debt.
+    dear = {**snap.fields, "interest_expense": Sourced(-1_000.0, Source.REPORTED, "fixture")}
+    assert "more than 3 times" in _messages(build(replace(snap, fields=dear)))
+    # The fixture itself is clean, and an entered debt silences the checks.
+    clean = _messages(build(snap))
+    for flag in ("Yahoo reports no debt", "lease liability (", "more than 3 times"):
+        assert flag not in clean
+    assert "Yahoo reports no debt" not in _messages(build(replace(snap, fields=no_debt), overrides={"debt": 1_500.0}))
+
+
+def test_large_minority_interest_is_flagged(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.core.provenance import Sourced
+
+    market_cap = snap.fields["price"].value * snap.fields["shares"].value
+    big = {**snap.fields, "minority_interest": Sourced(0.2 * market_cap, Source.REPORTED, "fixture")}
+    assert "Minority interests are deducted at their book value" in _messages(build(replace(snap, fields=big)))
+    assert "Minority interests are deducted" not in _messages(build(snap))
+
+
+def test_unknown_industry_and_country_are_flagged(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    blank = build(replace(snap, industry="", country=""))
+    assert blank.industry == "Total Market (without financials)"
+    text = _messages(blank)
+    assert "Yahoo gives no industry" in text and "Yahoo gives no country" in text
+    assert "no match among" not in _messages(build(snap))
+
+
+def test_exchanges_and_unmatched_financials_are_financial(snap: Snapshot) -> None:
+    from dataclasses import replace
+
+    from equival.data.industries import FINANCIALS
+
+    exchange = build(replace(snap, industry="Financial Data & Stock Exchanges", sector="Financial Services"))
+    assert exchange.industry in FINANCIALS and "financial firm" in _messages(exchange)
+    odd = build(replace(snap, industry="Something New", sector="Financial Services"))
+    assert odd.industry == "Financial Svcs. (Non-bank & Insurance)"
