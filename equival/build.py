@@ -437,17 +437,22 @@ def build(
             and abs(debt - leases) <= LEASE_ONLY_TOLERANCE * debt
             and ("interest_expense" not in F or interest > 2 * leases * kd)
         ):
-            paid = (
-                f"interest paid ({interest / 1e9:,.2f} bn) is more than the leases alone would cost"
-                if "interest_expense" in F
-                else "no interest is reported to confirm it"
-            )
-            note(
-                "high",
-                f"The only debt Yahoo reports is the lease liability ({leases / 1e9:,.2f} bn {cur}), and "
-                f"{paid}. Bonds and bank loans are probably missing: check the annual report and enter "
-                "the total debt, leases included, in Debt.",
-            )
+            if "interest_expense" in F:  # evidence: the interest says there is more debt than the leases
+                note(
+                    "high",
+                    f"The only debt Yahoo reports is the lease liability ({leases / 1e9:,.2f} bn {cur}), and "
+                    f"interest paid ({interest / 1e9:,.2f} bn) is more than the leases alone would cost. Bonds and "
+                    "bank loans are probably missing: check the annual report and enter the total debt, leases "
+                    "included, in Debt.",
+                )
+            else:  # no evidence either way: many cash-rich companies have no financial debt at all
+                note(
+                    "medium",
+                    f"The only debt Yahoo reports is the lease liability ({leases / 1e9:,.2f} bn {cur}), and no "
+                    "interest is reported to tell whether that is all. The company may have no financial debt, "
+                    "or Yahoo may be missing its bonds and loans: check the annual report, and if there is more, "
+                    "enter the total debt, leases included, in Debt.",
+                )
         elif debt > 0 and interest > INTEREST_TO_DEBT_COST * debt * kd:
             note(
                 "medium",
