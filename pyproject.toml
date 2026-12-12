@@ -20,6 +20,7 @@ dependencies = [
   "uvicorn[standard]>=0.30",
   "pydantic>=2.7",
   "mcp>=2.3",
+  "edgartools>=6.6,<7",
 ]
 
 [project.optional-dependencies]

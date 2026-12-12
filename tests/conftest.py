@@ -56,6 +56,7 @@ def snap() -> Snapshot:
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("EDGAR_IDENTITY", raising=False)  # no SEC calls unless a test asks for them
     monkeypatch.setattr(build_module, "risk_free", lambda cur: Sourced(0.04, Source.MARKET, "fixture"))
     monkeypatch.setattr(build_module, "fx_rate", lambda a, b: Sourced(1.0, Source.DEFAULT, "fixture"))
 

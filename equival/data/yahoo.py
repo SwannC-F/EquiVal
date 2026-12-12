@@ -51,6 +51,8 @@ class Snapshot:
     estimates: dict[str, Any] = field(default_factory=dict)
     private: bool = False  # entered by hand (equival.data.private), not read from Yahoo
     plan: list[dict[str, Any]] = field(default_factory=list)  # a private company's business plan, oldest first
+    statements: str = "Yahoo Finance"  # where the accounts come from: Yahoo, or the SEC filings for US companies
+    checks: list[dict[str, str]] = field(default_factory=list)  # alerts raised while reading the data
 
     def get(self, key: str) -> float | None:
         s = self.fields.get(key)
@@ -169,7 +171,10 @@ def _day_bucket() -> str:
 
 
 def snapshot(ticker: str) -> Snapshot:
-    return _snapshot(ticker.strip().upper(), _day_bucket(), source())
+    from equival.data import sec
+
+    bucket = _day_bucket()
+    return sec.enrich(_snapshot(ticker.strip().upper(), bucket, source()), bucket)
 
 
 @lru_cache(maxsize=128)

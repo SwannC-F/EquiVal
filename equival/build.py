@@ -267,6 +267,13 @@ def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float,
     return Sourced(chosen, source, f"{note}: excess returns fade to the industry's level, not to zero")
 
 
+def _reports(snap: Snapshot, field: Sourced | None) -> str:
+    """Who reports a figure, for the alerts: Yahoo, the SEC filing, or neither of them."""
+    if field is not None:
+        return "the SEC filing reports" if field.note.startswith("SEC ") else "Yahoo reports"
+    return "Neither the SEC filing nor Yahoo reports" if snap.statements == "SEC filings" else "Yahoo reports"
+
+
 def build(
     snap: Snapshot,
     overrides: dict[str, float] | None = None,
@@ -280,6 +287,9 @@ def build(
 
     def note(level: str, message: str) -> None:
         notes.append({"level": level, "message": message})
+
+    for check in snap.checks:  # raised while reading the data, such as the SEC and Yahoo disagreeing
+        note(check["level"], check["message"])
 
     def setv(key: str, default: Sourced) -> float:
         a[key] = default.override(float(overrides[key])) if key in overrides else default
@@ -468,7 +478,7 @@ def build(
         if "debt" not in F and interest > 0:
             note(
                 "high",
-                f"Yahoo reports no debt, yet the company paid {_amount(interest, cur)} of interest. "
+                f"{_reports(snap, None)} {'any' if snap.statements == 'SEC filings' else 'no'} debt, yet the company paid {_amount(interest, cur)} of interest. "
                 "The debt is missing from the data, so the value of equity is overstated: enter the "
                 "debt from the annual report in Debt.",
             )
@@ -480,7 +490,7 @@ def build(
             if "interest_expense" in F:  # evidence: the interest says there is more debt than the leases
                 note(
                     "high",
-                    f"The only debt Yahoo reports is the lease liability ({_amount(leases, cur)}), and "
+                    f"The only debt {_reports(snap, F.get('debt'))} is the lease liability ({_amount(leases, cur)}), and "
                     f"interest paid ({_amount(interest, cur)}) is more than the leases alone would cost. Bonds and "
                     "bank loans are probably missing: check the annual report and enter the total debt, leases "
                     "included, in Debt.",
@@ -488,9 +498,9 @@ def build(
             else:  # no evidence either way: many cash-rich companies have no financial debt at all
                 note(
                     "medium",
-                    f"The only debt Yahoo reports is the lease liability ({_amount(leases, cur)}), and no "
+                    f"The only debt {_reports(snap, F.get('debt'))} is the lease liability ({_amount(leases, cur)}), and no "
                     "interest is reported to tell whether that is all. The company may have no financial debt, "
-                    "or Yahoo may be missing its bonds and loans: check the annual report, and if there is more, "
+                    "or the data may be missing its bonds and loans: check the annual report, and if there is more, "
                     "enter the total debt, leases included, in Debt.",
                 )
         elif debt > 0 and interest > INTEREST_TO_DEBT_COST * debt * kd:

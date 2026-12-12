@@ -56,6 +56,7 @@ export interface Company {
   industry: string
   summary: string
   as_of: string
+  statements?: string // 'SEC filings' for US companies, else 'Yahoo Finance'
   history: Record<string, number | string | null>[]
   track_record: TrackRecord
   fields: Record<string, Sourced>

@@ -95,6 +95,10 @@ During front-end work, run `uvicorn equival.api.main:app --reload` and `npm run 
 
 No API key is needed locally: market data comes from Yahoo Finance and the ECB, and the Damodaran figures are bundled.
 
+For a US company, the accounts come from its own filings: the XBRL facts of its 10-K and 10-Q, read from the SEC through [edgartools](https://github.com/dgunning/edgartools). Every figure then names its filing (form, date, tag, accession number), and Yahoo is kept for the market (price, shares, beta), the analysts' estimates and any line the filing does not give. The SEC asks every client to say who it is: set `EDGAR_IDENTITY` to a name and an email (`EDGAR_IDENTITY="Jane Doe jane@example.com"`). Without it, EquiVal does not call the SEC and the accounts come from Yahoo, as for companies listed elsewhere.
+
+XBRL tags are standard, but companies do not all use the same ones, so the reading follows rules learnt on real filings: revenue is the largest revenue tag still filed (Costco reports membership fees apart, and stopped using `Revenues` in 2026); every flow must cover the same twelve months as revenue (Accenture still has a depreciation tag last filed in 2020); D&A is depreciation plus amortisation of intangibles when no combined tag exists (Broadcom); debt is added up several ways, keeping the most complete (Accenture files it with its finance leases, Oracle as notes and loans), then the lease liabilities. When the filing and Yahoo differ by more than 10 % on revenue or operating income over the same twelve months (the band used to compare them on 45 US companies), the app says so. On those 45 companies the median gap to the price barely moves (−11 % with Yahoo's accounts, −10 % with the filings'): the point is knowing where each figure comes from, not a different answer.
+
 Yahoo refuses most requests that come from cloud servers. A deployment therefore reads the same Yahoo data through [API Dojo on RapidAPI](https://rapidapi.com/apidojo/api/yahoo-finance1): set `EQUIVAL_DATA_SOURCE=rapidapi` and `RAPIDAPI_KEY`. The free plan allows 500 requests a month; a new company costs two or three, and its peer suggestions about six more. Peer suggestions there come from Yahoo's similar companies only, not the industry's largest names.
 
 Answers are kept so they are not asked twice: statements for a week, prices and consensus for six hours. Render's free plan wipes memory and disk when the service sleeps, so a deployment keeps them in [Upstash Redis](https://upstash.com) (set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Locally, `EQUIVAL_CACHE_DIR` keeps them in a folder instead.
@@ -136,7 +140,7 @@ From a clone, `pip install -e .` gives the same `equival mcp` command. The serve
 | `export_excel` | Writes the live Excel model to the Downloads folder |
 | `list_industries_and_countries` | The groups and countries the reference data covers |
 
-A typical run: the agent values E.ON, reads the note that Yahoo reports no debt although the company pays 2.45 bn EUR of interest, finds the debt in the annual report, runs the case again with it in `overrides` and says where the figure came from. Tickers are read from Yahoo Finance on your machine, so no key is needed.
+A typical run: the agent values E.ON, reads the note that Yahoo reports no debt although the company pays 2.45 bn EUR of interest, finds the debt in the annual report, runs the case again with it in `overrides` and says where the figure came from. Tickers are read from Yahoo Finance on your machine, so no key is needed; set `EDGAR_IDENTITY` in the server's environment for US accounts to come from the SEC filings.
 
 ## How it is built
 
@@ -153,6 +157,7 @@ equival/
   data/
     yahoo.py       statements, quotes, consensus (yfinance), ECB euro yield
     rapidapi.py    the same Yahoo data through API Dojo, for servers Yahoo refuses
+    sec.py         US accounts from the SEC filings (edgartools), with the rules that read them
     store.py       answers kept across restarts: Upstash Redis, a folder, or memory
     industries.py  Yahoo industry → Damodaran industry group
     damodaran.json dated snapshot of Damodaran's datasets
@@ -182,13 +187,15 @@ The engine tests use cases worked out by hand: a no-growth company is a perpetui
 
 - **Financial firms.** Free cash flow to the firm means little for a bank. EquiVal says so when it detects one, but it does not ship an equity model yet.
 - **Leases and R&D.** The US GAAP lease adjustment uses the domicile as a stand-in for the accounting standard (Yahoo gives none), and it applies only when Yahoo reports a lease liability. R&D is not capitalised.
-- **Data gaps in Yahoo.** Losses carried forward and employee options are not available; enter them from the annual report.
+- **Data gaps.** Losses carried forward and employee options are not read, from Yahoo or from the filings; enter them from the annual report. Outside the US, the accounts are Yahoo's. US accounts from the filings cover the current figures; the four-year track record is still Yahoo's.
 - **Risk-free rate outside USD and EUR.** It falls back to the US Treasury yield, flagged as a proxy for you to override.
 - **Suggested peers.** Yahoo's similar companies follow what its readers look at next, not a business classification; the filters keep the list plausible, not right. Edit it. Peer multiples are Yahoo's own figures, not lease-adjusted.
 
 ## Credits
 
 Method and reference data: Aswath Damodaran (NYU Stern), whose datasets are public at [pages.stern.nyu.edu/~adamodar](https://pages.stern.nyu.edu/~adamodar/). The first version's infrastructure branch (`architecture`) is by [Tanguy Ducrocq](https://github.com/tanguydcq).
+
+SEC filings: read with [edgartools](https://github.com/dgunning/edgartools) by Dwight Gunning (MIT licence), which fetches the XBRL facts, respects the SEC's rate limit and computes the trailing twelve months.
 
 ## Licence
 
