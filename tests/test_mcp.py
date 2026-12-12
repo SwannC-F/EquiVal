@@ -44,6 +44,12 @@ def test_a_private_company_is_valued_with_its_sources() -> None:
     assert body["result"]["equity_value"] > 0 and body["result"]["value_per_share"] is None
     assert body["assumptions"]["revenue"]["source"] == "user"
     assert "average debt mix" in body["assumptions"]["wacc_initial"]["note"]
+    result = body["result"]  # the value as a multiple of operating income, as a deal team reads it
+    assert (
+        result["ev_to_operating_income"]
+        == result["enterprise_value"] / body["assumptions"]["operating_income"]["value"]
+    )
+    assert result["market_ev_to_operating_income"] is None  # no asking price in this sheet
     error, body = _call("value_private_company", {"company": SHEET, "overrides": {"target_margin": 0.15}})
     assert body["assumptions"]["target_margin"] == {
         "value": 0.15,
