@@ -151,6 +151,7 @@ def value(req: CaseRequest) -> JSONResponse:
             "industry": snap.industry,
             "summary": snap.summary,
             "as_of": snap.as_of,
+            "statements": snap.statements,
             "history": snap.history,
             "track_record": track_record(
                 snap.history,

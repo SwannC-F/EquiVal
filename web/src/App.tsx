@@ -348,7 +348,7 @@ export default function App() {
           <div className="company">
             <h1>{c.name}</h1>
             <p className="facts">
-              {c.private ? 'Private company' : c.ticker}, {c.industry}, {c.country}. {c.private ? 'Figures' : 'Statements'} to {c.as_of}, in {c.financial_currency}.
+              {c.private ? 'Private company' : c.ticker}, {c.industry}, {c.country}. {c.private ? 'Figures' : 'Statements'} to {c.as_of}{!c.private && c.statements ? `, from ${c.statements === 'SEC filings' ? 'the SEC filings' : 'Yahoo Finance'}` : ''}, in {c.financial_currency}.
             </p>
           </div>
           <div className="actions">
