@@ -76,15 +76,18 @@ function RecentList({ items, onGo, busy }: { items: Recent[]; onGo: (t: string) 
                 <span className="what">
                   {money(r.equity_value)} {r.currency} against {money(r.market_cap)}
                 </span>
-                <span className={gap != null && gap >= 0 ? 'gain' : 'loss'}>
+                <span className={`${gap != null && gap >= 0 ? 'gain' : 'loss'}${r.alert ? ' flagged' : ''}`}>
                   {signedPct(gap)}
                   {r.alert && (
-                    <span
-                      className="alert-dot"
-                      data-level={r.alert.level}
-                      title={`Valued with a data alert: ${r.alert.message}`}
-                      aria-label={`Data alert: ${r.alert.message}`}
-                    />
+                    <>
+                      <span className="alert-dot" data-level={r.alert.level} aria-hidden="true" />
+                      <span className="alert-tip" role="tooltip">
+                        <b>Valued with a data alert</b>
+                        <br />
+                        {r.alert.message}
+                        {r.alert.count > 1 ? ` (and ${r.alert.count - 1} more)` : ''}
+                      </span>
+                    </>
                   )}
                 </span>
                 <span className="when">{ago(r.at)}</span>
