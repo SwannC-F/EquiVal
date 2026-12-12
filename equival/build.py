@@ -585,7 +585,8 @@ def build(
     if last is not None:
         lg, year = last
         ahead = [(label, g) for label, g in (("next year", g1), ("years 2 to 5", g25)) if g - lg > GROWTH_GAP]
-        if lg - g1 > SCOPE_GAP and a["growth_next_year"].source != Source.USER:
+        # A fall, not a slowdown: hypergrowth easing from +115 % to +98 % is no change of scope.
+        if g1 < 0 and lg - g1 > SCOPE_GAP and a["growth_next_year"].source != Source.USER:
             note(
                 "high",
                 f"Analysts expect revenue to change by {g1:+.1%} next year, after {lg:+.1%} in the last reported "
