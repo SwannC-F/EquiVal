@@ -249,6 +249,8 @@ def build(
     groups = list(ref["industries"])
     if industry and industry in ref["industries"]:
         group, how = industry, "chosen by user"
+    elif snap.private and snap.industry in ref["industries"]:
+        group, how = snap.industry, "entered in the company sheet"
     else:
         group, how = match(snap.industry, groups, snap.sector)
     if how.startswith("no match"):
@@ -297,7 +299,7 @@ def build(
     )  # fmt: skip
     bu = setv(
         "unlevered_beta",
-        Sourced(ind["unlevered_beta"], Source.REFERENCE, f"{group} ({int(ind['firms'])} firms, cash-corrected), {dated}; Yahoo '{snap.industry}', {how}"),
+        Sourced(ind["unlevered_beta"], Source.REFERENCE, f"{group} ({int(ind['firms'])} firms, cash-corrected), {dated}; " + (how if snap.private else f"Yahoo '{snap.industry}', {how}")),
     )  # fmt: skip
 
     # --- the company's own figures ------------------------------------------------------------
@@ -311,14 +313,19 @@ def build(
         if cur != snap.currency
         else Sourced(1.0, Source.DEFAULT, "statements and price share a currency")
     )
-    price_in_cur = F["price"].value / fx.value
+    # A private company has a price only when a seller asks one (equival.data.private).
+    price_in_cur = F["price"].value / fx.value if "price" in F else None
     revenue = setv("revenue", F["revenue"])
     ebit = setv("operating_income", F["operating_income"])
     debt = setv("debt", reported("debt", 0.0, "no debt reported"))
     cash = setv("cash", reported("cash"))
     shares = setv("shares", F["shares"])
-    price = setv("price", Sourced(price_in_cur, F["price"].source,
-                                  F["price"].note + (f", converted to {cur} at {fx.value:.4f}" if fx.value != 1 else "")))  # fmt: skip
+    if price_in_cur is not None:
+        price = setv("price", Sourced(price_in_cur, F["price"].source,
+                                      F["price"].note + (f", converted to {cur} at {fx.value:.4f}" if fx.value != 1 else "")))  # fmt: skip
+    else:
+        a["price"] = Sourced(0.0, Source.DEFAULT, "private company, no asking price: nothing to compare the value with")
+        price = 0.0
     minority = setv("minority_interest", reported("minority_interest", 0.0, "none reported"))
     non_op = setv("non_operating_assets", reported("non_operating_assets", 0.0, "none reported"))
     options = setv(
@@ -383,6 +390,7 @@ def build(
             interest_expense=interest_paid,
             country_risk_premium=crp,
             firm_type=firm_type,
+            target_de=ind.get("de_ratio") if snap.private else None,
         )
         if "pre_tax_cost_of_debt" in overrides:
             kd = float(overrides["pre_tax_cost_of_debt"])
@@ -479,7 +487,8 @@ def build(
         "wacc_initial",
         Sourced(coc.wacc, Source.DERIVED,
                 f"{coc.equity_weight:.0%} equity at {coc.cost_of_equity:.2%} (β {coc.levered_beta:.2f}) + "
-                f"{coc.debt_weight:.0%} debt at {coc.after_tax_cost_of_debt:.2%} after tax"),
+                f"{coc.debt_weight:.0%} debt at {coc.after_tax_cost_of_debt:.2%} after tax"
+                + (f", the {group} average debt mix (no market value to weigh)" if snap.private else "")),
     )  # fmt: skip
     wacc_t = setv(
         "wacc_terminal",
@@ -711,7 +720,7 @@ def build(
     )
     bridge = Bridge(
         debt=debt, cash=cash, shares=shares, minority_interest=minority,
-        non_operating_assets=non_op, options_value=options, price=price,
+        non_operating_assets=non_op, options_value=options, price=price or None,
     )  # fmt: skip
     return Case(
         snapshot=snap,
@@ -759,13 +768,23 @@ def lbo_case(case: Case, overrides: dict[str, float] | None = None) -> tuple[LBO
         Sourced(0.10, Source.DEFAULT, "working capital tied up: 10 % of each extra unit of revenue"),
     )
     ltm_ebitda = ebit + revenue * da_pct
-    ev_market = (case.bridge.price or 0.0) * case.bridge.shares + case.bridge.debt - case.bridge.cash
-    entry_default = ev_market / ltm_ebitda if ltm_ebitda > 0 else 10.0
-    entry = setv(
-        "entry_multiple",
-        Sourced(entry_default, Source.MARKET, "today's EV / EBITDA (a buyout would pay a premium on top)")
-        if ltm_ebitda > 0 else Sourced(10.0, Source.DEFAULT, "negative EBITDA: 10x placeholder"),
-    )  # fmt: skip
+    b = case.bridge
+    priced = bool(b.price)
+    ev_entry = (
+        (b.price or 0.0) * b.shares + b.debt - b.cash if priced else case.valuation().operating_value_after_failure
+    )
+    if case.snapshot.private and priced:  # back to the seller's figure: the sheet nets minorities off it
+        ev_entry += b.minority_interest - b.non_operating_assets
+    entry_default = ev_entry / ltm_ebitda if ltm_ebitda > 0 else 10.0
+    if ltm_ebitda <= 0:
+        entry_src = Sourced(10.0, Source.DEFAULT, "negative EBITDA: 10x placeholder")
+    elif case.snapshot.private and priced:
+        entry_src = Sourced(entry_default, Source.USER, "the seller's asking enterprise value / EBITDA")
+    elif priced:
+        entry_src = Sourced(entry_default, Source.MARKET, "today's EV / EBITDA (a buyout would pay a premium on top)")
+    else:
+        entry_src = Sourced(entry_default, Source.DERIVED, "no price: the DCF value of the business / EBITDA")
+    entry = setv("entry_multiple", entry_src)
     setv(
         "exit_multiple",
         Sourced(entry, Source.DERIVED, "= entry multiple: no multiple expansion assumed"),
