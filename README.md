@@ -78,6 +78,8 @@ curl -X POST localhost:8000/api/value -H 'content-type: application/json' -d '{
 }'
 ```
 
+Beyond the last accounts, the sheet takes what a deal team always has: the management's business plan (growth and the target margin then come from it), one-off items to reverse out of operating income, other debts (unfunded pensions, earn-outs, shareholder loans), tax losses carried forward, and trade receivables, inventory and payables for the working capital. A filled example is in [`examples/company_sheet_example.xlsx`](examples/company_sheet_example.xlsx).
+
 Every endpoint that takes a ticker takes a `company` instead. With no market value to weigh, the cost of capital uses the industry's average debt / equity (Damodaran's practice for private firms); growth comes from the revenue record, since there is no consensus; values are for the whole equity rather than per share. The asking price is optional: given, it plays the part of the market price, so the reverse DCF answers "what does this price assume?" and the buyout enters at it; without it, the buyout enters at the DCF value. Company sheets are never kept or listed.
 
 With Docker, `docker build -t equival . && docker run -p 8000:8000 equival` runs the same image Render deploys (`render.yaml`: New → Blueprint on render.com, pick the repository).

@@ -54,6 +54,7 @@ SHEET_ROWS: list[tuple[str, list[tuple[str, str, bool, bool, str]]]] = [
             ("interest_expense", "Interest expense", False, True, "Sets the synthetic credit rating."),
             ("pretax_income", "Pre-tax income", False, True, ""),
             ("tax_provision", "Income tax", False, True, "With pre-tax income, gives the effective tax rate."),
+            ("non_recurring", "One-off items in operating income", False, True, "Charges to add back (restructuring, a non-market owner's pay), positive; one-off gains, negative."),
         ],
     ),
     (
@@ -65,6 +66,11 @@ SHEET_ROWS: list[tuple[str, list[tuple[str, str, bool, bool, str]]]] = [
             ("book_equity", "Shareholders' equity", False, True, "Book value; gives the invested capital."),
             ("minority_interest", "Minority interests", False, True, ""),
             ("non_operating_assets", "Non-operating assets", False, True, "Investments and stakes not in operating income."),
+            ("other_debt_like", "Other debts", False, True, "Unfunded pensions, earn-outs due, shareholder loans, factoring: owed like debt."),
+            ("receivables", "Trade receivables", False, True, "With inventory and payables, gives the working capital growth ties up."),
+            ("inventory", "Inventory", False, True, ""),
+            ("payables", "Trade payables", False, True, ""),
+            ("tax_losses", "Tax losses carried forward", False, True, "Shield future profits from tax."),
         ],
     ),
     (
@@ -87,6 +93,13 @@ HISTORY_COLUMNS: list[tuple[str, str]] = [
     ("book_equity", "Shareholders' equity"),
 ]
 HISTORY_YEARS = 5
+
+PLAN_COLUMNS: list[tuple[str, str]] = [
+    ("year", "Fiscal year end"),
+    ("revenue", "Revenue"),
+    ("operating_income", "Operating income"),
+]
+PLAN_YEARS = 5
 
 
 class TemplateError(ValueError):
@@ -150,29 +163,50 @@ def write_template(industries: list[str], countries: list[str]) -> bytes:
     for row in ws.iter_rows(min_row=1, max_row=r, min_col=3, max_col=3):
         row[0].alignment = Alignment(wrap_text=False)
 
-    hs = wb.create_sheet("History", 1)
-    hs.sheet_view.showGridLines = False
-    hs["A1"], hs["A1"].font = "Earlier fiscal years (optional)", TITLE
-    hs["A2"] = (
+    _years_sheet(
+        wb,
+        "History",
+        1,
+        "Earlier fiscal years (optional)",
         "One row a year, oldest or newest first, in the same unit as the Company sheet. Revenue is enough; "
-        "the rest sharpens the track record. Leave the last year out: it is on the Company sheet."
+        "the rest sharpens the track record. Leave the last year out: it is on the Company sheet.",
+        HISTORY_COLUMNS,
+        HISTORY_YEARS,
     )
-    hs["A2"].font = NOTE
-    for c, (key, label) in enumerate(HISTORY_COLUMNS, start=1):
+    _years_sheet(
+        wb,
+        "Business plan",
+        2,
+        "The management's business plan (optional)",
+        "The years after the last accounts, as the management forecasts them, in the same unit. With it, growth "
+        "and the target margin come from the plan instead of the record.",
+        PLAN_COLUMNS,
+        PLAN_YEARS,
+    )
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def _years_sheet(
+    wb: Workbook, title: str, index: int, heading: str, help_text: str, columns: list[tuple[str, str]], n: int
+) -> None:
+    hs = wb.create_sheet(title, index)
+    hs.sheet_view.showGridLines = False
+    hs["A1"], hs["A1"].font = heading, TITLE
+    hs["A2"], hs["A2"].font = help_text, NOTE
+    for c, (key, label) in enumerate(columns, start=1):
         head = hs.cell(4, c, label)
         head.font, head.fill = HEAD, BAND
         hs.cell(3, c, key).font = NOTE  # the field each column fills, read back on import
         hs.column_dimensions[head.column_letter].width = 18
-        for y in range(HISTORY_YEARS):
+        for y in range(n):
             cell = hs.cell(5 + y, c)
             cell.font, cell.fill = BLUE, INPUT_FILL
             if key != "year":
                 cell.number_format = AMOUNT
     hs.row_dimensions[3].hidden = True
-
-    buf = io.BytesIO()
-    wb.save(buf)
-    return buf.getvalue()
 
 
 def _number(value: Any, where: str) -> float:
@@ -221,21 +255,24 @@ def read_template(data: bytes) -> dict[str, Any]:
     for key, value in raw.items():
         sheet[key] = _number(value, labels[key]) * unit if key in amounts else _text(value)
 
-    history: list[dict[str, Any]] = []
-    if "History" in wb.sheetnames:
-        hs = wb["History"]
-        keys = [c.value for c in hs[3]]
-        for r, row in enumerate(hs.iter_rows(min_row=5, values_only=True), start=5):
-            cells = {k: v for k, v in zip(keys, row, strict=False) if isinstance(k, str) and v not in (None, "")}
-            if not cells:
-                continue
-            if "year" not in cells or "revenue" not in cells:
-                raise TemplateError(f"History, row {r}: a year needs at least its date and its revenue.")
-            history.append(
-                {
-                    k: (_text(v) if k == "year" else _number(v, f"History, row {r}, {k}") * unit)
-                    for k, v in cells.items()
-                }
-            )
-    sheet["history"] = history
+    sheet["history"] = _read_years(wb, "History", unit)
+    sheet["plan"] = _read_years(wb, "Business plan", unit)
     return {"company": sheet, "unit": unit_name}
+
+
+def _read_years(wb: Any, title: str, unit: float) -> list[dict[str, Any]]:
+    if title not in wb.sheetnames:
+        return []
+    hs = wb[title]
+    keys = [c.value for c in hs[3]]
+    out: list[dict[str, Any]] = []
+    for r, row in enumerate(hs.iter_rows(min_row=5, values_only=True), start=5):
+        cells = {k: v for k, v in zip(keys, row, strict=False) if isinstance(k, str) and v not in (None, "")}
+        if not cells:
+            continue
+        if "year" not in cells or "revenue" not in cells:
+            raise TemplateError(f"{title}, row {r}: a year needs at least its date and its revenue.")
+        out.append(
+            {k: (_text(v) if k == "year" else _number(v, f"{title}, row {r}, {k}") * unit) for k, v in cells.items()}
+        )
+    return out
