@@ -274,6 +274,33 @@ def _reports(snap: Snapshot, field: Sourced | None) -> str:
     return "Neither the SEC filing nor Yahoo reports" if snap.statements == "SEC filings" else "Yahoo reports"
 
 
+# A convention: how much the operating margin must already have risen over the record before a
+# company counts as still scaling (two points), so that a deliberately thin margin (Costco) is kept.
+SCALING_MARGIN_RISE = 0.02
+
+
+def _scaling(
+    snap: Snapshot,
+    margin: float,
+    industry_margin: float,
+    growth: float,
+    industry_g: tuple[float, str] | None,
+    lease_rate: float,
+) -> str | None:
+    """Why the company is still building scale, or None: below its industry's margin, growing faster
+    than its industry, and with a margin already rising over the record."""
+    if margin >= industry_margin or industry_g is None or growth <= industry_g[0]:
+        return None
+    rows = [r for r in track_record(snap.history, lease_rate)["rows"] if r["margin"] is not None]
+    if len(rows) < 3 or rows[-1]["margin"] - rows[0]["margin"] < SCALING_MARGIN_RISE:
+        return None
+    first, last = rows[0], rows[-1]
+    return (
+        f"growing {growth:.1%} next year against {industry_g[0]:.1%} for its industry, and up from "
+        f"{first['margin']:.1%} in {str(first['year'])[:4]} to {last['margin']:.1%} in {str(last['year'])[:4]}"
+    )
+
+
 def build(
     snap: Snapshot,
     overrides: dict[str, float] | None = None,
@@ -700,6 +727,18 @@ def build(
             f"cyclical industry: current margin {current_margin:.1%} × {group}'s median margin over "
             f"{cycle['span']} ({cycle['median']:.1%}) / its {cycle['last_year']} level ({cycle['latest']:.1%}), "
             f"Damodaran's yearly data; a mid-cycle margin, not today's point in the cycle",
+        )
+    elif current_margin > 0 and (
+        scaling := _scaling(
+            snap, current_margin, ind["operating_margin"], g1, industry_g, lease_interest and coc.pre_tax_cost_of_debt
+        )
+    ):
+        tm = Sourced(
+            ind["operating_margin"],
+            Source.REFERENCE,
+            f"still scaling: margin {current_margin:.1%} below the {group} average, {scaling}; it converges to "
+            f"the industry average as fixed costs spread over more revenue, as Damodaran does for firms "
+            f"still building scale, {dated}",
         )
     elif current_margin > 0:
         tm = Sourced(
