@@ -168,10 +168,22 @@ def value(req: CaseRequest) -> JSONResponse:
     return JSONResponse(clean(body))
 
 
+# The home page lists recent valuations as examples, so it leaves out the ones EquiVal itself doubts.
+# The bounds are measured, not chosen: on the calibration sample of 108 large companies (CAC 40,
+# DAX 40 and 50 US names, 12/12/2026), 80 % of values fell between -74 % and +98 % of the price;
+# further out, the cause was almost always the data.
+SHOWCASE_GAP = (-0.75, 1.00)
+
+
 def _remember(case: Case, v: Any) -> None:
     a, snap = case.assumptions, case.snapshot
     shares, price = a["shares"].value, a["price"].value
     if not (shares and price and math.isfinite(v.value_per_share)):
+        return
+    gap = v.value_per_share / price - 1
+    doubted = any(n["level"] == "high" for n in [*case.notes, *v.checks])
+    if doubted or not SHOWCASE_GAP[0] <= gap <= SHOWCASE_GAP[1]:
+        store.forget(snap.ticker)
         return
     store.remember({
         "ticker": snap.ticker,

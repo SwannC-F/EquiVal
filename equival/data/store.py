@@ -98,7 +98,7 @@ def clear_memory() -> None:
     _memory.clear()
 
 
-RECENT_KEY = "recent:v1"
+RECENT_KEY = "recent:v2"  # v1 held the test runs on outliers; it expires on its own
 RECENT_KEEP = 24
 RECENT_TTL = 30 * 24 * 3600
 
@@ -109,6 +109,14 @@ def remember(entry: dict[str, Any]) -> None:
     ticker = entry.get("ticker")
     items = [e for e in (get(RECENT_KEY) or []) if e.get("ticker") != ticker]
     put(RECENT_KEY, [entry, *items][:RECENT_KEEP], RECENT_TTL)
+
+
+def forget(ticker: str) -> None:
+    """Take a company off the list, when its latest valuation is not one to show."""
+    items = get(RECENT_KEY) or []
+    kept = [e for e in items if e.get("ticker") != ticker]
+    if len(kept) != len(items):
+        put(RECENT_KEY, kept, RECENT_TTL)
 
 
 def recent(limit: int = 12) -> list[dict[str, Any]]:
