@@ -30,7 +30,7 @@ def test_defaults_follow_the_stated_rules(snap: Snapshot) -> None:
     assert a["invested_capital"].value == pytest.approx(5_000 + 3_000 - 800)
     assert a["effective_tax"].value == pytest.approx(300 / 1_350)
     assert a["marginal_tax"].source == Source.REFERENCE
-    assert case.industry == "Machinery"
+    assert case.industry == "Electrical Equipment"
     assert a["wacc_terminal"].value <= a["wacc_initial"].value + 1e-12
 
 
@@ -327,3 +327,26 @@ def test_a_sharp_fall_in_consensus_is_flagged_as_a_change_of_scope(snap: Snapsho
     notes = [n for n in build(spun).notes if "change of scope" in n["message"]]
     assert len(notes) == 1 and notes[0]["level"] == "high"
     assert not [n for n in build(snap).notes if "change of scope" in n["message"]]
+
+
+def test_a_cyclical_margin_is_normalised_over_the_industry_cycle(snap: Snapshot) -> None:
+    import statistics
+
+    from equival.build import industry_cycle, scenarios
+    from equival.core.wacc import reference
+
+    hist = reference()["margin_history"]["industries"]["Steel"]
+    latest = hist[max(hist)]
+    median = statistics.median(hist.values())
+    case = build(snap, industry="Steel")
+    tm = case.assumptions["target_margin"]
+    # Today's 15 % margin, moved from the industry's latest level to its ten-year median.
+    assert tm.value == pytest.approx(0.15 * median / latest)
+    assert tm.source == Source.DERIVED and tm.note.startswith("cyclical industry")
+    cycle = industry_cycle(reference(), "Steel")
+    edges = scenarios(case)["drivers"]["target_margin"]
+    assert edges["bear"]["value"] == pytest.approx(tm.value * cycle["q1"] / cycle["median"])
+    assert edges["bull"]["value"] == pytest.approx(tm.value * cycle["q3"] / cycle["median"])
+    # A steady industry keeps today's margin.
+    assert build(snap).assumptions["target_margin"].value == pytest.approx(0.15)
+    assert industry_cycle(reference(), "Computer Services") is None

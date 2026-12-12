@@ -37,6 +37,11 @@ for _region, _suffix in REGIONS.items():
     FILES[f"ps_{_region}"] = f"datasets/{'psdata' if not _suffix else 'ps' + _suffix}.xls"
     FILES[f"pe_{_region}"] = f"datasets/{'pedata' if not _suffix else 'pe' + _suffix}.xls"
     FILES[f"eva_{_region}"] = f"datasets/EVA{_suffix}.xls"
+# Ten years of industry operating margins, from Damodaran's yearly archives: the cycle a
+# cyclical company's margin is normalised over. Archive NN holds the data for year 20NN.
+MARGIN_YEARS = range(2016, 2026)
+for _year in MARGIN_YEARS:
+    FILES[f"margins_{_year}"] = f"archives/marginGlobal{_year % 100:02d}.xls"
 OUT = Path(__file__).resolve().parents[1] / "equival" / "data" / "damodaran.json"
 
 
@@ -161,11 +166,34 @@ def returns(raw: dict[str, bytes]) -> dict[str, dict[str, dict[str, float | None
     return out
 
 
+def margin_history(raw: dict[str, bytes]) -> dict[str, Any]:
+    """Pre-tax unadjusted operating margin by industry and year (column 5, as for today's margin)."""
+    series: dict[str, dict[str, float]] = {}
+    for year in MARGIN_YEARS:
+        book = pd.read_excel(io.BytesIO(raw[f"margins_{year}"]), sheet_name=None, header=None)
+        sheet = book.get("Industry Averages", next(iter(book.values())))
+        for row in sheet.iloc[9:].itertuples(index=False):
+            name, margin = str(row[0]).strip(), _num(row[5])
+            if margin is not None and name and name != "nan" and not name.startswith("Total"):
+                series.setdefault(name, {})[str(year)] = margin
+    return {"years": [str(y) for y in MARGIN_YEARS], "industries": series}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", type=Path, default=None)
+    parser.add_argument(
+        "--only-margin-history", action="store_true", help="add the margin history, keep everything else as it is"
+    )
     args = parser.parse_args()
     warnings.simplefilter("ignore")
+    if args.only_margin_history:
+        raw = {name: _read(name, args.dir) for name in FILES if name.startswith("margins_")}
+        data = json.loads(OUT.read_text())
+        data["margin_history"] = margin_history(raw)
+        OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+        print(f"added the margin history to {OUT} ({len(data['margin_history']['industries'])} industries)")
+        return
     raw = {name: _read(name, args.dir) for name in FILES}
     data = {
         "source": "Aswath Damodaran, NYU Stern — https://pages.stern.nyu.edu/~adamodar/",
@@ -176,6 +204,7 @@ def main() -> None:
         "industries": industries(raw["betas"], raw["capex"], raw["margins"]),
         "multiples": multiples(raw),
         "returns": returns(raw),
+        "margin_history": margin_history(raw),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")

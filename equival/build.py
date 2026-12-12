@@ -45,6 +45,39 @@ MAX_GROWTH_2_5 = 0.25
 GROWTH_GAP = 0.03
 # Convention: a forecast this far below the last reported year usually means a change of scope.
 SCOPE_GAP = 0.10
+# Industries whose margins follow a commodity or business cycle (a convention): their margin is
+# normalised over Damodaran's ten years of industry margins instead of held at today's level.
+CYCLICAL = frozenset({
+    "Air Transport", "Auto & Truck", "Auto Parts", "Building Materials", "Chemical (Basic)",
+    "Chemical (Diversified)", "Chemical (Specialty)", "Coal & Related Energy", "Homebuilding",
+    "Machinery", "Metals & Mining", "Oil/Gas (Integrated)", "Oil/Gas (Production and Exploration)",
+    "Oilfield Svcs/Equip.", "Paper/Forest Products", "Precious Metals", "Rubber& Tires",
+    "Semiconductor", "Semiconductor Equip", "Shipbuilding & Marine", "Steel", "Trucking",
+})  # fmt: skip
+
+
+def industry_cycle(ref: dict[str, Any], group: str) -> dict[str, Any] | None:
+    """Where the industry's margin sits in its last ten years: median, quartiles, latest year."""
+    hist = (ref.get("margin_history") or {}).get("industries", {}).get(group) or {}
+    if group not in CYCLICAL or len(hist) < 5:
+        return None
+    years = sorted(hist)
+    values = sorted(hist[y] for y in years)
+    latest = hist[years[-1]]
+    if latest <= 0:
+        return None
+
+    def q(p: float) -> float:
+        i = p * (len(values) - 1)
+        lo = int(i)
+        return float(values[lo] + (values[min(lo + 1, len(values) - 1)] - values[lo]) * (i - lo))
+
+    return {
+        "median": q(0.5), "q1": q(0.25), "q3": q(0.75), "latest": latest,
+        "span": f"{years[0]}-{years[-1]}", "last_year": years[-1], "n": len(values),
+    }  # fmt: skip
+
+
 # A convention, not data: an industry average over fewer firms than this, in the company's home
 # region, is noise; the global average is used instead.
 MIN_INDUSTRY_FIRMS = 20
@@ -459,12 +492,29 @@ def build(
 
     # --- profitability and reinvestment ---------------------------------------------------------
     current_margin = ebit_adj / revenue
-    if current_margin > 0:
+    cycle = industry_cycle(ref, group)
+    if current_margin > 0 and cycle is not None:
+        # Keep the company's standing against its industry, move the industry to mid-cycle.
+        tm = Sourced(
+            current_margin * cycle["median"] / cycle["latest"],
+            Source.DERIVED,
+            f"cyclical industry: current margin {current_margin:.1%} × {group}'s median margin over "
+            f"{cycle['span']} ({cycle['median']:.1%}) / its {cycle['last_year']} level ({cycle['latest']:.1%}), "
+            f"Damodaran's yearly data; a mid-cycle margin, not today's point in the cycle",
+        )
+    elif current_margin > 0:
         tm = Sourced(
             current_margin,
             Source.DERIVED,
             f"current operating margin held{', after the lease adjustment' if lease_interest else ''} "
             f"({group} average: {ind['operating_margin']:.1%})",
+        )
+    elif cycle is not None:
+        tm = Sourced(
+            cycle["median"],
+            Source.REFERENCE,
+            f"loss-making today in a cyclical industry: converges to {group}'s median margin over "
+            f"{cycle['span']}, Damodaran's yearly data",
         )
     else:
         tm = Sourced(
@@ -787,6 +837,15 @@ def scenarios(case: Case, overrides: dict[str, float] | None = None) -> dict[str
         else:
             hist = past(history_key, what)
             found[key] = (*hist, Source.DERIVED) if hist is not None else None
+
+    cycle = industry_cycle(reference(), case.industry)
+    if cycle is not None:  # a cyclical margin swings with its industry: the industry's quartiles
+        base_m, span = float(d.target_margin), cycle["span"]
+        found["target_margin"] = (
+            (base_m * cycle["q1"] / cycle["median"], f"{case.industry}'s lower-quartile margin over {span}, scaled"),
+            (base_m * cycle["q3"] / cycle["median"], f"{case.industry}'s upper-quartile margin over {span}, scaled"),
+            Source.DERIVED,
+        )
 
     fallback = {  # conventions, used only when the data has nothing to say
         "growth_next_year": (-0.03, 0.03, "base ± 3 points"),
