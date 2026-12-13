@@ -86,7 +86,13 @@ BALANCE: dict[str, tuple[str, ...]] = {
     "receivables": ("AccountsReceivableNetCurrent", "ReceivablesNetCurrent"),
     "inventory": ("InventoryNet",),
     "payables": ("AccountsPayableCurrent", "AccountsPayableTradeCurrent"),
+    "goodwill": ("Goodwill",),
 }
+# One-off write-downs filed inside operating income. Damodaran values the business before one-time charges,
+# so they are added back. The combined tag first; otherwise its two parts, which add up to it. The broader
+# AssetImpairmentCharges is left out: companies file restructuring and lease write-downs under it.
+IMPAIRMENT_TOTAL = "GoodwillAndIntangibleAssetImpairment"
+IMPAIRMENT_PARTS = ("GoodwillImpairmentLoss", "ImpairmentOfIntangibleAssetsExcludingGoodwill")
 # Only the trailing-twelve-month lines: Yahoo's balance sheet is the annual one, the SEC's the latest quarter,
 # so a gap on debt or cash would mostly be the date.
 CROSS_CHECKED = {"revenue": "revenue", "operating_income": "operating income"}
@@ -343,6 +349,13 @@ def accounts(facts: Any) -> dict[str, Sourced]:
             + f["pretax_income"].note,
         )
 
+    if "operating_income" in f:
+        total = same_period((IMPAIRMENT_TOTAL,))
+        charges = total[:1] or [p for t in IMPAIRMENT_PARTS for p in same_period((t,))[:1]]
+        written_off = sum(c.value for c in charges if c.value > 0)
+        if written_off:  # added back by _before_write_downs, once the annual reports can vouch for it
+            f["impairment"] = charges[0].sourced(written_off, " + ".join(c.concept for c in charges))
+
     da = same_period(DA_COMBINED)
     if da:
         order = {t: i for i, t in enumerate(DA_COMBINED)}
@@ -401,6 +414,9 @@ def history(facts: Any, years: int = HISTORY_YEARS) -> list[dict[str, Any]]:
         if operating is None and pretax is not None:  # J&J and Exxon file no operating income line
             interest = first(FLOWS["interest_expense"])
             operating = None if interest is None else pretax + interest
+        total = first((IMPAIRMENT_TOTAL,))
+        parts = [p for p in (first((t,)) for t in IMPAIRMENT_PARTS) if p is not None]
+        impairment = max(total if total is not None else sum(parts), 0.0)
         book = instants.get(end, {})
         balance = _balance(book, end) if "Assets" in book else {}
         rows.append(
@@ -412,7 +428,11 @@ def history(facts: Any, years: int = HISTORY_YEARS) -> list[dict[str, Any]]:
                 "tax_provision": first(FLOWS["tax_provision"]),
                 "da": da,
                 "capex": None if capex is None else -abs(capex),
-                **{k: (balance[k].value if k in balance else None) for k in ("book_equity", "debt", "leases", "cash")},
+                "impairment": impairment,
+                **{
+                    k: (balance[k].value if k in balance else None)
+                    for k in ("book_equity", "debt", "leases", "cash", "goodwill")
+                },
                 "source": f"SEC {x.form_type} filed {_iso(x.filing_date)[:10]} (accession {x.accession})",
             }
         )
@@ -445,11 +465,39 @@ def _load_facts(ticker: str) -> Any:
     return Company(ticker).get_facts()
 
 
+def _before_write_downs(f: dict[str, Sourced], past: list[dict[str, Any]]) -> None:
+    """Add one-off write-downs back to operating income, where the annual reports show they sat inside it.
+
+    Damodaran values the business before one-time charges. But a company may file a write-down that
+    sits outside operating income (a stake sold, a discontinued business), so one is added back only if
+    the margin it gives is one the company reached in its last annual reports: FIS's 6.8 bn would lift
+    a 16 % margin to 69 %, Fiserv's 6.5 bn restores 20 % after four years between 21 % and 29 %.
+    """
+    margins = [r["operating_income"] / r["revenue"] for r in past if r.get("operating_income") and r.get("revenue")]
+    best = max(margins, default=None)
+    for row in past:
+        charge = row.pop("impairment", 0.0)
+        op, revenue = row.get("operating_income"), row.get("revenue")
+        if charge and op is not None and revenue and best is not None and (op + charge) / revenue <= best:
+            row["operating_income"] = op + charge
+    charge = f["impairment"].value if "impairment" in f else 0.0
+    op, revenue = f.get("operating_income"), f.get("revenue")
+    if charge and op and revenue and best is not None and (op.value + charge) / revenue.value <= best:
+        f["operating_income"] = Sourced(
+            op.value + charge,
+            Source.DERIVED,
+            f"operating income before a one-off write-down of {charge / 1e9:,.2f} bn ({f['impairment'].note}), "
+            f"added back as Damodaran values the business before one-time charges; {op.note}",
+        )
+
+
 @lru_cache(maxsize=64)
 def _accounts(ticker: str, _bucket: str) -> tuple[dict[str, Sourced], list[dict[str, Any]]] | None:
     try:
         facts = _load_facts(ticker)
-        return accounts(facts), history(facts)
+        filed, past = accounts(facts), history(facts)
+        _before_write_downs(filed, past)
+        return filed, past
     except Exception:  # not a SEC filer, SEC unreachable: Yahoo's figures stand
         return None
 

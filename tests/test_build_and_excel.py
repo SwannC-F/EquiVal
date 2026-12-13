@@ -2,6 +2,7 @@
 
 import io
 from collections.abc import Callable
+from dataclasses import replace
 
 import openpyxl
 import pytest
@@ -537,3 +538,14 @@ def test_a_thin_but_steady_margin_is_kept(snap: Snapshot) -> None:
     case = build(_scaling_snap(snap, [0.05, 0.05, 0.05, 0.05]))
     tm = case.assumptions["target_margin"]
     assert tm.value == pytest.approx(0.05) and tm.note.startswith("current operating margin held")
+
+
+def test_goodwill_is_left_out_of_the_sales_to_capital_ratio(snap: Snapshot) -> None:
+    """Organic growth does not buy again the premiums paid for past acquisitions."""
+    base = build(snap).assumptions["sales_to_capital_1_5"]
+    fields = dict(snap.fields)
+    fields["goodwill"] = Sourced(fields["book_equity"].value * 0.5, Source.REPORTED, "balance sheet")
+    history = [dict(h, goodwill=fields["goodwill"].value) for h in snap.history]
+    after = build(replace(snap, fields=fields, history=history)).assumptions["sales_to_capital_1_5"]
+    assert after.value > base.value
+    assert "excluding goodwill" in after.note

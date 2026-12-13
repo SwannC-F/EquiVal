@@ -784,6 +784,13 @@ def build(
         if r["sales_to_capital"] is not None
     ]
     thin = invested > 0 and book_equity < THIN_EQUITY * invested and "invested_capital" not in overrides
+    # Growth is organic: reinvesting for it does not buy again the premiums paid for past acquisitions,
+    # so goodwill is left out of the capital the ratio divides by (FIS: 0.36 with it, 1.14 without).
+    goodwill = F["goodwill"].value if "goodwill" in F and "invested_capital" not in overrides else 0.0
+    operating_capital = invested - max(goodwill, 0.0)
+    without_goodwill = (
+        f" excluding goodwill ({goodwill / 1e9:,.1f} bn, the premiums paid for acquisitions)" if goodwill > 0 else ""
+    )
     if thin:
         s2c = Sourced(
             ind["sales_to_capital"],
@@ -796,14 +803,14 @@ def build(
         s2c = Sourced(
             sum(past) / len(past),
             Source.DERIVED,
-            f"average revenue / invested capital, {years[0]}-{years[-1]}, steady between "
+            f"average revenue / invested capital{without_goodwill}, {years[0]}-{years[-1]}, steady between "
             f"{min(past):.2f} and {max(past):.2f} ({group} average: {ind['sales_to_capital']:.2f})",
         )
-    elif invested > 0 and 0.2 <= revenue / invested <= 10:
+    elif operating_capital > 0 and 0.2 <= revenue / operating_capital <= 10:
         s2c = Sourced(
-            revenue / invested,
+            revenue / operating_capital,
             Source.DERIVED,
-            f"revenue / invested capital today ({group} average: {ind['sales_to_capital']:.2f})",
+            f"revenue / invested capital{without_goodwill} today ({group} average: {ind['sales_to_capital']:.2f})",
         )
     else:
         s2c = Sourced(
