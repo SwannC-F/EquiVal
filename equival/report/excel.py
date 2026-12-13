@@ -294,7 +294,7 @@ def _dcf(wb: Workbook, y1: int) -> None:
             "Year": t,
             "Revenue growth": f"=IF({y}=1,Growth_Y1,IF({y}<=5,Growth_Y2to5,Growth_Y2to5+(Growth_Stable-Growth_Y2to5)*({y}-5)/5))",
             "Revenue": f"={prev}{R['Revenue']}*(1+{col}{R['Revenue growth']})",
-            "Operating margin": f"={margin0}+(Margin_Target-{margin0})*MIN({y}/MAX(Margin_Year,1),1)",
+            "Operating margin": f"=IF({y}=1,{margin0},{margin0}+(Margin_Target-{margin0})*MIN({y}/MAX(Margin_Year,1),1))",
             "Operating income": f"={col}{R['Revenue']}*{col}{R['Operating margin']}",
             "Tax rate": f"=IF({y}<=5,Tax_Effective,Tax_Effective+(Tax_Marginal-Tax_Effective)*({y}-5)/5)",
             "Loss carried forward, start": f"={prev}{R['Loss carried forward, end']}",

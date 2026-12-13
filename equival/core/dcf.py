@@ -112,7 +112,9 @@ def _paths(d: dict[str, Array], n: int) -> dict[str, Array]:
     growth = np.where(t > 5, d["growth_years_2_5"] + (d["terminal_growth"] - d["growth_years_2_5"]) * fade, growth)
 
     current_margin = np.divide(d["operating_income"], d["revenue"], out=np.zeros(n), where=d["revenue"] != 0)
-    weight = np.clip(t / np.maximum(d["margin_convergence_year"], 1), 0, 1)
+    # As in Damodaran's spreadsheet: year 1 keeps today's margin, which then moves in a straight line to the
+    # target, reached in the convergence year (year t is t / convergence of the way there).
+    weight = np.where(t == 1, 0.0, np.clip(t / np.maximum(d["margin_convergence_year"], 1), 0, 1))
     margin = current_margin + (d["target_margin"] - current_margin) * weight
 
     tax = d["effective_tax"] + (d["marginal_tax"] - d["effective_tax"]) * fade
