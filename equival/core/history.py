@@ -32,7 +32,7 @@ def track_record(history: list[dict[str, Any]], lease_rate: float = 0.0) -> dict
         pretax, tax = h.get("pretax_income"), h.get("tax_provision")
         tax_rate = _ratio(tax, pretax) if pretax and pretax > 0 else None
         equity, debt, cash = h.get("book_equity"), h.get("debt") or 0.0, h.get("cash") or 0.0
-        capital = equity + debt - cash if equity is not None else None
+        capital = equity + debt - cash + (h.get("research_asset") or 0.0) if equity is not None else None
         # Growth is organic: it does not buy again the premiums paid for past acquisitions.
         operating = capital - (h.get("goodwill") or 0.0) if capital is not None else None
         nopat = ebit * (1 - min(max(tax_rate, 0.0), 1.0)) if ebit is not None and tax_rate is not None else None

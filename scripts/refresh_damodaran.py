@@ -112,7 +112,9 @@ def industries(betas: bytes, capex: bytes, margins: bytes) -> dict[str, dict[str
                 "unlevered_beta": _num(r.iloc[7]),  # corrected for cash
                 "de_ratio": _num(r.iloc[3]),
             }
-    for frame, column, key in ((c, 9, "sales_to_capital"), (m, 5, "operating_margin")):
+    # Column 5: pre-tax unadjusted operating margin; column 9: lease & R&D adjusted, the one to compare
+    # with a company whose R&D is capitalised.
+    for frame, column, key in ((c, 9, "sales_to_capital"), (m, 5, "operating_margin"), (m, 9, "operating_margin_rd")):
         for _, r in frame.iterrows():
             name = r.iloc[0].strip() if isinstance(r.iloc[0], str) else None
             if name in out:

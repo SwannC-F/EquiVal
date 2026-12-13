@@ -564,672 +564,768 @@
    "unlevered_beta": 1.0861161361977183,
    "de_ratio": 0.40554917010338537,
    "sales_to_capital": 2.59090949067257,
-   "operating_margin": 0.08545219135145969
+   "operating_margin": 0.08545219135145969,
+   "operating_margin_rd": 0.08651034773304266
   },
   "Aerospace/Defense": {
    "firms": 319.0,
    "unlevered_beta": 1.1666842994270814,
    "de_ratio": 0.13000435357647336,
    "sales_to_capital": 2.464919908721302,
-   "operating_margin": 0.09178508343052239
+   "operating_margin": 0.09178508343052239,
+   "operating_margin_rd": 0.09389575724340557
   },
   "Air Transport": {
    "firms": 150.0,
    "unlevered_beta": 0.6840621552018372,
    "de_ratio": 0.7888537626128624,
    "sales_to_capital": 1.314039929397383,
-   "operating_margin": 0.08209446269459414
+   "operating_margin": 0.08209446269459414,
+   "operating_margin_rd": 0.08085745560647267
   },
   "Apparel": {
    "firms": 1207.0,
    "unlevered_beta": 0.7052666591336804,
    "de_ratio": 0.18704658759362808,
    "sales_to_capital": 1.5206365780257243,
-   "operating_margin": 0.12594925179150976
+   "operating_margin": 0.12594925179150976,
+   "operating_margin_rd": 0.12717972778900016
   },
   "Auto & Truck": {
    "firms": 165.0,
    "unlevered_beta": 1.1453823854743228,
    "de_ratio": 0.47810709918659605,
    "sales_to_capital": 1.1904804043190431,
-   "operating_margin": 0.04312659717257243
+   "operating_margin": 0.04312659717257243,
+   "operating_margin_rd": 0.046898863272590956
   },
   "Auto Parts": {
    "firms": 797.0,
    "unlevered_beta": 1.3534718796622696,
    "de_ratio": 0.27799918976431154,
    "sales_to_capital": 1.9786935845149967,
-   "operating_margin": 0.054480012734338
+   "operating_margin": 0.054480012734338,
+   "operating_margin_rd": 0.05854135025966486
   },
   "Bank (Money Center)": {
    "firms": 604.0,
    "unlevered_beta": 0.36276505097143535,
    "de_ratio": 2.1172056839541082,
    "sales_to_capital": 0.1356689082812272,
-   "operating_margin": 0.0037641733415214773
+   "operating_margin": 0.0037641733415214773,
+   "operating_margin_rd": 0.003964435373141322
   },
   "Banks (Regional)": {
    "firms": 825.0,
    "unlevered_beta": 0.30036338266393103,
    "de_ratio": 2.022754998452419,
    "sales_to_capital": 0.15601529983233672,
-   "operating_margin": -1.8435659271743404e-05
+   "operating_margin": -1.8435659271743404e-05,
+   "operating_margin_rd": -0.0004985057620980141
   },
   "Beverage (Alcoholic)": {
    "firms": 217.0,
    "unlevered_beta": 0.7250443439894131,
    "de_ratio": 0.20293430738047488,
    "sales_to_capital": 0.8429143566413393,
-   "operating_margin": 0.2246869431320431
+   "operating_margin": 0.2246869431320431,
+   "operating_margin_rd": 0.22400470001475123
   },
   "Beverage (Soft)": {
    "firms": 94.0,
    "unlevered_beta": 0.5420226574467705,
    "de_ratio": 0.18720193456088913,
    "sales_to_capital": 1.6840588708723863,
-   "operating_margin": 0.1762373004333796
+   "operating_margin": 0.1762373004333796,
+   "operating_margin_rd": 0.17694002931984618
   },
   "Broadcasting": {
    "firms": 127.0,
    "unlevered_beta": 0.6557707626756251,
    "de_ratio": 0.5677225300728672,
    "sales_to_capital": 1.1246825719283284,
-   "operating_margin": 0.099745610173364
+   "operating_margin": 0.099745610173364,
+   "operating_margin_rd": 0.09990661270545796
   },
   "Brokerage & Investment Banking": {
    "firms": 623.0,
    "unlevered_beta": 0.4895737616143335,
    "de_ratio": 1.7913633445837658,
    "sales_to_capital": 0.22058932417414476,
-   "operating_margin": 0.00936980891288772
+   "operating_margin": 0.00936980891288772,
+   "operating_margin_rd": 0.009198303646540864
   },
   "Building Materials": {
    "firms": 469.0,
    "unlevered_beta": 0.9027205933766406,
    "de_ratio": 0.2277946549291506,
    "sales_to_capital": 1.7360449495854091,
-   "operating_margin": 0.104013279470123
+   "operating_margin": 0.104013279470123,
+   "operating_margin_rd": 0.10596456646931336
   },
   "Business & Consumer Services": {
    "firms": 994.0,
    "unlevered_beta": 0.9083303812347316,
    "de_ratio": 0.20606925307918136,
    "sales_to_capital": 2.798120026864799,
-   "operating_margin": 0.10145314111735844
+   "operating_margin": 0.10145314111735844,
+   "operating_margin_rd": 0.10179070939214054
   },
   "Cable TV": {
    "firms": 42.0,
    "unlevered_beta": 0.5908296327587623,
    "de_ratio": 1.24165921182802,
    "sales_to_capital": 0.7289545858158519,
-   "operating_margin": 0.1733696641675961
+   "operating_margin": 0.1733696641675961,
+   "operating_margin_rd": 0.17080424159236754
   },
   "Chemical (Basic)": {
    "firms": 909.0,
    "unlevered_beta": 1.0021472613339761,
    "de_ratio": 0.5047972115839878,
    "sales_to_capital": 1.0265960016282052,
-   "operating_margin": 0.036835266173455776
+   "operating_margin": 0.036835266173455776,
+   "operating_margin_rd": 0.03770662879468786
   },
   "Chemical (Diversified)": {
    "firms": 63.0,
    "unlevered_beta": 0.9100571271749189,
    "de_ratio": 0.5251915023392947,
    "sales_to_capital": 1.2117164085981338,
-   "operating_margin": 0.06829306808360508
+   "operating_margin": 0.06829306808360508,
+   "operating_margin_rd": 0.07186235416761465
   },
   "Chemical (Specialty)": {
    "firms": 952.0,
    "unlevered_beta": 1.0428068761505285,
    "de_ratio": 0.23515136877561943,
    "sales_to_capital": 1.0868010364646339,
-   "operating_margin": 0.10965894445535111
+   "operating_margin": 0.10965894445535111,
+   "operating_margin_rd": 0.11140825067188335
   },
   "Coal & Related Energy": {
    "firms": 212.0,
    "unlevered_beta": 1.1330048763544707,
    "de_ratio": 0.19903127953356936,
    "sales_to_capital": 1.0181418771242539,
-   "operating_margin": 0.16038092899106698
+   "operating_margin": 0.16038092899106698,
+   "operating_margin_rd": 0.16005608506517513
   },
   "Computer Services": {
    "firms": 1225.0,
    "unlevered_beta": 1.0715769620770927,
    "de_ratio": 0.15013413016658986,
    "sales_to_capital": 3.7546965693675087,
-   "operating_margin": 0.07559715564708971
+   "operating_margin": 0.07559715564708971,
+   "operating_margin_rd": 0.07699690554423458
   },
   "Computers/Peripherals": {
    "firms": 343.0,
    "unlevered_beta": 1.468198255805328,
    "de_ratio": 0.06190260779843423,
    "sales_to_capital": 2.4835356974578553,
-   "operating_margin": 0.12611612608959333
+   "operating_margin": 0.12611612608959333,
+   "operating_margin_rd": 0.13089453661179248
   },
   "Construction Supplies": {
    "firms": 804.0,
    "unlevered_beta": 0.916676263756567,
    "de_ratio": 0.3027187253876971,
    "sales_to_capital": 1.2257628695257026,
-   "operating_margin": 0.09709673046607357
+   "operating_margin": 0.09709673046607357,
+   "operating_margin_rd": 0.09875558744803167
   },
   "Diversified": {
    "firms": 329.0,
    "unlevered_beta": 0.6525743978395595,
    "de_ratio": 0.4850302644904126,
    "sales_to_capital": 0.713018226876631,
-   "operating_margin": 0.15113019141805942
+   "operating_margin": 0.15113019141805942,
+   "operating_margin_rd": 0.1514242703353955
   },
   "Drugs (Biotechnology)": {
    "firms": 1193.0,
    "unlevered_beta": 1.1808092261100824,
    "de_ratio": 0.12349884859063313,
    "sales_to_capital": 0.7137106650893518,
-   "operating_margin": 0.0747631386588691
+   "operating_margin": 0.0747631386588691,
+   "operating_margin_rd": 0.07711814341614401
   },
   "Drugs (Pharmaceutical)": {
    "firms": 1260.0,
    "unlevered_beta": 0.9987543035477139,
    "de_ratio": 0.1493973751589695,
    "sales_to_capital": 1.0697898553970477,
-   "operating_margin": 0.23070059816192529
+   "operating_margin": 0.23070059816192529,
+   "operating_margin_rd": 0.23277717028974096
   },
   "Education": {
    "firms": 281.0,
    "unlevered_beta": 0.7445772281882472,
    "de_ratio": 0.2860777113490164,
    "sales_to_capital": 1.1585770299147213,
-   "operating_margin": 0.1592522447774741
+   "operating_margin": 0.1592522447774741,
+   "operating_margin_rd": 0.15896901141723202
   },
   "Electrical Equipment": {
    "firms": 1158.0,
    "unlevered_beta": 1.3406410283101367,
    "de_ratio": 0.13738025875534765,
    "sales_to_capital": 1.7612558090904804,
-   "operating_margin": 0.08346886353166785
+   "operating_margin": 0.08346886353166785,
+   "operating_margin_rd": 0.08672941850100438
   },
   "Electronics (Consumer & Office)": {
    "firms": 122.0,
    "unlevered_beta": 1.1925872612470574,
    "de_ratio": 0.16334231802432714,
    "sales_to_capital": 1.9058982485219271,
-   "operating_margin": 0.06024299069552206
+   "operating_margin": 0.06024299069552206,
+   "operating_margin_rd": 0.062403961466475165
   },
   "Electronics (General)": {
    "firms": 1481.0,
    "unlevered_beta": 1.568504800835242,
    "de_ratio": 0.1416847160789399,
    "sales_to_capital": 1.696701573690425,
-   "operating_margin": 0.06285178727031872
+   "operating_margin": 0.06285178727031872,
+   "operating_margin_rd": 0.06619619065040791
   },
   "Engineering/Construction": {
    "firms": 1390.0,
    "unlevered_beta": 0.7593173946857013,
    "de_ratio": 0.7655187434771671,
    "sales_to_capital": 1.8622198609708,
-   "operating_margin": 0.05103313747408488
+   "operating_margin": 0.05103313747408488,
+   "operating_margin_rd": 0.05075448795180893
   },
   "Entertainment": {
    "firms": 733.0,
    "unlevered_beta": 0.9820773204991382,
    "de_ratio": 0.12733170536377922,
    "sales_to_capital": 1.2031860037027624,
-   "operating_margin": 0.11643670448755805
+   "operating_margin": 0.11643670448755805,
+   "operating_margin_rd": 0.11653235670360036
   },
   "Environmental & Waste Services": {
    "firms": 397.0,
    "unlevered_beta": 0.9079972563351502,
    "de_ratio": 0.356988550754999,
    "sales_to_capital": 1.0387501857649888,
-   "operating_margin": 0.11273293098585103
+   "operating_margin": 0.11273293098585103,
+   "operating_margin_rd": 0.11952599853848489
   },
   "Farming/Agriculture": {
    "firms": 428.0,
    "unlevered_beta": 0.4926714956404097,
    "de_ratio": 0.5904066711724765,
    "sales_to_capital": 1.2977621876620926,
-   "operating_margin": 0.06390944254858887
+   "operating_margin": 0.06390944254858887,
+   "operating_margin_rd": 0.06495277549415406
   },
   "Financial Svcs. (Non-bank & Insurance)": {
    "firms": 1138.0,
    "unlevered_beta": 0.29511483099160984,
    "de_ratio": 2.648144776092079,
    "sales_to_capital": 0.09370829733743893,
-   "operating_margin": 0.1412558564710877
+   "operating_margin": 0.1412558564710877,
+   "operating_margin_rd": 0.142886225713768
   },
   "Food Processing": {
    "firms": 1450.0,
    "unlevered_beta": 0.5602253462264254,
    "de_ratio": 0.37102595414807416,
    "sales_to_capital": 1.708537671031893,
-   "operating_margin": 0.08535824839322913
+   "operating_margin": 0.08535824839322913,
+   "operating_margin_rd": 0.08597031829761158
   },
   "Food Wholesalers": {
    "firms": 183.0,
    "unlevered_beta": 0.49887742197895796,
    "de_ratio": 0.5824351024210169,
    "sales_to_capital": 5.170335656479948,
-   "operating_margin": 0.02541970227621734
+   "operating_margin": 0.02541970227621734,
+   "operating_margin_rd": 0.02507900730798633
   },
   "Furn/Home Furnishings": {
    "firms": 383.0,
    "unlevered_beta": 0.9383844270287286,
    "de_ratio": 0.2572754619927642,
    "sales_to_capital": 2.2730023498401595,
-   "operating_margin": 0.076458433925367
+   "operating_margin": 0.076458433925367,
+   "operating_margin_rd": 0.07776380429490147
   },
   "Green & Renewable Energy": {
    "firms": 258.0,
    "unlevered_beta": 0.5668002134281666,
    "de_ratio": 0.7142960228465005,
    "sales_to_capital": 0.22394011640516348,
-   "operating_margin": 0.2772088159427238
+   "operating_margin": 0.2772088159427238,
+   "operating_margin_rd": 0.27635816643665156
   },
   "Healthcare Products": {
    "firms": 842.0,
    "unlevered_beta": 1.1165102988785227,
    "de_ratio": 0.13861423686745342,
    "sales_to_capital": 1.2979371299589797,
-   "operating_margin": 0.14274902004586643
+   "operating_margin": 0.14274902004586643,
+   "operating_margin_rd": 0.14784296727127513
   },
   "Healthcare Support Services": {
    "firms": 478.0,
    "unlevered_beta": 0.7786715730650319,
    "de_ratio": 0.38126240765373487,
    "sales_to_capital": 8.01749031695431,
-   "operating_margin": 0.03103276162562591
+   "operating_margin": 0.03103276162562591,
+   "operating_margin_rd": 0.03113975705760709
   },
   "Heathcare Information and Technology": {
    "firms": 430.0,
    "unlevered_beta": 1.2072494398821825,
    "de_ratio": 0.13958439156706817,
    "sales_to_capital": 1.086017834442093,
-   "operating_margin": 0.14787856254620874
+   "operating_margin": 0.14787856254620874,
+   "operating_margin_rd": 0.14950916247337984
   },
   "Homebuilding": {
    "firms": 160.0,
    "unlevered_beta": 0.8223996026589195,
    "de_ratio": 0.39900852266210785,
    "sales_to_capital": 1.2692985554148934,
-   "operating_margin": 0.10714292892588488
+   "operating_margin": 0.10714292892588488,
+   "operating_margin_rd": 0.10190992357484241
   },
   "Hospitals/Healthcare Facilities": {
    "firms": 249.0,
    "unlevered_beta": 0.5838514857400334,
    "de_ratio": 0.4658336467806488,
    "sales_to_capital": 1.3636037610293796,
-   "operating_margin": 0.12267999695123254
+   "operating_margin": 0.12267999695123254,
+   "operating_margin_rd": 0.11911368711178436
   },
   "Hotel/Gaming": {
    "firms": 656.0,
    "unlevered_beta": 0.6562244487273435,
    "de_ratio": 0.4024019145325064,
    "sales_to_capital": 0.9417314184899619,
-   "operating_margin": 0.16664109776586078
+   "operating_margin": 0.16664109776586078,
+   "operating_margin_rd": 0.15597411353037655
   },
   "Household Products": {
    "firms": 588.0,
    "unlevered_beta": 0.7741444240060512,
    "de_ratio": 0.15674169012073252,
    "sales_to_capital": 1.7936710513632075,
-   "operating_margin": 0.16171888162125828
+   "operating_margin": 0.16171888162125828,
+   "operating_margin_rd": 0.16336752086201686
   },
   "Information Services": {
    "firms": 86.0,
    "unlevered_beta": 0.8737359462659163,
    "de_ratio": 0.3198027502093926,
    "sales_to_capital": 2.7131088826239425,
-   "operating_margin": 0.11783275379023929
+   "operating_margin": 0.11783275379023929,
+   "operating_margin_rd": 0.11761319185366924
   },
   "Insurance (General)": {
    "firms": 204.0,
    "unlevered_beta": 0.4730782196000951,
    "de_ratio": 0.30061467815217013,
    "sales_to_capital": 1.9599119037248687,
-   "operating_margin": 0.1544565709060728
+   "operating_margin": 0.1544565709060728,
+   "operating_margin_rd": 0.15465575475705437
   },
   "Insurance (Life)": {
    "firms": 143.0,
    "unlevered_beta": 0.7948484337173086,
    "de_ratio": 0.7513489195239539,
    "sales_to_capital": 1.0113995296394984,
-   "operating_margin": 0.17292473435410657
+   "operating_margin": 0.17292473435410657,
+   "operating_margin_rd": 0.1730391837177779
   },
   "Insurance (Prop/Cas.)": {
    "firms": 248.0,
    "unlevered_beta": 0.4123714259312061,
    "de_ratio": 0.1633675814005323,
    "sales_to_capital": 1.4650859942025898,
-   "operating_margin": 0.15264312455099202
+   "operating_margin": 0.15264312455099202,
+   "operating_margin_rd": 0.15285165280792148
   },
   "Investments & Asset Management": {
    "firms": 1315.0,
    "unlevered_beta": 0.5657130541049615,
    "de_ratio": 0.6033886561927545,
    "sales_to_capital": 0.35945156627035674,
-   "operating_margin": 0.25050390077716367
+   "operating_margin": 0.25050390077716367,
+   "operating_margin_rd": 0.24950050254725029
   },
   "Machinery": {
    "firms": 1553.0,
    "unlevered_beta": 1.329621716102589,
    "de_ratio": 0.13555693354095483,
    "sales_to_capital": 1.4800812808699546,
-   "operating_margin": 0.10357060203933255
+   "operating_margin": 0.10357060203933255,
+   "operating_margin_rd": 0.10661971175379394
   },
   "Metals & Mining": {
    "firms": 1874.0,
    "unlevered_beta": 1.1256104046768172,
    "de_ratio": 0.2304232157144556,
    "sales_to_capital": 1.3473022786023205,
-   "operating_margin": 0.10725366601407861
+   "operating_margin": 0.10725366601407861,
+   "operating_margin_rd": 0.108869549778273
   },
   "Office Equipment & Services": {
    "firms": 139.0,
    "unlevered_beta": 0.7113013935053746,
    "de_ratio": 0.285689718412683,
    "sales_to_capital": 2.088081417022934,
-   "operating_margin": 0.07728502336481427
+   "operating_margin": 0.07728502336481427,
+   "operating_margin_rd": 0.07843995512360838
   },
   "Oil/Gas (Integrated)": {
    "firms": 34.0,
    "unlevered_beta": 0.6324676188577144,
    "de_ratio": 0.21601776638241316,
    "sales_to_capital": 1.368595975044083,
-   "operating_margin": 0.14271950245747214
+   "operating_margin": 0.14271950245747214,
+   "operating_margin_rd": 0.14343878765167228
   },
   "Oil/Gas (Production and Exploration)": {
    "firms": 539.0,
    "unlevered_beta": 0.7463854591601625,
    "de_ratio": 0.3581608929824404,
    "sales_to_capital": 0.5727999587747761,
-   "operating_margin": 0.28507903246431077
+   "operating_margin": 0.28507903246431077,
+   "operating_margin_rd": 0.28666969360224226
   },
   "Oil/Gas Distribution": {
    "firms": 186.0,
    "unlevered_beta": 0.4611542527144429,
    "de_ratio": 0.6154001929641649,
    "sales_to_capital": 0.6044436795549014,
-   "operating_margin": 0.1724183769141509
+   "operating_margin": 0.1724183769141509,
+   "operating_margin_rd": 0.173375232423339
   },
   "Oilfield Svcs/Equip.": {
    "firms": 431.0,
    "unlevered_beta": 0.7996508694362168,
    "de_ratio": 0.3966307373470815,
    "sales_to_capital": 2.0987905729596927,
-   "operating_margin": 0.05007511671050164
+   "operating_margin": 0.05007511671050164,
+   "operating_margin_rd": 0.050896822510141694
   },
   "Packaging & Container": {
    "firms": 438.0,
    "unlevered_beta": 0.5755524439641465,
    "de_ratio": 0.5264689021137591,
    "sales_to_capital": 1.425153303986407,
-   "operating_margin": 0.07836014453145154
+   "operating_margin": 0.07836014453145154,
+   "operating_margin_rd": 0.08000325914846797
   },
   "Paper/Forest Products": {
    "firms": 271.0,
    "unlevered_beta": 0.6106540110372702,
    "de_ratio": 0.7808078248889015,
    "sales_to_capital": 0.7936488736303247,
-   "operating_margin": 0.042965671905443474
+   "operating_margin": 0.042965671905443474,
+   "operating_margin_rd": 0.042633888432073636
   },
   "Power": {
    "firms": 486.0,
    "unlevered_beta": 0.45529282820391004,
    "de_ratio": 0.858657624884019,
    "sales_to_capital": 0.565609939006503,
-   "operating_margin": 0.15163535940548345
+   "operating_margin": 0.15163535940548345,
+   "operating_margin_rd": 0.15159697968627556
   },
   "Precious Metals": {
    "firms": 777.0,
    "unlevered_beta": 1.3739381911113473,
    "de_ratio": 0.09055723216993652,
    "sales_to_capital": 0.917643435885882,
-   "operating_margin": 0.2494359793073996
+   "operating_margin": 0.2494359793073996,
+   "operating_margin_rd": 0.24974338129580254
   },
   "Publishing & Newspapers": {
    "firms": 307.0,
    "unlevered_beta": 0.7787889630268272,
    "de_ratio": 0.27988908403246954,
    "sales_to_capital": 1.5592006316404636,
-   "operating_margin": 0.07381590385170556
+   "operating_margin": 0.07381590385170556,
+   "operating_margin_rd": 0.07428540002338996
   },
   "R.E.I.T.": {
    "firms": 643.0,
    "unlevered_beta": 0.3617107801017127,
    "de_ratio": 0.8007445430582508,
    "sales_to_capital": 0.12707889995427202,
-   "operating_margin": 0.3191638260682245
+   "operating_margin": 0.3191638260682245,
+   "operating_margin_rd": 0.3001236105920998
   },
   "Real Estate (Development)": {
    "firms": 895.0,
    "unlevered_beta": 0.4459430094478332,
    "de_ratio": 1.9118433428437633,
    "sales_to_capital": 0.4114776713927805,
-   "operating_margin": 0.034640434048005986
+   "operating_margin": 0.034640434048005986,
+   "operating_margin_rd": 0.034394905718057055
   },
   "Real Estate (General/Diversified)": {
    "firms": 312.0,
    "unlevered_beta": 0.5976415577929464,
    "de_ratio": 0.8855910470521566,
    "sales_to_capital": 0.2692977134672492,
-   "operating_margin": 0.14919044564320283
+   "operating_margin": 0.14919044564320283,
+   "operating_margin_rd": 0.1560585333552827
   },
   "Real Estate (Operations & Services)": {
    "firms": 752.0,
    "unlevered_beta": 0.5141243820700275,
    "de_ratio": 0.8250235343665596,
    "sales_to_capital": 0.27725111261548063,
-   "operating_margin": 0.1739870542804467
+   "operating_margin": 0.1739870542804467,
+   "operating_margin_rd": 0.17730642613549494
   },
   "Recreation": {
    "firms": 332.0,
    "unlevered_beta": 0.8899705656165486,
    "de_ratio": 0.3336766048658676,
    "sales_to_capital": 1.2055644629677227,
-   "operating_margin": 0.10516876898050176
+   "operating_margin": 0.10516876898050176,
+   "operating_margin_rd": 0.1014420451358757
   },
   "Reinsurance": {
    "firms": 32.0,
    "unlevered_beta": 0.9526677446916421,
    "de_ratio": 0.20279572440844443,
    "sales_to_capital": 1.593090168907029,
-   "operating_margin": 0.1332120967135036
+   "operating_margin": 0.1332120967135036,
+   "operating_margin_rd": 0.13319826974938184
   },
   "Restaurant/Dining": {
    "firms": 410.0,
    "unlevered_beta": 0.6606263564759781,
    "de_ratio": 0.2601403000064184,
    "sales_to_capital": 1.9954223493321779,
-   "operating_margin": 0.09509014242277498
+   "operating_margin": 0.09509014242277498,
+   "operating_margin_rd": 0.08873221374431402
   },
   "Retail (Automotive)": {
    "firms": 212.0,
    "unlevered_beta": 0.6298056345182907,
    "de_ratio": 0.527485319407323,
    "sales_to_capital": 2.5373197222372315,
-   "operating_margin": 0.051513672925833615
+   "operating_margin": 0.051513672925833615,
+   "operating_margin_rd": 0.049726733966892804
   },
   "Retail (Building Supply)": {
    "firms": 121.0,
    "unlevered_beta": 0.8046541261441439,
    "de_ratio": 0.2595179795427864,
    "sales_to_capital": 2.742826999059449,
-   "operating_margin": 0.10590048288020613
+   "operating_margin": 0.10590048288020613,
+   "operating_margin_rd": 0.10450992630285244
   },
   "Retail (Distributors)": {
    "firms": 1079.0,
    "unlevered_beta": 0.6427870354354531,
    "de_ratio": 0.4833561690752768,
    "sales_to_capital": 1.8277619773444072,
-   "operating_margin": 0.047892134311251375
+   "operating_margin": 0.047892134311251375,
+   "operating_margin_rd": 0.0482794792379243
   },
   "Retail (General)": {
    "firms": 252.0,
    "unlevered_beta": 0.9372779491064982,
    "de_ratio": 0.13044547060633102,
    "sales_to_capital": 2.7255166819139514,
-   "operating_margin": 0.06474340055041528
+   "operating_margin": 0.06474340055041528,
+   "operating_margin_rd": 0.06718995101266123
   },
   "Retail (Grocery and Food)": {
    "firms": 215.0,
    "unlevered_beta": 0.6905168684866784,
    "de_ratio": 0.45961164256362147,
    "sales_to_capital": 3.4998627235532167,
-   "operating_margin": 0.03779647989181484
+   "operating_margin": 0.03779647989181484,
+   "operating_margin_rd": 0.03669402872488245
   },
   "Retail (REITs)": {
    "firms": 113.0,
    "unlevered_beta": 0.4073102020389581,
    "de_ratio": 0.7113264128682715,
    "sales_to_capital": 0.11103417495718147,
-   "operating_margin": 0.5001563909753286
+   "operating_margin": 0.5001563909753286,
+   "operating_margin_rd": 0.4918330102235171
   },
   "Retail (Special Lines)": {
    "firms": 649.0,
    "unlevered_beta": 0.9036386392039154,
    "de_ratio": 0.1836495038779235,
    "sales_to_capital": 2.7207010910601324,
-   "operating_margin": 0.07408328178255402
+   "operating_margin": 0.07408328178255402,
+   "operating_margin_rd": 0.07595142127968159
   },
   "Rubber& Tires": {
    "firms": 91.0,
    "unlevered_beta": 0.7807467415051133,
    "de_ratio": 0.44120677461461894,
    "sales_to_capital": 1.451849529929093,
-   "operating_margin": 0.07304957857542783
+   "operating_margin": 0.07304957857542783,
+   "operating_margin_rd": 0.07962487217609979
   },
   "Semiconductor": {
    "firms": 675.0,
    "unlevered_beta": 1.8688970322549403,
    "de_ratio": 0.04125298692135482,
    "sales_to_capital": 1.1093275565924048,
-   "operating_margin": 0.2699037852233688
+   "operating_margin": 0.2699037852233688,
+   "operating_margin_rd": 0.2808488955902988
   },
   "Semiconductor Equip": {
    "firms": 391.0,
    "unlevered_beta": 2.117251565837131,
    "de_ratio": 0.05609079090864195,
    "sales_to_capital": 1.2337754870700348,
-   "operating_margin": 0.2027990959163544
+   "operating_margin": 0.2027990959163544,
+   "operating_margin_rd": 0.20979648696253736
   },
   "Shipbuilding & Marine": {
    "firms": 359.0,
    "unlevered_beta": 0.7871248113700747,
    "de_ratio": 0.4169437731135859,
    "sales_to_capital": 0.7136553229172714,
-   "operating_margin": 0.1434449122081565
+   "operating_margin": 0.1434449122081565,
+   "operating_margin_rd": 0.14632746960728582
   },
   "Shoe": {
    "firms": 84.0,
    "unlevered_beta": 0.8938187049899886,
    "de_ratio": 0.14294017958392172,
    "sales_to_capital": 2.1149240269271345,
-   "operating_margin": 0.08803540824690881
+   "operating_margin": 0.08803540824690881,
+   "operating_margin_rd": 0.08902140846782168
   },
   "Software (Entertainment)": {
    "firms": 298.0,
    "unlevered_beta": 1.2346330983114904,
    "de_ratio": 0.03136994094591206,
    "sales_to_capital": 1.1502024318816668,
-   "operating_margin": 0.31895272780256917
+   "operating_margin": 0.31895272780256917,
+   "operating_margin_rd": 0.338171357266121
   },
   "Software (Internet)": {
    "firms": 150.0,
    "unlevered_beta": 1.3370400063421872,
    "de_ratio": 0.10012495240544944,
    "sales_to_capital": 1.4006430073458966,
-   "operating_margin": 0.0616769875895596
+   "operating_margin": 0.0616769875895596,
+   "operating_margin_rd": 0.06772778712070673
   },
   "Software (System & Application)": {
    "firms": 1532.0,
    "unlevered_beta": 1.3309502549413545,
    "de_ratio": 0.058356095044611936,
    "sales_to_capital": 1.543213630991605,
-   "operating_margin": 0.2740887358861202
+   "operating_margin": 0.2740887358861202,
+   "operating_margin_rd": 0.2889025672388839
   },
   "Steel": {
    "firms": 719.0,
    "unlevered_beta": 0.929347814691143,
    "de_ratio": 0.4733555833912187,
    "sales_to_capital": 1.2596433723710436,
-   "operating_margin": 0.04850844690028933
+   "operating_margin": 0.04850844690028933,
+   "operating_margin_rd": 0.048928943907724995
   },
   "Telecom (Wireless)": {
    "firms": 101.0,
    "unlevered_beta": 0.6028420822440717,
    "de_ratio": 0.49967519812786204,
    "sales_to_capital": 0.7158335256276035,
-   "operating_margin": 0.15829097545602175
+   "operating_margin": 0.15829097545602175,
+   "operating_margin_rd": 0.16058338459234126
   },
   "Telecom. Equipment": {
    "firms": 437.0,
    "unlevered_beta": 1.2979321307103502,
    "de_ratio": 0.09624938101189369,
    "sales_to_capital": 2.050737897247834,
-   "operating_margin": 0.11027127992170961
+   "operating_margin": 0.11027127992170961,
+   "operating_margin_rd": 0.11788456703683796
   },
   "Telecom. Services": {
    "firms": 283.0,
    "unlevered_beta": 0.49625571682046693,
    "de_ratio": 0.7318091840259973,
    "sales_to_capital": 0.7258353360688489,
-   "operating_margin": 0.16092618869846106
+   "operating_margin": 0.16092618869846106,
+   "operating_margin_rd": 0.16308241095330775
   },
   "Tobacco": {
    "firms": 48.0,
    "unlevered_beta": 0.3743139650447623,
    "de_ratio": 0.2366201258396629,
    "sales_to_capital": 0.9566828136750641,
-   "operating_margin": 0.32668701671639694
+   "operating_margin": 0.32668701671639694,
+   "operating_margin_rd": 0.3273704047044008
   },
   "Transportation": {
    "firms": 451.0,
    "unlevered_beta": 0.7474630967654462,
    "de_ratio": 0.5346982882783899,
    "sales_to_capital": 1.4750420379334863,
-   "operating_margin": 0.07214058509980592
+   "operating_margin": 0.07214058509980592,
+   "operating_margin_rd": 0.07307764020651038
   },
   "Transportation (Railroads)": {
    "firms": 54.0,
    "unlevered_beta": 0.5543601703442842,
    "de_ratio": 0.4744128747096817,
    "sales_to_capital": 0.434711523713422,
-   "operating_margin": 0.23452345889721282
+   "operating_margin": 0.23452345889721282,
+   "operating_margin_rd": 0.23648240626075195
   },
   "Trucking": {
    "firms": 130.0,
    "unlevered_beta": 0.6772463794887177,
    "de_ratio": 0.39874516502446133,
    "sales_to_capital": 1.3690068720198663,
-   "operating_margin": 0.07445277969940023
+   "operating_margin": 0.07445277969940023,
+   "operating_margin_rd": 0.07736761543259557
   },
   "Utility (General)": {
    "firms": 52.0,
    "unlevered_beta": 0.3343806185124047,
    "de_ratio": 0.7622819820690094,
    "sales_to_capital": 0.647788200877786,
-   "operating_margin": 0.15224062619868245
+   "operating_margin": 0.15224062619868245,
+   "operating_margin_rd": 0.15174101655641714
   },
   "Utility (Water)": {
    "firms": 106.0,
    "unlevered_beta": 0.44533853048776256,
    "de_ratio": 0.9127189532318376,
    "sales_to_capital": 0.2930657217394863,
-   "operating_margin": 0.2659565753619052
+   "operating_margin": 0.2659565753619052,
+   "operating_margin_rd": 0.26631525799011146
   },
   "Total Market": {
    "firms": 48156.0,
    "unlevered_beta": 0.8323164345801076,
    "de_ratio": 0.5147865905250966,
    "sales_to_capital": 0.7614850673854209,
-   "operating_margin": 0.10560186367959247
+   "operating_margin": 0.10560186367959247,
+   "operating_margin_rd": 0.10709446118649202
   },
   "Total Market (without financials)": {
    "firms": 43056.0,
    "unlevered_beta": 0.9553636779709899,
    "de_ratio": 0.25949267807029314,
    "sales_to_capital": 1.2214305239453918,
-   "operating_margin": 0.10747662336283255
+   "operating_margin": 0.10747662336283255,
+   "operating_margin_rd": 0.10913798601068816
   }
  },
  "multiples": {

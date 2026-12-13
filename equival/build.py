@@ -20,6 +20,7 @@ from equival.core.lbo import run as lbo_run
 from equival.core.provenance import Source, Sourced
 from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference
 from equival.data.industries import FINANCIALS, match, region
+from equival.data.rd_lives import RD_LIFE
 from equival.data.yahoo import Snapshot, fx_rate, risk_free
 
 DRIVER_KEYS = [f.name for f in fields(Drivers)]
@@ -271,6 +272,23 @@ def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float,
     return Sourced(chosen, source, f"{note}: excess returns fade to the industry's level, not to zero")
 
 
+def _research(series: list[dict[str, Any]], end: str, life: int, now: float | None = None) -> dict[str, float] | None:
+    """Damodaran's R&D converter at one date: the research asset still paying off, and this year's
+    amortization of past R&D, straight-line over `life` years. `now` is this year's R&D (the trailing twelve
+    months); else the annual report ending at `end`. None when the reports do not go back `life` years."""
+    past = [r["value"] for r in reversed(series) if r["year"] < end]  # most recent first
+    if now is None:
+        current = next((r["value"] for r in series if r["year"] == end), None)
+        if current is None:
+            return None
+        now = current
+    if len(past) < life:
+        return None
+    asset = now + sum(past[i] * (life - (i + 1)) / life for i in range(life - 1))
+    amortization = sum(past[i] / life for i in range(life))
+    return {"rd": now, "asset": asset, "amortization": amortization, "adjustment": now - amortization}
+
+
 def _reports(snap: Snapshot, field: Sourced | None) -> str:
     """Who reports a figure, for the alerts: Yahoo, the SEC filing, or neither of them."""
     if field is not None:
@@ -422,6 +440,79 @@ def build(
         a["invested_capital"] = a["invested_capital"].override(overrides["invested_capital"])
         invested = a["invested_capital"].value
 
+    # --- research and development -------------------------------------------------------------
+    # Damodaran capitalises R&D: it pays off over years, like a plant, so this year's R&D is added back to
+    # operating income less the amortization of past years', and what is not yet amortized joins invested
+    # capital (and book equity). Over his amortizable life for the industry; US companies, whose annual
+    # reports go back far enough. The coverage ratio and the cost of debt stay on reported income, as his.
+    life = RD_LIFE.get(group)
+    research_years = getattr(snap, "research", [])
+    rd = (
+        _research(research_years, snap.as_of, life, F["rd"].value if "rd" in F else None)
+        if life and research_years
+        else None
+    )
+    rd_years = ", ".join(r["year"][:4] for r in research_years[-(life or 0) - 1 :]) if rd else ""
+    capitalise = (
+        setv(
+            "rd_capitalised",
+            Sourced(
+                1.0 if rd else 0.0,
+                Source.DEFAULT,
+                f"R&D treated as an investment, amortized over {life} years ({group}, Damodaran's table of "
+                "amortizable lives): it is added back to operating income less past R&D's amortization "
+                "(0 = left as an expense)"
+                if rd
+                else "R&D left as an expense: "
+                + (
+                    "none reported"
+                    if not research_years and "rd" not in F
+                    else f"the annual reports do not give {life} past years of it"
+                    if life
+                    else "Damodaran's table gives no amortizable life for this industry"
+                ),
+            ),
+        )
+        >= 0.5
+        and rd is not None
+    )
+    rd_adjustment = 0.0
+    if capitalise and rd is not None and life:
+        rd_adjustment = rd["adjustment"]
+        a["rd_adjustment"] = Sourced(
+            rd_adjustment,
+            Source.DERIVED,
+            f"R&D of {_amount(rd['rd'], cur)} less {_amount(rd['amortization'], cur)} of past years' amortized "
+            f"over {life} years, from the annual reports ({rd_years})",
+        )
+        a["research_asset"] = Sourced(
+            rd["asset"], Source.DERIVED, f"R&D of the last {life} years not yet amortized, in invested capital"
+        )
+        book_equity += rd["asset"]
+        if "invested_capital" not in overrides:
+            invested += rd["asset"]
+            a["invested_capital"] = Sourced(
+                invested, Source.DERIVED, "book equity + debt − cash + research asset, last balance sheet"
+            )
+        history = []
+        for h in snap.history:  # the same treatment, year by year, so the record compares like with like
+            then = _research(research_years, h["year"], life)
+            if then is None or h.get("operating_income") is None:
+                history.append(h)
+            else:
+                history.append(
+                    {
+                        **h,
+                        "operating_income": h["operating_income"] + then["adjustment"],
+                        "research_asset": then["asset"],
+                    }
+                )
+        snap = replace(snap, history=history)
+        if ind.get("operating_margin_rd") is not None:  # Damodaran's industry margin with R&D capitalised too
+            ind = {**ind, "operating_margin": ind["operating_margin_rd"]}
+    else:
+        a["rd_adjustment"] = Sourced(0.0, Source.DEFAULT, "R&D left as an expense")
+
     pretax = F["pretax_income"].value if "pretax_income" in F else 0.0
     tax_paid = F["tax_provision"].value if "tax_provision" in F else 0.0
     ceiling = max(marginal_tax, 0.0) + 0.10
@@ -557,7 +648,7 @@ def build(
         if adjust
         else "no lease adjustment",
     )
-    ebit_adj = ebit + lease_interest
+    ebit_adj = ebit + lease_interest + rd_adjustment
 
     a["pre_tax_cost_of_debt"] = Sourced(
         coc.pre_tax_cost_of_debt,

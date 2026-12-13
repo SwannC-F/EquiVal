@@ -554,3 +554,42 @@ def test_goodwill_is_left_out_of_the_sales_to_capital_ratio(snap: Snapshot) -> N
     kept = build(with_goodwill, {"goodwill_excluded": 0}).assumptions["sales_to_capital_1_5"]
     assert kept.value == pytest.approx(base.value)
     assert "excluding goodwill" not in kept.note
+
+
+def _with_research(snap: Snapshot) -> Snapshot:
+    """Electrical Equipment: Damodaran amortizes its R&D over 10 years. R&D of 100 in 2015, +10 a year."""
+    years = [{"year": f"{y}-09-30", "value": 100.0 + 10 * (y - 2015), "source": "10-K"} for y in range(2015, 2026)]
+    fields = dict(snap.fields)
+    fields["rd"] = Sourced(210.0, Source.REPORTED, "trailing twelve months")
+    return replace(snap, fields=fields, research=years)
+
+
+def test_rd_is_capitalised_as_damodaran_does(snap: Snapshot) -> None:
+    base, case = build(snap), build(_with_research(snap))
+    a = case.assumptions
+    # Past ten years, most recent first: 200, 190, ..., 110; amortized over 10 years.
+    past = [200.0 - 10 * i for i in range(10)]
+    amortization = sum(past) / 10
+    asset = 210.0 + sum(past[i] * (10 - (i + 1)) / 10 for i in range(9))
+    assert a["rd_adjustment"].value == pytest.approx(210.0 - amortization)
+    assert a["research_asset"].value == pytest.approx(asset)
+    assert case.drivers.operating_income == pytest.approx(base.drivers.operating_income + 210.0 - amortization)
+    assert case.drivers.invested_capital == pytest.approx(base.drivers.invested_capital + asset)
+    assert "amortized over 10 years" in a["rd_capitalised"].note
+    # The coverage ratio, and so the cost of debt, stay on reported income, as in Damodaran's spreadsheet.
+    assert case.cost_of_capital.pre_tax_cost_of_debt == pytest.approx(base.cost_of_capital.pre_tax_cost_of_debt)
+
+
+def test_rd_switch_leaves_it_an_expense(snap: Snapshot) -> None:
+    base = build(snap)
+    off = build(_with_research(snap), {"rd_capitalised": 0})
+    assert off.drivers.operating_income == pytest.approx(base.drivers.operating_income)
+    assert off.drivers.invested_capital == pytest.approx(base.drivers.invested_capital)
+
+
+def test_excel_lands_on_the_same_value_with_rd_capitalised(
+    snap: Snapshot, recalculate: Callable[[bytes], float]
+) -> None:
+    case = build(_with_research(snap))
+    assert case.assumptions["rd_adjustment"].value > 0
+    assert recalculate(workbook(case)) == pytest.approx(case.valuation().value_per_share, rel=1e-9)
