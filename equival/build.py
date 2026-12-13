@@ -310,6 +310,8 @@ def _reports(snap: Snapshot, field: Sourced | None) -> str:
 # A convention: how much the operating margin must already have risen over the record before a
 # company counts as still scaling (two points), so that a deliberately thin margin (Costco) is kept.
 SCALING_MARGIN_RISE = 0.02
+# A convention: fewer reported years than this is not a cycle; the industry's median margin stands in.
+CYCLE_MIN_YEARS = 5
 
 
 def _scaling(
@@ -836,6 +838,19 @@ def build(
     # --- profitability and reinvestment ---------------------------------------------------------
     current_margin = ebit_adj / revenue
     cycle = industry_cycle(ref, group)
+    # The company's own margins over the last cycle, on today's basis: the annual reports give reported
+    # margins, so today's lease and R&D adjustment (in margin points) is added to their average.
+    own_years = getattr(snap, "cycle", None) or [
+        {"year": r["year"], "margin": r["operating_income"] / r["revenue"]}
+        for r in snap.history
+        if r.get("operating_income") is not None and r.get("revenue")
+    ]
+    own_cycle: tuple[float, str] | None = None
+    if cycle is not None and len(own_years) >= CYCLE_MIN_YEARS:
+        average = sum(y["margin"] for y in own_years) / len(own_years) + (current_margin - ebit / revenue)
+        if average > 0:
+            span = f"{own_years[0]['year'][:4]}-{own_years[-1]['year'][:4]} ({len(own_years)} annual reports)"
+            own_cycle = (average, span)
     plan_margin = next(
         ((p["operating_income"] / p["revenue"], p["year"]) for p in reversed(plan) if "operating_income" in p), None
     )
@@ -846,14 +861,23 @@ def build(
             f"management business plan: operating margin in {str(plan_margin[1])[:4]} (today {current_margin:.1%}, "
             f"{group} average {ind['operating_margin']:.1%})",
         )
-    elif current_margin > 0 and cycle is not None:
-        # Keep the company's standing against its industry, move the industry to mid-cycle.
+    elif cycle is not None and own_cycle is not None:
+        # Damodaran normalizes a cyclical company on its own average margin over a cycle ("relative
+        # average"), not on its industry's point in the cycle: a small chip maker at the bottom of its own
+        # cycle while Nvidia lifts the industry to a peak would otherwise be pushed lower still.
         tm = Sourced(
-            current_margin * cycle["median"] / cycle["latest"],
+            own_cycle[0],
             Source.DERIVED,
-            f"cyclical industry: current margin {current_margin:.1%} × {group}'s median margin over "
-            f"{cycle['span']} ({cycle['median']:.1%}) / its {cycle['last_year']} level ({cycle['latest']:.1%}), "
-            f"Damodaran's yearly data; a mid-cycle margin, not today's point in the cycle",
+            f"cyclical industry: the company's own average operating margin over {own_cycle[1]}, Damodaran's "
+            f"margin normalized over a cycle (today {current_margin:.1%}; {group}'s median {cycle['median']:.1%})",
+        )
+    elif cycle is not None:
+        tm = Sourced(
+            cycle["median"],
+            Source.REFERENCE,
+            f"cyclical industry, without {CYCLE_MIN_YEARS} profitable-on-average years of its own on record: "
+            f"{group}'s median margin over {cycle['span']}, Damodaran's yearly data, as he uses sector averages "
+            "for short histories",
         )
     elif current_margin > 0 and (
         scaling := _scaling(
@@ -873,13 +897,6 @@ def build(
             Source.DERIVED,
             f"current operating margin held{', after the lease adjustment' if lease_interest else ''} "
             f"({group} average: {ind['operating_margin']:.1%})",
-        )
-    elif cycle is not None:
-        tm = Sourced(
-            cycle["median"],
-            Source.REFERENCE,
-            f"loss-making today in a cyclical industry: converges to {group}'s median margin over "
-            f"{cycle['span']}, Damodaran's yearly data",
         )
     else:
         tm = Sourced(

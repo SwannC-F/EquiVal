@@ -55,6 +55,9 @@ class Snapshot:
     checks: list[dict[str, str]] = field(default_factory=list)  # alerts raised while reading the data
     # R&D expense of each fiscal year from the annual reports, oldest first: {"year", "value", "source"}
     research: list[dict[str, Any]] = field(default_factory=list)
+    # Operating margin of each fiscal year over the last cycle (up to ten annual reports), oldest first:
+    # {"year", "margin", "source"}; the cyclical rule averages it, as Damodaran normalizes over a cycle.
+    cycle: list[dict[str, Any]] = field(default_factory=list)
 
     def get(self, key: str) -> float | None:
         s = self.fields.get(key)

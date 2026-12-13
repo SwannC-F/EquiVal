@@ -332,24 +332,26 @@ def test_a_sharp_fall_in_consensus_is_flagged_as_a_change_of_scope(snap: Snapsho
     assert not [n for n in build(snap).notes if "change of scope" in n["message"]]
 
 
-def test_a_cyclical_margin_is_normalised_over_the_industry_cycle(snap: Snapshot) -> None:
-    import statistics
-
+def test_a_cyclical_margin_is_the_companys_own_average_over_a_cycle(snap: Snapshot) -> None:
+    """Damodaran's relative average: the company's own margin over its last cycle, not its industry's
+    point in the cycle (a small chip maker at its own trough while Nvidia lifts the industry)."""
     from equival.build import industry_cycle, scenarios
     from equival.core.wacc import reference
 
-    hist = reference()["margin_history"]["industries"]["Steel"]
-    latest = hist[max(hist)]
-    median = statistics.median(hist.values())
-    case = build(snap, industry="Steel")
+    margins = [0.04, 0.10, 0.20, 0.08, 0.02, 0.06, 0.12, 0.18, 0.09, 0.15]  # ten annual reports
+    years = [{"year": f"{2016 + i}-12-31", "margin": m, "source": "10-K"} for i, m in enumerate(margins)]
+    case = build(replace(snap, cycle=years), industry="Steel")
     tm = case.assumptions["target_margin"]
-    # Today's 15 % margin, moved from the industry's latest level to its ten-year median.
-    assert tm.value == pytest.approx(0.15 * median / latest)
+    assert tm.value == pytest.approx(sum(margins) / 10)
     assert tm.source == Source.DERIVED and tm.note.startswith("cyclical industry")
+    assert "2016-2025 (10 annual reports)" in tm.note
     cycle = industry_cycle(reference(), "Steel")
     edges = scenarios(case)["drivers"]["target_margin"]
     assert edges["bear"]["value"] == pytest.approx(tm.value * cycle["q1"] / cycle["median"])
     assert edges["bull"]["value"] == pytest.approx(tm.value * cycle["q3"] / cycle["median"])
+    # Four years are not a cycle: the industry's ten-year median stands in, as Damodaran does for short histories.
+    short = build(snap, industry="Steel").assumptions["target_margin"]
+    assert short.value == pytest.approx(cycle["median"])
     # A steady industry keeps today's margin.
     assert build(snap).assumptions["target_margin"].value == pytest.approx(0.15)
     assert industry_cycle(reference(), "Computer Services") is None
