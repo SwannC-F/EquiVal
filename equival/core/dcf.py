@@ -56,6 +56,7 @@ class Drivers:
     nol: float = 0.0
     probability_of_failure: float = 0.0
     distress_proceeds: float = 0.5
+    distress_book_value: float = 0.0  # > 0: proceeds are a share of this book capital, not of the going-concern value
     mid_year: bool = False
 
     @property
@@ -190,7 +191,9 @@ def engine(d: dict[str, Array]) -> dict[str, Array]:
     pv_cf = pv.sum(axis=0)
     operating = pv_cf + pv_tv
     p_fail = d["probability_of_failure"]
-    after_failure = operating * (1 - p_fail) + operating * d["distress_proceeds"] * p_fail
+    # Damodaran ties the proceeds to the book value for a distressed firm, to the going-concern value otherwise.
+    proceeds_base = np.where(d["distress_book_value"] > 0, d["distress_book_value"], operating)
+    after_failure = operating * (1 - p_fail) + proceeds_base * d["distress_proceeds"] * p_fail
     return {
         **{k: v for k, v in p.items()},
         "revenue": revenue,

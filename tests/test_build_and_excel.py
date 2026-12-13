@@ -332,24 +332,26 @@ def test_a_sharp_fall_in_consensus_is_flagged_as_a_change_of_scope(snap: Snapsho
     assert not [n for n in build(snap).notes if "change of scope" in n["message"]]
 
 
-def test_a_cyclical_margin_is_normalised_over_the_industry_cycle(snap: Snapshot) -> None:
-    import statistics
-
+def test_a_cyclical_margin_is_the_companys_own_average_over_a_cycle(snap: Snapshot) -> None:
+    """Damodaran's relative average: the company's own margin over its last cycle, not its industry's
+    point in the cycle (a small chip maker at its own trough while Nvidia lifts the industry)."""
     from equival.build import industry_cycle, scenarios
     from equival.core.wacc import reference
 
-    hist = reference()["margin_history"]["industries"]["Steel"]
-    latest = hist[max(hist)]
-    median = statistics.median(hist.values())
-    case = build(snap, industry="Steel")
+    margins = [0.04, 0.10, 0.20, 0.08, 0.02, 0.06, 0.12, 0.18, 0.09, 0.15]  # ten annual reports
+    years = [{"year": f"{2016 + i}-12-31", "margin": m, "source": "10-K"} for i, m in enumerate(margins)]
+    case = build(replace(snap, cycle=years), industry="Steel")
     tm = case.assumptions["target_margin"]
-    # Today's 15 % margin, moved from the industry's latest level to its ten-year median.
-    assert tm.value == pytest.approx(0.15 * median / latest)
+    assert tm.value == pytest.approx(sum(margins) / 10)
     assert tm.source == Source.DERIVED and tm.note.startswith("cyclical industry")
+    assert "2016-2025 (10 annual reports)" in tm.note
     cycle = industry_cycle(reference(), "Steel")
     edges = scenarios(case)["drivers"]["target_margin"]
     assert edges["bear"]["value"] == pytest.approx(tm.value * cycle["q1"] / cycle["median"])
     assert edges["bull"]["value"] == pytest.approx(tm.value * cycle["q3"] / cycle["median"])
+    # Four years are not a cycle: the industry's ten-year median stands in, as Damodaran does for short histories.
+    short = build(snap, industry="Steel").assumptions["target_margin"]
+    assert short.value == pytest.approx(cycle["median"])
     # A steady industry keeps today's margin.
     assert build(snap).assumptions["target_margin"].value == pytest.approx(0.15)
     assert industry_cycle(reference(), "Computer Services") is None
@@ -605,3 +607,46 @@ def test_an_analyst_forecast_beyond_any_industry_is_pointed_out(snap: Snapshot) 
     assert not [n for n in build(snap).notes if "forecast of" in n["message"]]
     # A growth the user typed is theirs: no note.
     assert not [n for n in build(hot, {"growth_next_year": 0.8}).notes if "forecast of" in n["message"]]
+
+
+def _losing(snap: Snapshot) -> Snapshot:
+    fields = dict(snap.fields)
+    fields["operating_income"] = Sourced(-300.0, Source.REPORTED, "trailing twelve months")
+    fields["interest_expense"] = Sourced(100.0, Source.REPORTED, "trailing twelve months")
+    fields["debt"] = Sourced(3_000.0, Source.REPORTED, "balance sheet")
+    fields["cash"] = Sourced(800.0, Source.REPORTED, "balance sheet")
+    fields["da"] = Sourced(100.0, Source.REPORTED, "cash flow statement")  # EBITDA -200: no cash to pay lenders
+    fields.pop("ebitda", None)
+    return replace(snap, fields=fields)
+
+
+def test_a_loss_maker_with_debt_gets_damodarans_chance_of_failure(snap: Snapshot) -> None:
+    case = build(_losing(snap))
+    a = case.assumptions
+    # Coverage is negative, below every class of his table: CCC/C, 50.38 % over ten years.
+    assert a["probability_of_failure"].value == pytest.approx(0.5038)
+    assert "Damodaran's failure-rate table" in a["probability_of_failure"].note
+    book = snap.fields["book_equity"].value + a["debt"].value
+    assert a["distress_book_value"].value == pytest.approx(book)
+    v = case.valuation()
+    assert v.operating_value_after_failure == pytest.approx(v.operating_value * (1 - 0.5038) + book * 0.5 * 0.5038)
+    # Nothing changes for a profitable company, nor for a loss-maker whose operating cash flow pays its lenders.
+    assert build(snap).assumptions["probability_of_failure"].value == 0
+    funded = _losing(snap)
+    funded.fields["da"] = Sourced(500.0, Source.REPORTED, "cash flow statement")
+    assert build(funded).assumptions["probability_of_failure"].value == 0
+
+
+def test_excel_lands_on_the_same_value_with_a_chance_of_failure(
+    snap: Snapshot, recalculate: Callable[[bytes], float]
+) -> None:
+    case = build(_losing(snap))
+    assert recalculate(workbook(case)) == pytest.approx(case.valuation().value_per_share, rel=1e-9)
+
+
+def test_losses_carried_forward_from_the_deferred_tax_asset(snap: Snapshot) -> None:
+    fields = dict(snap.fields)
+    fields["nol_tax_asset"] = Sourced(250.0, Source.REPORTED, "SEC 10-K, balance sheet")
+    a = build(replace(snap, fields=fields)).assumptions
+    assert a["nol"].value == pytest.approx(250.0 / a["marginal_tax"].value)
+    assert "deferred tax asset" in a["nol"].note

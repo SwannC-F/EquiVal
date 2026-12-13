@@ -51,6 +51,7 @@ RD = (
     "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
     "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost",
 )
+CYCLE_YEARS = 10  # a full business cycle, the span of Damodaran's yearly industry margins
 RESEARCH_YEARS = 11  # Damodaran's longest amortizable life is ten years, plus the year it is measured at
 
 FLOWS: dict[str, tuple[str, ...]] = {
@@ -209,6 +210,7 @@ def _indexes(facts: Any) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str,
 # the latest period that reports diluted and basic weighted shares side by side gives the ratio.
 DILUTED, BASIC = "WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"
 OPTIONS = "ShareBasedCompensationArrangementByShareBasedPaymentAwardOptionsOutstanding"
+NOL_TAX_ASSET = "DeferredTaxAssetsOperatingLossCarryforwards"
 FRESH_DAYS = 400  # an annual report's figure, at most a year and a month old (a convention)
 # The diluted count also converts convertible bonds into shares, but they are already in debt: for a company
 # that files any, the diluted count would count them twice (Unity +13 %, Akamai +5 %), so only options count.
@@ -448,6 +450,13 @@ def accounts(facts: Any) -> dict[str, Sourced]:
     if dated:
         end = max(dated)
         f.update(_balance(instants[end], end))
+        # Tax losses carried forward, from the last annual report's tax note: the gross amount, else the
+        # deferred tax asset they give (equival.build turns it back into losses at the marginal rate).
+        for key, tag in (("nol", "OperatingLossCarryforwards"), ("nol_tax_asset", NOL_TAX_ASSET)):
+            when = [d for d, book in instants.items() if tag in book and _days(d, end) <= FRESH_DAYS]
+            if when:
+                f[key] = _at(instants[max(when)], max(when), tag).sourced()  # type: ignore[union-attr]
+                break
 
     if "operating_income" in f and "da" in f:
         f["ebitda"] = Sourced(
@@ -515,6 +524,18 @@ def history(facts: Any, years: int = HISTORY_YEARS) -> list[dict[str, Any]]:
             }
         )
     return rows[-years:]
+
+
+def cycle(facts: Any) -> list[dict[str, Any]]:
+    """Operating margin of each of the last ten fiscal years, with the same rules as the history (and the
+    same check before adding a write-down back), for the cyclical rule's average over a cycle."""
+    rows = history(facts, years=CYCLE_YEARS)
+    _before_write_downs({}, rows)
+    return [
+        {"year": r["year"], "margin": r["operating_income"] / r["revenue"], "source": r["source"]}
+        for r in rows
+        if r.get("operating_income") is not None and r.get("revenue")
+    ]
 
 
 def research(facts: Any) -> list[dict[str, Any]]:
@@ -590,13 +611,13 @@ def _before_write_downs(f: dict[str, Sourced], past: list[dict[str, Any]]) -> No
 @lru_cache(maxsize=64)
 def _accounts(
     ticker: str, _bucket: str
-) -> tuple[dict[str, Sourced], list[dict[str, Any]], list[dict[str, Any]]] | None:
+) -> tuple[dict[str, Sourced], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]] | None:
     try:
         facts = _load_facts(ticker)
         filed, past = accounts(facts), history(facts)
         _before_write_downs(filed, past)
         filed.update(dilution(facts))
-        return filed, past, research(facts)
+        return filed, past, research(facts), cycle(facts)
     except Exception:  # not a SEC filer, SEC unreachable: Yahoo's figures stand
         return None
 
@@ -650,7 +671,7 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
     got = _accounts(snap.ticker, bucket)
     if not got or "revenue" not in got[0]:
         return snap
-    filed, past, rd_years = got
+    filed, past, rd_years, cycle_years = got
     fields = dict(snap.fields)
     checks = list(snap.checks)
     for key, label in CROSS_CHECKED.items():
@@ -706,4 +727,5 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
         statements="SEC filings",
         as_of=as_of or snap.as_of,
         research=rd_years,
+        cycle=cycle_years,
     )
