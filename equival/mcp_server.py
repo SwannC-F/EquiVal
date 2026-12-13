@@ -55,7 +55,7 @@ server = MCPServer(
     name="EquiVal",
     instructions=INSTRUCTIONS,
     website_url="https://equival.onrender.com",
-    version="0.4.3",
+    version="0.4.4",
 )
 
 
