@@ -8,6 +8,7 @@ model".
 
 from __future__ import annotations
 
+import re
 import statistics
 from dataclasses import dataclass, field, fields, replace
 from datetime import date
@@ -206,6 +207,20 @@ def _amount(x: float, currency: str) -> str:
     return f"{x:,.0f} {currency}"
 
 
+def growth_band(ref: dict[str, Any], area: str) -> tuple[float, float] | None:
+    """Where most industries of a region are expected to grow: the 10th and 90th percentiles of
+    Damodaran's expected five-year revenue growth by industry, measured, not chosen."""
+    peers = [
+        r["expected_revenue_growth_5y"]
+        for r in ((ref.get("growth") or {}).get(area) or {}).values()
+        if r.get("expected_revenue_growth_5y") is not None and (r.get("firms") or 0) >= MIN_INDUSTRY_FIRMS
+    ]
+    if len(peers) < 20:
+        return None
+    cuts = statistics.quantiles(peers, n=10)
+    return cuts[0], cuts[-1]
+
+
 def industry_growth(ref: dict[str, Any], country: str, group: str) -> tuple[float, str] | None:
     """What analysts expect the whole industry's revenue to grow by a year over five years
     (Damodaran's aggregate), in the company's region when enough firms are there, with its source."""
@@ -221,14 +236,9 @@ def industry_growth(ref: dict[str, Any], country: str, group: str) -> tuple[floa
     # The figure averages every firm's forecast, so a few small firms can pull an industry far out
     # (US construction supplies: 61 %). Bounded by where most industries of the region sit: the
     # 10th and 90th percentiles of the same table, measured, not chosen.
-    peers = [
-        r["expected_revenue_growth_5y"]
-        for r in table[area].values()
-        if r.get("expected_revenue_growth_5y") is not None and (r.get("firms") or 0) >= MIN_INDUSTRY_FIRMS
-    ]
-    if len(peers) >= 20:
-        cuts = statistics.quantiles(peers, n=10)
-        lo, hi = cuts[0], cuts[-1]
+    band = growth_band(ref, area)
+    if band is not None:
+        lo, hi = band
         if not lo <= g <= hi:
             bounded = min(max(g, lo), hi)
             which = "90th percentile" if g > hi else "10th percentile"
@@ -755,6 +765,26 @@ def build(
     # company best for the year ahead, the industry is the better guide after that (Damodaran's practice
     # of tying a story to its sector). A business plan is the user's story and is kept as it is.
     industry_g = industry_growth(ref, snap.country, group)
+    # The analysts' forecast drives the value most when it is far from anything an industry grows at:
+    # faster than its own industry and than nine industries in ten. Said plainly, so a first-time
+    # reader sees whose number it is (Nvidia: +80 % next year).
+    band = growth_band(ref, region(snap.country)) or growth_band(ref, "Global")
+    if (
+        g1_default.source == Source.MARKET
+        and "growth_next_year" not in overrides
+        and industry_g is not None
+        and band is not None
+        and g1 > max(industry_g[0], band[1])
+    ):
+        count = re.search(r"\((\d+) analysts\)", g1_default.note)
+        who = f"{count.group(1)} analysts" if count else "the analysts"
+        note(
+            "low",
+            f"Revenue growth of {g1:+.0%} next year is the forecast of {who}, read from Yahoo Finance, not "
+            f"EquiVal's. Its industry is expected to grow {industry_g[0]:.1%} a year ({industry_g[1]}), and "
+            f"nine industries in ten less than {band[1]:.1%}. Much of the value rests on that forecast: "
+            "check what the analysts see.",
+        )
     if industry_g is not None and not plan and g25_default.source != Source.USER:
         own = g25_default.value
         whose = (

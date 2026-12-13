@@ -593,3 +593,15 @@ def test_excel_lands_on_the_same_value_with_rd_capitalised(
     case = build(_with_research(snap))
     assert case.assumptions["rd_adjustment"].value > 0
     assert recalculate(workbook(case)) == pytest.approx(case.valuation().value_per_share, rel=1e-9)
+
+
+def test_an_analyst_forecast_beyond_any_industry_is_pointed_out(snap: Snapshot) -> None:
+    """Whose number it is: a quiet note when the analysts' next-year growth outruns its industry and
+    nine industries in ten (Damodaran's expected growth by industry)."""
+    hot = replace(snap, estimates={"0y": {"growth": 0.80, "analysts": 56}, "+1y": {"growth": 0.25, "analysts": 50}})
+    msg = [n for n in build(hot).notes if "forecast of 56 analysts" in n["message"]]
+    assert len(msg) == 1 and msg[0]["level"] == "low"
+    assert "Yahoo Finance" in msg[0]["message"]
+    assert not [n for n in build(snap).notes if "forecast of" in n["message"]]
+    # A growth the user typed is theirs: no note.
+    assert not [n for n in build(hot, {"growth_next_year": 0.8}).notes if "forecast of" in n["message"]]
