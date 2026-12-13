@@ -19,7 +19,8 @@ from equival.core.history import track_record
 from equival.core.lbo import LBOInputs
 from equival.core.lbo import run as lbo_run
 from equival.core.provenance import Source, Sourced
-from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference
+from equival.core.wacc import CostOfCapital, FirmType, cost_of_capital, reference, synthetic_rating
+from equival.data.failure import TEN_YEAR_DEFAULT, rating_class
 from equival.data.industries import FINANCIALS, match, region
 from equival.data.rd_lives import RD_LIFE
 from equival.data.yahoo import Snapshot, fx_rate, risk_free
@@ -444,6 +445,7 @@ def build(
     market_cap = price * shares
 
     book_equity = F["book_equity"].value if "book_equity" in F else 0.0
+    book_equity_reported = book_equity
     invested = book_equity + debt - cash
     a["invested_capital"] = Sourced(invested, Source.DERIVED, "book equity + debt − cash, last balance sheet")
     if "invested_capital" in overrides:
@@ -967,22 +969,73 @@ def build(
     s2c_1 = setv("sales_to_capital_1_5", s2c)
     setv("sales_to_capital_6_10", Sourced(s2c_1, Source.DERIVED, "same as years 1-5"))
     setv("terminal_roic", _terminal_roic(snap, group, wacc_t, lease_interest and coc.pre_tax_cost_of_debt, ref))
-    setv(
-        "nol",
-        F["nol"]
-        if "nol" in F
-        else Sourced(
+    if "nol" in F:
+        nol_default = F["nol"]
+    elif "nol_tax_asset" in F and marginal_tax > 0:
+        nol_default = Sourced(
+            F["nol_tax_asset"].value / marginal_tax,
+            Source.DERIVED,
+            f"deferred tax asset on losses carried forward / {marginal_tax:.0%} marginal rate ({F['nol_tax_asset'].note})",
+        )
+    else:
+        nol_default = Sourced(
             0.0,
             Source.DEFAULT,
             "no tax losses carried forward entered"
             if snap.private
-            else "loss carry-forward not reported by Yahoo; enter it from the 10-K if any",
-        ),
-    )
-    setv("probability_of_failure", Sourced(0.0, Source.DEFAULT, "going concern"))
+            else "no loss carry-forward found in the filings; enter it from the 10-K if any",
+        )
+    setv("nol", nol_default)
+
+    # Damodaran's failure adjustment, for a distressed company: the chance it fails within ten years
+    # from its bond rating (his table), the proceeds then a share of its book capital, as he ties them for a
+    # distressed firm. The rating is read off the interest coverage on reported income, as in his worksheet;
+    # an operating loss covers nothing, so it falls in his worst class. A loss-maker without debt has no
+    # rating to read: its chance of failure is left for the user to set.
+    fail_default = Sourced(0.0, Source.DEFAULT, "going concern")
+    book_default = Sourced(0.0, Source.DEFAULT, "proceeds tied to the going-concern value")
+    # Distressed, in plain signs, no threshold: losing money, owing more than its cash, and no operating cash
+    # flow (EBITDA) to pay its lenders with. A loss from amortizing acquisitions (Take-Two) is not distress.
+    ebitda = F["ebitda"].value if "ebitda" in F else ebit + (abs(F["da"].value) if "da" in F else 0.0)
+    distressed = ebit <= 0 and interest > 0 and debt > cash and ebitda <= 0
+    if distressed and not snap.private:
+        coverage = ebit / interest
+        cls = rating_class(synthetic_rating(coverage, firm_type)[0])
+        fail_default = Sourced(
+            TEN_YEAR_DEFAULT[cls],
+            Source.REFERENCE,
+            f"distressed (operating loss, debt above cash, no operating cash flow): ten-year default probability of "
+            f"a {cls} rating (interest cover {coverage:.1f}x), Damodaran's failure-rate table",
+        )
+        book = max(book_equity_reported + debt, 0.0)
+        book_default = Sourced(
+            book,
+            Source.DERIVED,
+            "book equity + debt: a distressed firm's proceeds tied to its book value, as Damodaran does",
+        )
+    elif ebit <= 0:
+        fail_default = Sourced(
+            0.0,
+            Source.DEFAULT,
+            "going concern: losing money, but "
+            + (
+                "without debt to read a rating from"
+                if interest <= 0
+                else "with cash above its debt or an operating cash flow"
+            )
+            + "; set a probability if the cash may run out",
+        )
+    setv("probability_of_failure", fail_default)
+    setv("distress_book_value", book_default)
     setv(
         "distress_proceeds",
-        Sourced(0.5, Source.DEFAULT, "share of value recovered in a distress sale"),
+        Sourced(
+            0.5,
+            Source.DEFAULT,
+            "share of book capital recovered in a distress sale"
+            if book_default.value > 0
+            else "share of value recovered in a distress sale",
+        ),
     )
     a["mid_year"] = Sourced(
         float(overrides.get("mid_year", 0)),
@@ -1019,6 +1072,7 @@ def build(
         nol=a["nol"].value,
         probability_of_failure=a["probability_of_failure"].value,
         distress_proceeds=a["distress_proceeds"].value,
+        distress_book_value=a["distress_book_value"].value,
         mid_year=bool(a["mid_year"].value),
     )
     bridge = Bridge(

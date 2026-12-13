@@ -605,3 +605,46 @@ def test_an_analyst_forecast_beyond_any_industry_is_pointed_out(snap: Snapshot) 
     assert not [n for n in build(snap).notes if "forecast of" in n["message"]]
     # A growth the user typed is theirs: no note.
     assert not [n for n in build(hot, {"growth_next_year": 0.8}).notes if "forecast of" in n["message"]]
+
+
+def _losing(snap: Snapshot) -> Snapshot:
+    fields = dict(snap.fields)
+    fields["operating_income"] = Sourced(-300.0, Source.REPORTED, "trailing twelve months")
+    fields["interest_expense"] = Sourced(100.0, Source.REPORTED, "trailing twelve months")
+    fields["debt"] = Sourced(3_000.0, Source.REPORTED, "balance sheet")
+    fields["cash"] = Sourced(800.0, Source.REPORTED, "balance sheet")
+    fields["da"] = Sourced(100.0, Source.REPORTED, "cash flow statement")  # EBITDA -200: no cash to pay lenders
+    fields.pop("ebitda", None)
+    return replace(snap, fields=fields)
+
+
+def test_a_loss_maker_with_debt_gets_damodarans_chance_of_failure(snap: Snapshot) -> None:
+    case = build(_losing(snap))
+    a = case.assumptions
+    # Coverage is negative, below every class of his table: CCC/C, 50.38 % over ten years.
+    assert a["probability_of_failure"].value == pytest.approx(0.5038)
+    assert "Damodaran's failure-rate table" in a["probability_of_failure"].note
+    book = snap.fields["book_equity"].value + a["debt"].value
+    assert a["distress_book_value"].value == pytest.approx(book)
+    v = case.valuation()
+    assert v.operating_value_after_failure == pytest.approx(v.operating_value * (1 - 0.5038) + book * 0.5 * 0.5038)
+    # Nothing changes for a profitable company, nor for a loss-maker whose operating cash flow pays its lenders.
+    assert build(snap).assumptions["probability_of_failure"].value == 0
+    funded = _losing(snap)
+    funded.fields["da"] = Sourced(500.0, Source.REPORTED, "cash flow statement")
+    assert build(funded).assumptions["probability_of_failure"].value == 0
+
+
+def test_excel_lands_on_the_same_value_with_a_chance_of_failure(
+    snap: Snapshot, recalculate: Callable[[bytes], float]
+) -> None:
+    case = build(_losing(snap))
+    assert recalculate(workbook(case)) == pytest.approx(case.valuation().value_per_share, rel=1e-9)
+
+
+def test_losses_carried_forward_from_the_deferred_tax_asset(snap: Snapshot) -> None:
+    fields = dict(snap.fields)
+    fields["nol_tax_asset"] = Sourced(250.0, Source.REPORTED, "SEC 10-K, balance sheet")
+    a = build(replace(snap, fields=fields)).assumptions
+    assert a["nol"].value == pytest.approx(250.0 / a["marginal_tax"].value)
+    assert "deferred tax asset" in a["nol"].note
