@@ -17,13 +17,13 @@ Personal project, started in September 2025 during my first year at EPITA and re
 
 ## What it does
 
-**A Damodaran-style DCF.** Free cash flow to the firm over ten years, then stable growth:
+**A Damodaran-style DCF.** Free cash flow to the firm over ten years, then stable growth. Given his inputs, the engine gives his value per share exactly, for the example in his spreadsheet and for five valuations he published in 2024 (Apple, Amazon, Meta, Intel, Nike):
 
 - **Growth** comes from analyst consensus or the company's own history. It holds for five years, then fades in a straight line to the stable rate.
 - **Margins** move from today's level to a target.
 - **Reinvestment** is tied to growth through a sales-to-capital ratio. Growth the company has to pay for is not free: it lowers the cash flow the model discounts. As in Damodaran's spreadsheet, a year's reinvestment pays for the next year's growth, so the capital is in place before the revenue it earns.
 - **Taxes** move from the effective rate to the marginal rate. Losses carried forward are used up before any tax is paid.
-- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment. Growth after year 10 equals the risk-free rate. The return on new capital equals the cost of capital, Damodaran's default: whatever competitive advantages a company has today fade. Its note gives the company's own return and its industry's, for a user who sees an advantage that lasts and sets it higher. This one assumption weighs heavily: on 150 US companies, letting returns stay at the industry's level instead lifts the median value by about a fifth of the price.
+- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment. Growth after year 10 equals the risk-free rate. The return on new capital fades to the industry's level, not to zero: by default it is the lower of the company's own average over the reported years and its industry's (Damodaran's return on capital by industry, for the home region, or the world when the region has fewer than 20 firms), and never below the cost of capital. Damodaran's spreadsheet defaults to the cost of capital, but his published valuations raise it for firms he sees as lasting (15 % for Apple, Amazon and Meta, 20 % for Nike in 2024; the default only for Intel); a rule cannot judge case by case, and capping at the industry comes closest. This one assumption weighs heavily: on 150 US companies, his default instead lowers the median value by about a fifth of the price.
 - **Risk of failure** can be added as a probability of distress with a recovery value.
 
 **A bottom-up cost of capital.**
