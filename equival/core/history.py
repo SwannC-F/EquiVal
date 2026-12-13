@@ -33,6 +33,8 @@ def track_record(history: list[dict[str, Any]], lease_rate: float = 0.0) -> dict
         tax_rate = _ratio(tax, pretax) if pretax and pretax > 0 else None
         equity, debt, cash = h.get("book_equity"), h.get("debt") or 0.0, h.get("cash") or 0.0
         capital = equity + debt - cash if equity is not None else None
+        # Growth is organic: it does not buy again the premiums paid for past acquisitions.
+        operating = capital - (h.get("goodwill") or 0.0) if capital is not None else None
         nopat = ebit * (1 - min(max(tax_rate, 0.0), 1.0)) if ebit is not None and tax_rate is not None else None
         growth = None
         if prev and prev.get("revenue") and revenue is not None:
@@ -46,7 +48,8 @@ def track_record(history: list[dict[str, Any]], lease_rate: float = 0.0) -> dict
                 "margin": _ratio(ebit, revenue),
                 "tax_rate": tax_rate,
                 "invested_capital": capital,
-                "sales_to_capital": _ratio(revenue, capital) if capital and capital > 0 else None,
+                "operating_capital": operating,
+                "sales_to_capital": _ratio(revenue, operating) if operating and operating > 0 else None,
                 "roic": _ratio(nopat, capital) if capital and capital > 0 else None,
                 "source": h.get("source"),  # the annual report it comes from, when read from the filings
             }
@@ -67,8 +70,8 @@ def track_record(history: list[dict[str, Any]], lease_rate: float = 0.0) -> dict
     # The model's sales-to-capital is incremental: extra revenue per extra unit of capital.
     incremental = None
     if first and last and first is not last:
-        d_capital = (last["invested_capital"] or 0) - (first["invested_capital"] or 0)
-        if first["invested_capital"] is not None and last["invested_capital"] is not None and d_capital > 0:
+        d_capital = (last["operating_capital"] or 0) - (first["operating_capital"] or 0)
+        if first["operating_capital"] is not None and last["operating_capital"] is not None and d_capital > 0:
             incremental = (last["revenue"] - first["revenue"]) / d_capital
 
     return {

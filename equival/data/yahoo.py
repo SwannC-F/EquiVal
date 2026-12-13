@@ -264,6 +264,7 @@ def _snapshot(ticker: str, _bucket: str, _source: str) -> Snapshot:
         Source.REPORTED,
         f"balance sheet {bs_date}",
     )
+    put("goodwill", _first(annual_bs, ("Goodwill",)), Source.REPORTED, f"balance sheet {bs_date}")
     put(
         "da",
         _first(annual_cf, ("DepreciationAndAmortization", "DepreciationAmortizationDepletion")),
@@ -306,6 +307,7 @@ def _snapshot(ticker: str, _bucket: str, _source: str) -> Snapshot:
             ("debt", DEBT, annual_bs),
             ("leases", ("CapitalLeaseObligations",), annual_bs),
             ("cash", CASH, annual_bs),
+            ("goodwill", ("Goodwill",), annual_bs),
             ("da", ("DepreciationAndAmortization", "DepreciationAmortizationDepletion"), annual_cf),
             ("capex", ("CapitalExpenditure",), annual_cf),
         ):

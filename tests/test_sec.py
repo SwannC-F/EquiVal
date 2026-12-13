@@ -244,3 +244,49 @@ def test_current_operating_income_is_derived_when_the_line_is_missing() -> None:
     f = sec.accounts(facts)
     assert f["operating_income"].value == 200.0
     assert f["operating_income"].source == "derived" and "no operating income line" in f["operating_income"].note
+
+
+def _past(margins: list[float]) -> list[dict[str, Any]]:
+    return [
+        {"year": f"{2022 + i}-12-31", "revenue": 10_000.0, "operating_income": m * 10_000.0, "impairment": 0.0}
+        for i, m in enumerate(margins)
+    ]
+
+
+def test_a_write_down_inside_operating_income_is_added_back() -> None:
+    """Fiserv: a goodwill write-down turned the margin negative; adding it back restores one it had."""
+    facts = Facts(
+        {"Revenues": 10_000.0, "OperatingIncomeLoss": -1_000.0, "GoodwillImpairmentLoss": 3_000.0}, BASE_BALANCE
+    )
+    f = sec.accounts(facts)
+    sec._before_write_downs(f, _past([0.21, 0.26, 0.29, 0.27]))
+    assert f["operating_income"].value == 2_000.0
+    assert "one-off write-down" in f["operating_income"].note and "GoodwillImpairmentLoss" in f["operating_income"].note
+
+
+def test_a_write_down_outside_operating_income_is_not_added_back() -> None:
+    """FIS: adding the write-down back would give a margin the company never had, so it sat elsewhere."""
+    facts = Facts(
+        {"Revenues": 10_000.0, "OperatingIncomeLoss": 1_600.0, "GoodwillImpairmentLoss": 5_000.0}, BASE_BALANCE
+    )
+    f = sec.accounts(facts)
+    past = _past([0.12, 0.15, 0.17, 0.16])
+    sec._before_write_downs(f, past)
+    assert f["operating_income"].value == 1_600.0
+    assert all("impairment" not in r for r in past)
+
+
+def test_the_combined_write_down_tag_is_not_added_to_its_parts() -> None:
+    facts = Facts(
+        {
+            "Revenues": 10_000.0,
+            "OperatingIncomeLoss": 500.0,
+            "GoodwillAndIntangibleAssetImpairment": 1_000.0,
+            "GoodwillImpairmentLoss": 800.0,
+            "ImpairmentOfIntangibleAssetsExcludingGoodwill": 200.0,
+        },
+        BASE_BALANCE,
+    )
+    f = sec.accounts(facts)
+    sec._before_write_downs(f, _past([0.15, 0.16, 0.18, 0.17]))
+    assert f["operating_income"].value == 1_500.0
