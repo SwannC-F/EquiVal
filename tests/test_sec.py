@@ -334,3 +334,9 @@ def test_convertible_bonds_are_not_counted_twice() -> None:
     sec._diluted_shares(fields, sec.dilution(facts))
     assert fields["shares"].value == pytest.approx(1_030.0)
     assert "convertible bonds" in fields["shares"].note
+
+
+def test_losses_carried_forward_are_read_from_the_tax_note() -> None:
+    facts = Facts({"Revenues": 10_000.0}, {**BASE_BALANCE, "OperatingLossCarryforwards": 4_000.0})
+    f = sec.accounts(facts)
+    assert f["nol"].value == 4_000.0 and "OperatingLossCarryforwards" in f["nol"].note

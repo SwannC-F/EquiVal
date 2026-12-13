@@ -100,6 +100,7 @@ INPUT_PANELS: list[tuple[str, list[tuple[str, str, str, str]]]] = [
             ("ROIC_Stable", "terminal_roic", "Return on new capital after year 10", PCT),
             ("Fail_Prob", "probability_of_failure", "Probability of failure", PCT),
             ("Fail_Proceeds", "distress_proceeds", "Proceeds in failure, share of value", PCT),
+            ("Fail_Book", "distress_book_value", "Book capital the proceeds are a share of (0 = value)", NUM),
             ("Mid_Year", "mid_year", "Mid-year discounting (1 = yes)", "0"),
         ],
     ),
@@ -386,7 +387,7 @@ def _valuation(wb: Workbook, sensitivity: dict[str, Any] | None, price: float | 
         ("Value of operating assets", "=PV_CashFlows+PV_Terminal", NUM, "Operating_Value"),
         (
             "Adjusted for the probability of failure",
-            "=Operating_Value*(1-Fail_Prob)+Operating_Value*Fail_Proceeds*Fail_Prob",
+            "=Operating_Value*(1-Fail_Prob)+IF(Fail_Book>0,Fail_Book,Operating_Value)*Fail_Proceeds*Fail_Prob",
             NUM,
             "Operating_Value_Adj",
         ),

@@ -209,6 +209,7 @@ def _indexes(facts: Any) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str,
 # the latest period that reports diluted and basic weighted shares side by side gives the ratio.
 DILUTED, BASIC = "WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"
 OPTIONS = "ShareBasedCompensationArrangementByShareBasedPaymentAwardOptionsOutstanding"
+NOL_TAX_ASSET = "DeferredTaxAssetsOperatingLossCarryforwards"
 FRESH_DAYS = 400  # an annual report's figure, at most a year and a month old (a convention)
 # The diluted count also converts convertible bonds into shares, but they are already in debt: for a company
 # that files any, the diluted count would count them twice (Unity +13 %, Akamai +5 %), so only options count.
@@ -448,6 +449,13 @@ def accounts(facts: Any) -> dict[str, Sourced]:
     if dated:
         end = max(dated)
         f.update(_balance(instants[end], end))
+        # Tax losses carried forward, from the last annual report's tax note: the gross amount, else the
+        # deferred tax asset they give (equival.build turns it back into losses at the marginal rate).
+        for key, tag in (("nol", "OperatingLossCarryforwards"), ("nol_tax_asset", NOL_TAX_ASSET)):
+            when = [d for d, book in instants.items() if tag in book and _days(d, end) <= FRESH_DAYS]
+            if when:
+                f[key] = _at(instants[max(when)], max(when), tag).sourced()  # type: ignore[union-attr]
+                break
 
     if "operating_income" in f and "da" in f:
         f["ebitda"] = Sourced(
