@@ -43,6 +43,12 @@ export const GROUPS: Group[] = [
     fields: [
       { key: 'sales_to_capital_1_5', label: 'Sales to capital, years 1–5', kind: 'ratio', hint: 'Revenue added per unit of capital invested. Higher means cheaper growth.' },
       { key: 'sales_to_capital_6_10', label: 'Sales to capital, years 6–10', kind: 'ratio' },
+      {
+        key: 'goodwill_excluded',
+        label: 'Leave goodwill out',
+        kind: 'flag',
+        hint: 'Yes: growth is organic and does not buy again the premiums paid for past acquisitions. No: goodwill stays in capital, as in Damodaran’s spreadsheet, for a company that grows by buying others.',
+      },
     ],
   },
   {

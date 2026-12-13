@@ -238,7 +238,11 @@ def industry_growth(ref: dict[str, Any], country: str, group: str) -> tuple[floa
 def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float, ref: dict[str, Any]) -> Sourced:
     """Return on new capital after year 10. Excess returns fade, but to the industry's level, not to
     zero: a company keeps the lower of its own record and its industry's, and never less than the
-    cost of capital (growth that destroys value forever is a different story, set by hand)."""
+    cost of capital (growth that destroys value forever is a different story, set by hand).
+
+    Damodaran's spreadsheet defaults to the cost of capital, but his own published valuations set it
+    higher for firms he sees as lasting: 15 % for Apple, Amazon and Meta, 20 % for Nike in 2024, the
+    default only for Intel. A rule cannot judge case by case; capping at the industry comes closest."""
     if group in FINANCIALS:
         return Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: return on capital means little for a bank")
     area = region(snap.country)
@@ -778,16 +782,37 @@ def build(
 
     # The company's own ratio when its record is steady: a retailer paid before it pays its
     # suppliers (Costco: 13) is not an outlier to replace by its industry's (2.7).
-    past = [
-        r["sales_to_capital"]
-        for r in track_record(snap.history, lease_interest and coc.pre_tax_cost_of_debt)["rows"]
-        if r["sales_to_capital"] is not None
-    ]
-    thin = invested > 0 and book_equity < THIN_EQUITY * invested and "invested_capital" not in overrides
-    # Growth is organic: reinvesting for it does not buy again the premiums paid for past acquisitions,
-    # so goodwill is left out of the capital the ratio divides by (FIS: 0.36 with it, 1.14 without).
+    # Growth is organic: the analysts' forecasts leave out acquisitions to come, and reinvesting for organic
+    # growth does not buy again the premiums paid for past ones, so goodwill is left out of the capital the
+    # ratio divides by (FIS: 0.36 with it, 1.14 without). Damodaran's spreadsheet keeps it, as a company
+    # that grows by buying others pays those premiums again: the switch restores his convention.
     goodwill = F["goodwill"].value if "goodwill" in F and "invested_capital" not in overrides else 0.0
-    operating_capital = invested - max(goodwill, 0.0)
+    exclude = (
+        setv(
+            "goodwill_excluded",
+            Sourced(
+                1.0 if goodwill > 0 else 0.0,
+                Source.DEFAULT,
+                "goodwill left out of the capital growth needs, as the forecast growth is organic "
+                "(0 = kept in, as in Damodaran's spreadsheet)"
+                if goodwill > 0
+                else "no goodwill reported",
+            ),
+        )
+        >= 0.5
+    )
+    goodwill = max(goodwill, 0.0) if exclude else 0.0
+    operating_capital = invested - goodwill
+    rows = track_record(snap.history, lease_interest and coc.pre_tax_cost_of_debt)["rows"]
+
+    def ratio(r: dict[str, Any]) -> float | None:
+        if exclude:
+            return r["sales_to_capital"]  # type: ignore[no-any-return]
+        capital = r["invested_capital"]
+        return r["revenue"] / capital if r["revenue"] and capital and capital > 0 else None
+
+    past = [x for x in map(ratio, rows) if x is not None]
+    thin = invested > 0 and book_equity < THIN_EQUITY * invested and "invested_capital" not in overrides
     without_goodwill = (
         f" excluding goodwill ({goodwill / 1e9:,.1f} bn, the premiums paid for acquisitions)" if goodwill > 0 else ""
     )

@@ -90,10 +90,15 @@ def cost_of_capital(
     beta = relever(unlevered_beta, de, marginal_tax)
     cost_of_equity = risk_free + beta * equity_risk_premium + country_risk_premium
 
-    if interest_expense > 0:
-        ratio = ebit / interest_expense
-        coverage: float | None = ratio
-        rating, spread = synthetic_rating(ratio, firm_type)
+    if interest_expense > 0 and ebit <= 0:
+        # Damodaran's Ginzu: an operating loss gives a D rating, which is no cost of debt for a going
+        # concern; "give your company a low, but going concern rating like BB" instead.
+        coverage: float | None = ebit / interest_expense
+        spread = next(float(r["spread"]) for r in reference()["ratings"][firm_type] if r["rating"] == "BB")
+        rating = "BB (going concern rating for an operating loss, as Damodaran advises)"
+    elif interest_expense > 0:
+        coverage = ebit / interest_expense
+        rating, spread = synthetic_rating(coverage, firm_type)
     elif debt > 0:
         # Debt but no interest expense reported: assume an investment-grade A- rather than
         # guess a coverage ratio. The label says so wherever the rating is shown.

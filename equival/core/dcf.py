@@ -112,7 +112,9 @@ def _paths(d: dict[str, Array], n: int) -> dict[str, Array]:
     growth = np.where(t > 5, d["growth_years_2_5"] + (d["terminal_growth"] - d["growth_years_2_5"]) * fade, growth)
 
     current_margin = np.divide(d["operating_income"], d["revenue"], out=np.zeros(n), where=d["revenue"] != 0)
-    weight = np.clip(t / np.maximum(d["margin_convergence_year"], 1), 0, 1)
+    # As in Damodaran's spreadsheet: year 1 keeps today's margin, which then moves in a straight line to the
+    # target, reached in the convergence year (year t is t / convergence of the way there).
+    weight = np.where(t == 1, 0.0, np.clip(t / np.maximum(d["margin_convergence_year"], 1), 0, 1))
     margin = current_margin + (d["target_margin"] - current_margin) * weight
 
     tax = d["effective_tax"] + (d["marginal_tax"] - d["effective_tax"]) * fade
@@ -161,7 +163,10 @@ def engine(d: dict[str, Array]) -> dict[str, Array]:
         nol_left[i] = nol
         taxes[i] = taxable * p["tax"][i]
         nopat[i] = ebit[i] - taxes[i]
-        reinvestment[i] = (revenue[i] - prev_revenue) / p["sales_to_capital"][i]
+        # Damodaran's Ginzu default: this year's reinvestment pays for next year's growth, so capital is
+        # in place before the revenue it earns. Year 10 pays for the first year of stable growth.
+        growth_next = p["growth"][i + 1] if i + 1 < YEARS else d["terminal_growth"]
+        reinvestment[i] = revenue[i] * growth_next / p["sales_to_capital"][i]
         fcff[i] = nopat[i] - reinvestment[i]
         roic[i] = np.divide(nopat[i], prev_capital, out=np.full(n, np.nan), where=prev_capital > 0)
         capital[i] = prev_capital + reinvestment[i]

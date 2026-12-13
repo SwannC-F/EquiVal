@@ -45,14 +45,15 @@ def test_year_one_by_hand() -> None:
     d = FLAT.with_(growth_next_year=0.10, growth_years_2_5=0.10, target_margin=0.30, margin_convergence_year=2)
     y = value(d, BRIDGE).years
     revenue = 110.0
-    margin = 0.20 + (0.30 - 0.20) * 1 / 2
+    margin = 0.20  # year 1 keeps today's margin, as in Damodaran's spreadsheet
     ebit = revenue * margin
     nopat = ebit * 0.75
-    reinvestment = 10.0 / 2.0
+    reinvestment = (revenue * 1.10 - revenue) / 2.0  # Ginzu's lag: year 1 pays for year 2's growth
     assert y["revenue"][0] == pytest.approx(revenue)
     assert y["margin"][0] == pytest.approx(margin)
     assert y["fcff"][0] == pytest.approx(nopat - reinvestment)
     assert y["pv_fcff"][0] == pytest.approx((nopat - reinvestment) / 1.10)
+    assert y["margin"][1] == pytest.approx(0.30)  # reached in the convergence year
     assert y["margin"][4] == pytest.approx(0.30)
 
 
@@ -94,3 +95,32 @@ def test_refuses_growth_above_cost_of_capital() -> None:
 def test_flags_terminal_growth_above_riskfree() -> None:
     v = value(FLAT.with_(terminal_growth=0.05, terminal_roic=0.10), BRIDGE, risk_free=0.04)
     assert any(c["code"] == "growth_above_riskfree" for c in v.checks)
+
+
+def test_damodarans_own_spreadsheet_example() -> None:
+    """The example shipped in fcffsimpleginzu.xlsx (Almarai, inputs and cached output, January 2026 file):
+    the engine gives his value per share to the cent, year by year."""
+    d = Drivers(
+        revenue=21765.4, operating_income=3060.9, invested_capital=10667.8 + 45063 - 19000,
+        growth_next_year=0.05, growth_years_2_5=0.05, target_margin=0.14063146094259696,
+        sales_to_capital_1_5=1.7085376710318929, sales_to_capital_6_10=1.7085376710318929,
+        effective_tax=0.175, marginal_tax=0.25, wacc_initial=0.070550157406465405, wacc_terminal=0.0881,
+        terminal_growth=0.0458, terminal_roic=0.0881,
+    )  # fmt: skip
+    b = Bridge(debt=45063, cash=19000, shares=4315, price=72.28, minority_interest=1558, non_operating_assets=21119)
+    v = value(d, b)
+    ginzu_fcff = [
+        1982.6967,
+        2081.8316,
+        2185.9231,
+        2295.2193,
+        2423.6377,
+        2495.6332,
+        2566.7934,
+        2636.8891,
+        2705.6832,
+        2755.7086,
+    ]
+    assert list(v.years["fcff"]) == pytest.approx(ginzu_fcff, abs=1e-3)
+    assert v.pv_terminal_value == pytest.approx(21122.991836222696)
+    assert v.value_per_share == pytest.approx(7.1878402700621136, rel=1e-12)
