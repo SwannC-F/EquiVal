@@ -546,6 +546,11 @@ def test_goodwill_is_left_out_of_the_sales_to_capital_ratio(snap: Snapshot) -> N
     fields = dict(snap.fields)
     fields["goodwill"] = Sourced(fields["book_equity"].value * 0.5, Source.REPORTED, "balance sheet")
     history = [dict(h, goodwill=fields["goodwill"].value) for h in snap.history]
-    after = build(replace(snap, fields=fields, history=history)).assumptions["sales_to_capital_1_5"]
+    with_goodwill = replace(snap, fields=fields, history=history)
+    after = build(with_goodwill).assumptions["sales_to_capital_1_5"]
     assert after.value > base.value
     assert "excluding goodwill" in after.note
+    # The switch restores Damodaran's convention: goodwill stays in capital.
+    kept = build(with_goodwill, {"goodwill_excluded": 0}).assumptions["sales_to_capital_1_5"]
+    assert kept.value == pytest.approx(base.value)
+    assert "excluding goodwill" not in kept.note
