@@ -236,9 +236,9 @@ def industry_growth(ref: dict[str, Any], country: str, group: str) -> tuple[floa
 
 
 def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float, ref: dict[str, Any]) -> Sourced:
-    """Return on new capital after year 10. Excess returns fade, but to the industry's level, not to
-    zero: a company keeps the lower of its own record and its industry's, and never less than the
-    cost of capital (growth that destroys value forever is a different story, set by hand)."""
+    """Return on new capital after year 10: the terminal cost of capital, Damodaran's Ginzu default
+    ("whatever competitive advantages you have today will fade"). The company's own record and its
+    industry's are given in the note, for a user who sees a lasting advantage and sets it higher."""
     if group in FINANCIALS:
         return Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: return on capital means little for a bank")
     area = region(snap.country)
@@ -249,22 +249,18 @@ def _terminal_roic(snap: Snapshot, group: str, wacc_t: float, lease_rate: float,
     industry = row.get("roc")
     summary = track_record(snap.history, lease_rate)["summary"]
     own = summary["average_roic"]
-    years = f"{summary['years']} years" if summary["years"] else ""
     dated = f"Damodaran, {area} data, January {ref['country']['updated'][:4]}"
-    parts = []
+    known = []
     if own is not None:
-        parts.append(f"the company's own {own:.1%} (average, last {years})")
+        known.append(f"the company's own {own:.1%} over the last {summary['years']} years")
     if industry is not None:
-        parts.append(f"{group}'s {industry:.1%} ({int(row['firms'])} firms, {dated})")
-    known = [x for x in (own, industry) if x is not None]
-    if not known:
-        return Sourced(wacc_t, Source.DERIVED, "= terminal cost of capital: no return on capital to go by")
-    chosen = min(known)
-    source = Source.REFERENCE if chosen == industry else Source.DERIVED
-    note = ("lower of " + " and ".join(parts)) if len(parts) == 2 else parts[0]
-    if chosen <= wacc_t:
-        return Sourced(wacc_t, Source.DERIVED, f"= terminal cost of capital, since {note} does not beat it")
-    return Sourced(chosen, source, f"{note}: excess returns fade to the industry's level, not to zero")
+        known.append(f"{group}'s {industry:.1%} ({int(row['firms'])} firms, {dated})")
+    return Sourced(
+        wacc_t,
+        Source.DERIVED,
+        "= terminal cost of capital, Damodaran's default: competitive advantages fade"
+        + (f"; set it higher only for an advantage that lasts (for reference: {' and '.join(known)})" if known else ""),
+    )
 
 
 def _reports(snap: Snapshot, field: Sourced | None) -> str:

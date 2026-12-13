@@ -161,7 +161,10 @@ def engine(d: dict[str, Array]) -> dict[str, Array]:
         nol_left[i] = nol
         taxes[i] = taxable * p["tax"][i]
         nopat[i] = ebit[i] - taxes[i]
-        reinvestment[i] = (revenue[i] - prev_revenue) / p["sales_to_capital"][i]
+        # Damodaran's Ginzu default: this year's reinvestment pays for next year's growth, so capital is
+        # in place before the revenue it earns. Year 10 pays for the first year of stable growth.
+        growth_next = p["growth"][i + 1] if i + 1 < YEARS else d["terminal_growth"]
+        reinvestment[i] = revenue[i] * growth_next / p["sales_to_capital"][i]
         fcff[i] = nopat[i] - reinvestment[i]
         roic[i] = np.divide(nopat[i], prev_capital, out=np.full(n, np.nan), where=prev_capital > 0)
         capital[i] = prev_capital + reinvestment[i]

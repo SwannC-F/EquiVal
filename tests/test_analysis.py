@@ -120,3 +120,13 @@ def test_peer_check_reads_the_quartiles() -> None:
     assert comps.peer_check(750.0, 700.0, target, stats)["message"] is None
     below = comps.peer_check(500.0, 700.0, target, stats)
     assert below["message"] == "Your value sits below the peers' lower quartile."
+
+
+def test_an_operating_loss_gets_a_going_concern_rating_not_a_default() -> None:
+    """Damodaran's Ginzu: an operating loss would give D; use 'a low, but going concern rating like BB'."""
+    coc = cost_of_capital(
+        risk_free=0.04, equity_risk_premium=0.05, unlevered_beta=1.0, market_cap=750, debt=250,
+        marginal_tax=0.25, ebit=-50, interest_expense=10,
+    )  # fmt: skip
+    assert coc.rating.startswith("BB ")
+    assert coc.pre_tax_cost_of_debt == pytest.approx(0.04 + synthetic_rating(2.0)[1])

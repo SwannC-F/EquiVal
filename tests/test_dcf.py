@@ -48,7 +48,7 @@ def test_year_one_by_hand() -> None:
     margin = 0.20 + (0.30 - 0.20) * 1 / 2
     ebit = revenue * margin
     nopat = ebit * 0.75
-    reinvestment = 10.0 / 2.0
+    reinvestment = (revenue * 1.10 - revenue) / 2.0  # Ginzu's lag: year 1 pays for year 2's growth
     assert y["revenue"][0] == pytest.approx(revenue)
     assert y["margin"][0] == pytest.approx(margin)
     assert y["fcff"][0] == pytest.approx(nopat - reinvestment)

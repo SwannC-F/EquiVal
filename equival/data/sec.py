@@ -194,6 +194,74 @@ def _indexes(facts: Any) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str,
     return instants, annual
 
 
+# Employees' unvested shares and options. Damodaran counts the shares and subtracts the options' value; the
+# filings' facts rarely give unvested shares undimensioned, so the diluted share count stands in for both:
+# the latest period that reports diluted and basic weighted shares side by side gives the ratio.
+DILUTED, BASIC = "WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"
+OPTIONS = "ShareBasedCompensationArrangementByShareBasedPaymentAwardOptionsOutstanding"
+FRESH_DAYS = 400  # an annual report's figure, at most a year and a month old (a convention)
+# The diluted count also converts convertible bonds into shares, but they are already in debt: for a company
+# that files any, the diluted count would count them twice (Unity +13 %, Akamai +5 %), so only options count.
+CONVERTIBLES = (
+    "ConvertibleNotesPayable",
+    "ConvertibleNotesPayableCurrent",
+    "ConvertibleDebt",
+    "ConvertibleDebtNoncurrent",
+    "ConvertibleDebtCurrent",
+    "ConvertibleSeniorNotesPayable",
+    "ConvertibleLongTermNotesPayable",
+)
+
+
+def dilution(facts: Any) -> dict[str, Sourced]:
+    """Diluted / basic shares in the latest period filed, and the options outstanding at the last year end."""
+    pairs: dict[str, dict[tuple[str, str], Any]] = {DILUTED: {}, BASIC: {}}
+    options: dict[str, dict[str, Any]] = {"Number": {}, "WeightedAverageExercisePrice": {}}
+    convertible: dict[str, float] = {}
+    for x in facts.get_all_facts():
+        if x.is_dimensioned or not x.numeric_value or x.form_type not in FORMS:
+            continue
+        tag = str(x.concept).split(":", 1)[-1]
+        if tag in CONVERTIBLES and x.period_type == "instant":
+            end = _iso(x.period_end)[:10]
+            convertible[end] = convertible.get(end, 0.0) + float(x.numeric_value)
+        elif tag in pairs and x.period_start:
+            key = (_iso(x.period_start)[:10], _iso(x.period_end)[:10])
+            if key not in pairs[tag] or _iso(x.filing_date) > _iso(pairs[tag][key].filing_date):
+                pairs[tag][key] = x
+        elif tag.startswith(OPTIONS) and tag[len(OPTIONS) :] in options:
+            book = options[tag[len(OPTIONS) :]]
+            end = _iso(x.period_end)[:10]
+            if end not in book or _iso(x.filing_date) > _iso(book[end].filing_date):
+                book[end] = x
+    out: dict[str, Sourced] = {}
+    both = sorted(set(pairs[DILUTED]) & set(pairs[BASIC]), key=lambda k: (k[1], k[0]))
+    if not both:
+        return out
+    start, end = both[-1]
+    diluted, basic = pairs[DILUTED][(start, end)], pairs[BASIC][(start, end)]
+    out["dilution"] = Sourced(
+        float(diluted.numeric_value) / float(basic.numeric_value),
+        Source.REPORTED,
+        f"SEC {diluted.form_type} filed {_iso(diluted.filing_date)[:10]}, diluted / basic weighted shares, "
+        f"{start} to {end} (accession {diluted.accession})",
+    )
+    if convertible and convertible[max(convertible)] > 0 and _days(max(convertible), end) <= FRESH_DAYS:
+        out["convertible"] = Sourced(
+            convertible[max(convertible)], Source.REPORTED, f"convertible debt at {max(convertible)}"
+        )
+    dates = sorted(set(options["Number"]) & set(options["WeightedAverageExercisePrice"]))
+    if dates and _days(dates[-1], end) <= FRESH_DAYS:
+        n, k = options["Number"][dates[-1]], options["WeightedAverageExercisePrice"][dates[-1]]
+        note = (
+            f"SEC {n.form_type} filed {_iso(n.filing_date)[:10]}, options outstanding at {dates[-1]} "
+            f"(accession {n.accession})"
+        )
+        out["options_outstanding"] = Sourced(float(n.numeric_value), Source.REPORTED, note)
+        out["options_strike"] = Sourced(float(k.numeric_value), Source.REPORTED, note + ", weighted exercise price")
+    return out
+
+
 def _at(index: dict[str, Any], end: str, tag: str) -> Filed | None:
     x = index.get(tag)
     if x is None:
@@ -497,6 +565,7 @@ def _accounts(ticker: str, _bucket: str) -> tuple[dict[str, Sourced], list[dict[
         facts = _load_facts(ticker)
         filed, past = accounts(facts), history(facts)
         _before_write_downs(filed, past)
+        filed.update(dilution(facts))
         return filed, past
     except Exception:  # not a SEC filer, SEC unreachable: Yahoo's figures stand
         return None
@@ -504,6 +573,44 @@ def _accounts(ticker: str, _bucket: str) -> tuple[dict[str, Sourced], list[dict[
 
 def _amount(x: float, currency: str) -> str:
     return f"{x / 1e9:,.2f} bn {currency}" if abs(x) >= 1e9 else f"{x / 1e6:,.1f} m {currency}"
+
+
+def _diluted_shares(fields: dict[str, Sourced], filed: dict[str, Sourced]) -> None:
+    """The share count with the employees' unvested shares and options, as Damodaran counts them.
+
+    The filing's diluted / basic ratio scales today's shares (Tesla +9 %, Palantir +7 %). A loss-making
+    company files no dilution (the shares would reduce the loss per share), so its options are counted the
+    same way, by the treasury method: each option is worth (price - strike) / price of a share.
+    """
+    shares, price = fields.get("shares"), fields.get("price")
+    ratio = filed.get("dilution")
+    if shares is None or ratio is None or ratio.value < 1:
+        return
+    extra, how = shares.value * (ratio.value - 1), f"diluted / basic {ratio.value:.4f} ({ratio.note})"
+    n, k = filed.get("options_outstanding"), filed.get("options_strike")
+    if "convertible" in filed:
+        extra, how = 0.0, ""
+    if (
+        (ratio.value == 1 or "convertible" in filed)
+        and n is not None
+        and k is not None
+        and price is not None
+        and price.value > k.value
+    ):
+        extra = n.value * (price.value - k.value) / price.value
+        why = (
+            "the diluted count also converts the convertible bonds, already in debt"
+            if "convertible" in filed
+            else "no dilution filed (operating loss)"
+        )
+        how = f"{why}, so the options alone, by the treasury method: {n.note}"
+    if extra > 0:
+        fields["shares"] = Sourced(
+            shares.value + extra,
+            Source.DERIVED,
+            f"{shares.note}, plus employees' unvested shares and options ({extra / shares.value:+.2%}): {how}. "
+            "Damodaran counts unvested shares and subtracts the options' value; the dilution stands in for both",
+        )
 
 
 def enrich(snap: Snapshot, bucket: str) -> Snapshot:
@@ -550,7 +657,14 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
                 ),
             }
         )
-    fields.update(filed)
+    _diluted_shares(fields, filed)
+    fields.update(
+        {
+            k: v
+            for k, v in filed.items()
+            if k not in ("dilution", "options_outstanding", "options_strike", "convertible")
+        }
+    )
     as_of = filed["revenue"].note.split("trailing twelve months to ", 1)[-1].split(" ", 1)[0]
     # Two years at least, or the growth checks would have less to go on than with Yahoo's.
     hist = _merge_history(past, snap.history) if len(past) >= 2 else snap.history

@@ -5,7 +5,7 @@
 Live at **[equival.onrender.com](https://equival.onrender.com)** (the free plan sleeps: the first load can take half a minute). Two links to start with:
 
 - **[A private company in one click](https://equival.onrender.com/?example=1)**: a fictional machinery maker with a business plan and a seller's asking price.
-- **[A listed company](https://equival.onrender.com/?t=SWP.PA)**: Sword Group, where the value implies 23 times operating income and the market pays 12.
+- **[A listed company](https://equival.onrender.com/?t=SWP.PA)**: Sword Group, a French IT services firm, with every assumption sourced.
 
 **[Download an example model](https://github.com/SwannC-F/EquiVal/blob/main/examples/EquiVal_BVI.PA.xlsx)** (Bureau Veritas, December 2026): the DCF and a leveraged buyout in Excel, every cell a formula. Change an input and the value per share, the debt schedule and the IRR follow. **[A filled company sheet](https://github.com/SwannC-F/EquiVal/blob/main/examples/company_sheet_example.xlsx)** shows what to give it for a private company.
 
@@ -13,7 +13,7 @@ Live at **[equival.onrender.com](https://equival.onrender.com)** (the free plan 
 
 Personal project, started in September 2025 during my first year at EPITA and rebuilt in December 2026. Open source under the [MIT licence](https://github.com/SwannC-F/EquiVal/blob/main/LICENSE).
 
-![EquiVal in four screens: the home page with its two doors, a private company valued against its asking price, Sword Group whose value implies 23 times operating income against 12 at market, and Airbus](https://raw.githubusercontent.com/SwannC-F/EquiVal/main/docs/demo.gif)
+![EquiVal in four screens: the home page with its two doors, a private company valued against its asking price, Sword Group, and Airbus](https://raw.githubusercontent.com/SwannC-F/EquiVal/main/docs/demo.gif)
 
 ## What it does
 
@@ -21,15 +21,15 @@ Personal project, started in September 2025 during my first year at EPITA and re
 
 - **Growth** comes from analyst consensus or the company's own history. It holds for five years, then fades in a straight line to the stable rate.
 - **Margins** move from today's level to a target.
-- **Reinvestment** is tied to growth through a sales-to-capital ratio. Growth the company has to pay for is not free: it lowers the cash flow the model discounts.
+- **Reinvestment** is tied to growth through a sales-to-capital ratio. Growth the company has to pay for is not free: it lowers the cash flow the model discounts. As in Damodaran's spreadsheet, a year's reinvestment pays for the next year's growth, so the capital is in place before the revenue it earns.
 - **Taxes** move from the effective rate to the marginal rate. Losses carried forward are used up before any tax is paid.
-- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment. Growth after year 10 equals the risk-free rate. The return on new capital fades to the industry's level, not to zero: by default it is the lower of the company's own average over the reported years and its industry's (Damodaran's return on capital by industry, for the home region, or the world when the region has fewer than 20 firms), and never below the cost of capital.
+- **Stable growth** sets the return on new capital explicitly, so the terminal value never assumes growth without reinvestment. Growth after year 10 equals the risk-free rate. The return on new capital equals the cost of capital, Damodaran's default: whatever competitive advantages a company has today fade. Its note gives the company's own return and its industry's, for a user who sees an advantage that lasts and sets it higher. This one assumption weighs heavily: on 150 US companies, letting returns stay at the industry's level instead lifts the median value by about a fifth of the price.
 - **Risk of failure** can be added as a probability of distress with a recovery value.
 
 **A bottom-up cost of capital.**
 
 - The beta is the industry's unlevered beta, relevered at the company's own debt.
-- The cost of debt comes from a synthetic rating read off the interest coverage ratio.
+- The cost of debt comes from a synthetic rating read off the interest coverage ratio. A company with an operating loss gets BB rather than the table's D, as Damodaran advises for a going concern.
 - The risk-free rate is the US 10-year Treasury yield for dollar figures and the ECB's AAA 10-year yield for euro figures.
 - The equity and country risk premiums come from Damodaran's January 2026 data.
 - A company still building scale keeps moving towards its industry's margin instead of having today's held forever: when its margin is below the industry average (Damodaran's data), it grows faster than its industry and its margin has already risen by two points or more over the record (a convention), the target margin is the industry average, as Damodaran anchors young firms' margins on their industry. A thin margin that has not moved is kept: for Costco it is the business model. A loss-making company converges to the industry average as before. On 151 large US companies this touches 12, mostly software (ServiceNow, Datadog, MongoDB, Shopify), and moves the median software gap to the price from −54 % to −41 %.
@@ -188,7 +188,7 @@ The engine tests use cases worked out by hand: a no-growth company is a perpetui
 
 - **Financial firms.** Free cash flow to the firm means little for a bank. EquiVal says so when it detects one, but it does not ship an equity model yet.
 - **Leases and R&D.** The US GAAP lease adjustment uses the domicile as a stand-in for the accounting standard (Yahoo gives none), and it applies only when Yahoo reports a lease liability. R&D is not capitalised.
-- **Data gaps.** Losses carried forward and employee options are not read, from Yahoo or from the filings; enter them from the annual report. Outside the US, the accounts are Yahoo's. For US companies, the four-year track record comes from the annual reports too, with Yahoo's figure for any line a report does not give.
+- **Data gaps.** Losses carried forward are not read, from Yahoo or from the filings; enter them from the annual report. Employees' unvested shares and options are counted for US companies through the filing's diluted share count, which Damodaran's method splits into unvested shares counted and options valued; a loss-making company files no dilution, so only its options are counted, and its unvested shares are missed. Outside the US, the accounts are Yahoo's. For US companies, the four-year track record comes from the annual reports too, with Yahoo's figure for any line a report does not give.
 - **Risk-free rate outside USD and EUR.** It falls back to the US Treasury yield, flagged as a proxy for you to override.
 - **Suggested peers.** Yahoo's similar companies follow what its readers look at next, not a business classification; the filters keep the list plausible, not right. Edit it. Peer multiples are Yahoo's own figures, not lease-adjusted.
 

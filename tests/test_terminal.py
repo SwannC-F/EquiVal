@@ -1,5 +1,5 @@
-"""After year 10: stable growth at the risk-free rate, and a return on new capital that fades to
-the industry's level rather than to the cost of capital."""
+"""After year 10: stable growth at the risk-free rate, and a return on new capital equal to the
+terminal cost of capital, Damodaran's default: competitive advantages fade."""
 
 from dataclasses import replace
 from typing import Any
@@ -7,7 +7,6 @@ from typing import Any
 import pytest
 
 from equival.build import _terminal_roic, build
-from equival.core.provenance import Source
 from equival.data.yahoo import Snapshot
 
 REF: dict[str, Any] = {
@@ -36,28 +35,16 @@ def test_stable_growth_is_the_risk_free_rate(snap: Snapshot) -> None:
     assert case.drivers.terminal_growth == pytest.approx(case.assumptions["risk_free"].value)
 
 
-def test_industry_level_when_the_company_beats_it(snap: Snapshot) -> None:
+def test_return_fades_to_the_cost_of_capital_even_for_a_strong_record(snap: Snapshot) -> None:
     s = _terminal_roic(_with_roic(snap, 0.35), "Machinery", 0.09, 0.0, REF)
-    assert s.value == pytest.approx(0.20)
-    assert s.source == Source.REFERENCE
-    assert "35.0%" in s.note and "20.0%" in s.note
-
-
-def test_own_level_when_the_company_trails_its_industry(snap: Snapshot) -> None:
-    s = _terminal_roic(_with_roic(snap, 0.12), "Machinery", 0.09, 0.0, REF)
-    assert s.value == pytest.approx(0.12)
-    assert s.source == Source.DERIVED
-
-
-def test_never_below_the_cost_of_capital(snap: Snapshot) -> None:
-    s = _terminal_roic(_with_roic(snap, 0.05), "Machinery", 0.09, 0.0, REF)
     assert s.value == pytest.approx(0.09)
-    assert "does not beat it" in s.note
+    assert "Damodaran's default" in s.note
+    assert "35.0%" in s.note and "20.0%" in s.note  # the record and the industry, for reference
 
 
-def test_thin_industries_fall_back_to_the_world(snap: Snapshot) -> None:
+def test_thin_industries_quote_the_world_for_reference(snap: Snapshot) -> None:
     s = _terminal_roic(_with_roic(snap, 0.35), "Tiny", 0.09, 0.0, REF)
-    assert s.value == pytest.approx(0.11)
+    assert s.value == pytest.approx(0.09)
     assert "Global" in s.note
 
 

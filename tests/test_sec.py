@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from equival import build as build_module
+from equival.core.provenance import Source, Sourced
 from equival.data import sec
 from equival.data.yahoo import Snapshot
 
@@ -290,3 +291,46 @@ def test_the_combined_write_down_tag_is_not_added_to_its_parts() -> None:
     f = sec.accounts(facts)
     sec._before_write_downs(f, _past([0.15, 0.16, 0.18, 0.17]))
     assert f["operating_income"].value == 1_500.0
+
+
+def _shares_facts(diluted: float, basic: float, options: tuple[float, float] | None = None) -> Facts:
+    q = {"period_type": "duration", "period_start": date(2026, 7, 1)}
+    extra = [Fact("us-gaap:" + sec.DILUTED, diluted, **q), Fact("us-gaap:" + sec.BASIC, basic, **q)]  # type: ignore[arg-type]
+    if options:
+        extra += [
+            Fact("us-gaap:" + sec.OPTIONS + "Number", options[0], form_type="10-K"),
+            Fact("us-gaap:" + sec.OPTIONS + "WeightedAverageExercisePrice", options[1], form_type="10-K"),
+        ]
+    return Facts({}, {}, extra)
+
+
+def _fields(shares: float = 1_000.0, price: float = 100.0) -> dict[str, Any]:
+    return {
+        "shares": Sourced(shares, Source.MARKET, "shares outstanding"),
+        "price": Sourced(price, Source.MARKET, "quote"),
+    }
+
+
+def test_unvested_shares_and_options_come_in_through_the_diluted_count() -> None:
+    fields = _fields()
+    sec._diluted_shares(fields, sec.dilution(_shares_facts(1_050.0, 1_000.0)))
+    assert fields["shares"].value == pytest.approx(1_050.0)
+    assert "diluted / basic" in fields["shares"].note and "Damodaran" in fields["shares"].note
+
+
+def test_a_loss_maker_counts_its_options_by_the_treasury_method() -> None:
+    """No dilution is filed on a loss; 40 options struck at 25 are worth 30 shares at a price of 100."""
+    fields = _fields()
+    sec._diluted_shares(fields, sec.dilution(_shares_facts(1_000.0, 1_000.0, options=(40.0, 25.0))))
+    assert fields["shares"].value == pytest.approx(1_030.0)
+    assert "treasury method" in fields["shares"].note
+
+
+def test_convertible_bonds_are_not_counted_twice() -> None:
+    """The diluted count would convert the bonds, already in debt: only the options are counted."""
+    facts = _shares_facts(1_130.0, 1_000.0, options=(40.0, 25.0))
+    facts.balance.append(Fact("us-gaap:ConvertibleNotesPayable", 2_000.0))
+    fields = _fields()
+    sec._diluted_shares(fields, sec.dilution(facts))
+    assert fields["shares"].value == pytest.approx(1_030.0)
+    assert "convertible bonds" in fields["shares"].note
