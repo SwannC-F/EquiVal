@@ -35,6 +35,12 @@ export const GROUPS: Group[] = [
         kind: 'flag',
         hint: 'US GAAP leaves the whole rent in operating income while the lease liability counts as debt. Yes adds the interest part back.',
       },
+      {
+        key: 'rd_capitalised',
+        label: 'Treat R&D as an investment',
+        kind: 'flag',
+        hint: 'Yes, as Damodaran does: R&D pays off over years, so this year’s is added back to operating income, less the amortization of past years’, and what is not amortized yet joins invested capital. No leaves it an expense.',
+      },
     ],
   },
   {

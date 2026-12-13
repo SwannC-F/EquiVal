@@ -53,6 +53,8 @@ class Snapshot:
     plan: list[dict[str, Any]] = field(default_factory=list)  # a private company's business plan, oldest first
     statements: str = "Yahoo Finance"  # where the accounts come from: Yahoo, or the SEC filings for US companies
     checks: list[dict[str, str]] = field(default_factory=list)  # alerts raised while reading the data
+    # R&D expense of each fiscal year from the annual reports, oldest first: {"year", "value", "source"}
+    research: list[dict[str, Any]] = field(default_factory=list)
 
     def get(self, key: str) -> float | None:
         s = self.fields.get(key)

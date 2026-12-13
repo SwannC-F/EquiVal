@@ -74,6 +74,7 @@ INPUT_PANELS: list[tuple[str, list[tuple[str, str, str, str]]]] = [
             ("EBIT_LTM", "operating_income", "Operating income, as reported", NUM),
             ("Leases", "leases", "Lease liability, in debt", NUM),
             ("Lease_Adjust", "lease_adjustment", "Add lease interest back (1 = yes)", "0"),
+            ("RD_Adjust", "rd_adjustment", "R&D capitalised: added to operating income", NUM),
             ("Capital_LTM", "invested_capital", "Invested capital", NUM),
             ("Growth_Y1", "growth_next_year", "Revenue growth, year 1", PCT),
             ("Growth_Y2to5", "growth_years_2_5", "Revenue growth, years 2-5", PCT),
@@ -279,7 +280,7 @@ def _dcf(wb: Workbook, y1: int) -> None:
     base = 2
     ws.cell(R["Year"], base, 0)
     ws.cell(R["Revenue"], base, "=Revenue_LTM")
-    ws.cell(R["Operating income"], base, "=EBIT_LTM+Leases*Kd_PreTax*Lease_Adjust")
+    ws.cell(R["Operating income"], base, "=EBIT_LTM+Leases*Kd_PreTax*Lease_Adjust+RD_Adjust")
     ws.cell(R["Operating margin"], base, f"={ref('Operating income', base)}/Revenue_LTM")
     ws.cell(R["Loss carried forward, end"], base, "=NOL_Start")
     ws.cell(R["Invested capital"], base, "=Capital_LTM")

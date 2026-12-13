@@ -44,6 +44,15 @@ REVENUE = (
     "SalesRevenueNet",
     "RegulatedAndUnregulatedOperatingRevenue",
 )
+# R&D expense, before Damodaran capitalises it (equival.build): the plain tag, or the one that leaves out
+# research bought with an acquisition, which is an acquisition, not this year's R&D.
+RD = (
+    "ResearchAndDevelopmentExpense",
+    "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+    "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost",
+)
+RESEARCH_YEARS = 11  # Damodaran's longest amortizable life is ten years, plus the year it is measured at
+
 FLOWS: dict[str, tuple[str, ...]] = {
     "operating_income": ("OperatingIncomeLoss",),
     "pretax_income": (
@@ -59,6 +68,7 @@ FLOWS: dict[str, tuple[str, ...]] = {
     ),
     "net_income": ("NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLoss"),
     "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
+    "rd": RD,
 }
 PRETAX_PARTS = (
     "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
@@ -507,6 +517,24 @@ def history(facts: Any, years: int = HISTORY_YEARS) -> list[dict[str, Any]]:
     return rows[-years:]
 
 
+def research(facts: Any) -> list[dict[str, Any]]:
+    """R&D expense of each fiscal year from the annual reports, oldest first, the latest filing of each."""
+    _, annual = _indexes(facts)
+    out = []
+    for end in sorted(annual):
+        x = next((annual[end][t] for t in RD if t in annual[end]), None)
+        if x is not None:
+            out.append(
+                {
+                    "year": end,
+                    "value": float(x.numeric_value),
+                    "source": f"SEC {x.form_type} filed {_iso(x.filing_date)[:10]}, {x.concept.split(':')[-1]} "
+                    f"(accession {x.accession})",
+                }
+            )
+    return out[-RESEARCH_YEARS:]
+
+
 def _merge_history(filed: list[dict[str, Any]], yahoo: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The filings' years, with Yahoo's figure for the same year wherever the filing gives none."""
     out = []
@@ -560,13 +588,15 @@ def _before_write_downs(f: dict[str, Sourced], past: list[dict[str, Any]]) -> No
 
 
 @lru_cache(maxsize=64)
-def _accounts(ticker: str, _bucket: str) -> tuple[dict[str, Sourced], list[dict[str, Any]]] | None:
+def _accounts(
+    ticker: str, _bucket: str
+) -> tuple[dict[str, Sourced], list[dict[str, Any]], list[dict[str, Any]]] | None:
     try:
         facts = _load_facts(ticker)
         filed, past = accounts(facts), history(facts)
         _before_write_downs(filed, past)
         filed.update(dilution(facts))
-        return filed, past
+        return filed, past, research(facts)
     except Exception:  # not a SEC filer, SEC unreachable: Yahoo's figures stand
         return None
 
@@ -620,7 +650,7 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
     got = _accounts(snap.ticker, bucket)
     if not got or "revenue" not in got[0]:
         return snap
-    filed, past = got
+    filed, past, rd_years = got
     fields = dict(snap.fields)
     checks = list(snap.checks)
     for key, label in CROSS_CHECKED.items():
@@ -669,5 +699,11 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
     # Two years at least, or the growth checks would have less to go on than with Yahoo's.
     hist = _merge_history(past, snap.history) if len(past) >= 2 else snap.history
     return replace(
-        snap, fields=fields, checks=checks, history=hist, statements="SEC filings", as_of=as_of or snap.as_of
+        snap,
+        fields=fields,
+        checks=checks,
+        history=hist,
+        statements="SEC filings",
+        as_of=as_of or snap.as_of,
+        research=rd_years,
     )
