@@ -2,6 +2,7 @@
 
 import tempfile
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 import formulas
@@ -9,6 +10,7 @@ import pytest
 
 from equival import build as build_module
 from equival.core.provenance import Source, Sourced
+from equival.data import sec
 from equival.data.yahoo import Snapshot
 
 
@@ -57,6 +59,7 @@ def snap() -> Snapshot:
 @pytest.fixture(autouse=True)
 def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("EDGAR_IDENTITY", raising=False)  # no SEC calls unless a test asks for them
+    monkeypatch.setattr(sec, "_today", lambda: date(2026, 12, 15))  # the fixture's accounts run to 2026-09-30
     monkeypatch.setattr(build_module, "risk_free", lambda cur: Sourced(0.04, Source.MARKET, "fixture"))
     monkeypatch.setattr(build_module, "fx_rate", lambda a, b: Sourced(1.0, Source.DEFAULT, "fixture"))
 

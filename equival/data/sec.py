@@ -35,6 +35,11 @@ if TYPE_CHECKING:
 IDENTITY_VAR = "EDGAR_IDENTITY"
 # The band used to compare the two sources on the 45 US companies of the calibration: within it,
 # a gap is usually a matter of period or definition; beyond it, one of the two is worth checking.
+# Yahoo rounds a fiscal quarter to its month end, so dates a few days apart are the same quarter; half a quarter
+# apart, they are not, and the older accounts are out of date.
+SAME_QUARTER_DAYS = 45
+# The oldest a punctual filer's accounts can be: a quarter, plus the 90 days a small company has to file its 10-K.
+LATE_DAYS = 92 + 90
 CROSS_CHECK_GAP = 0.10
 
 REVENUE = (
@@ -176,6 +181,10 @@ def _freshest(found: list[Filed]) -> list[Filed]:
 
 FORMS = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT")
 ANNUAL_FORMS = ("10-K", "10-K/A", "10-KT")
+
+
+def _today() -> date:
+    return date.today()
 
 
 def _days(start: Any, end: Any) -> int:
@@ -674,6 +683,30 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
     filed, past, rd_years, cycle_years = got
     fields = dict(snap.fields)
     checks = list(snap.checks)
+    filed_to = filed["revenue"].note.split("trailing twelve months to ", 1)[-1].split(" ", 1)[0]
+    if snap.as_of and _days(filed_to, snap.as_of) > SAME_QUARTER_DAYS:
+        # A foreign company's interim reports (6-K) or a late filing: the last twelve months the SEC's data can
+        # add up may be years old (Camtek: 2021). Current accounts from Yahoo beat certified ones from the past.
+        checks.append(
+            {
+                "level": "low",
+                "message": (
+                    f"The latest accounts the SEC's data gives run to {filed_to}, Yahoo's to {snap.as_of}: "
+                    "EquiVal uses Yahoo's, which are more recent."
+                ),
+            }
+        )
+        return replace(snap, checks=checks)
+    if _days(filed_to, _today()) > LATE_DAYS:
+        checks.append(
+            {
+                "level": "high",
+                "message": (
+                    f"These accounts stop at {filed_to}, and neither the SEC's data nor Yahoo has newer ones: the "
+                    "company is late with its reports. The value rests on out-of-date figures."
+                ),
+            }
+        )
     for key, label in CROSS_CHECKED.items():
         new, old = filed.get(key), fields.get(key)
         if new is None or old is None or not old.value:
@@ -716,7 +749,6 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
             if k not in ("dilution", "options_outstanding", "options_strike", "convertible")
         }
     )
-    as_of = filed["revenue"].note.split("trailing twelve months to ", 1)[-1].split(" ", 1)[0]
     # Two years at least, or the growth checks would have less to go on than with Yahoo's.
     hist = _merge_history(past, snap.history) if len(past) >= 2 else snap.history
     return replace(
@@ -725,7 +757,7 @@ def enrich(snap: Snapshot, bucket: str) -> Snapshot:
         checks=checks,
         history=hist,
         statements="SEC filings",
-        as_of=as_of or snap.as_of,
+        as_of=filed_to or snap.as_of,
         research=rd_years,
         cycle=cycle_years,
     )
