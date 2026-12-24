@@ -1,5 +1,6 @@
 """The SEC layer's rules, on facts made up to look like edgartools' (no network)."""
 
+import dataclasses
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -340,3 +341,28 @@ def test_losses_carried_forward_are_read_from_the_tax_note() -> None:
     facts = Facts({"Revenues": 10_000.0}, {**BASE_BALANCE, "OperatingLossCarryforwards": 4_000.0})
     f = sec.accounts(facts)
     assert f["nol"].value == 4_000.0 and "OperatingLossCarryforwards" in f["nol"].note
+
+
+def test_newer_yahoo_accounts_beat_old_filings(snap: Snapshot, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Camtek files its quarters on 6-Ks: the last twelve months the SEC's data adds up ended in 2021."""
+    _with_filings(monkeypatch, Facts({"Revenues": TTM(1_690.0, as_of_date=date(2021, 6, 30))}, BASE_BALANCE))
+    e = sec.enrich(snap, "test")
+    assert e.fields["revenue"] is snap.fields["revenue"] and e.statements == "Yahoo Finance"
+    assert e.as_of == snap.as_of
+    assert [c["level"] for c in e.checks] == ["low"] and "2021-06-30" in e.checks[0]["message"]
+
+
+def test_a_fiscal_quarter_ending_days_earlier_is_the_same_quarter(
+    snap: Snapshot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _with_filings(monkeypatch, Facts({"Revenues": TTM(10_000.0, as_of_date=date(2026, 9, 27))}, BASE_BALANCE))
+    assert sec.enrich(snap, "test").statements == "SEC filings"
+
+
+def test_late_accounts_raise_a_high_alert(snap: Snapshot, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hub Group in December 2026: the SEC and Yahoo both stop at September 2025."""
+    old = dataclasses.replace(snap, as_of="2025-09-30")
+    _with_filings(monkeypatch, Facts({"Revenues": TTM(10_000.0, as_of_date=date(2025, 9, 30))}, BASE_BALANCE))
+    e = sec.enrich(old, "test")
+    assert e.statements == "SEC filings"
+    assert [c["level"] for c in e.checks] == ["high"] and "late with its reports" in e.checks[0]["message"]
