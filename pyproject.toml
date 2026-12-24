@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "equival"
-version = "0.4.5"
+version = "0.4.6"
 description = "Damodaran's valuation method, executable and auditable: DCF, reverse DCF, comparables and LBO for listed and private companies, every assumption sourced, with a live Excel model and an MCP server for AI agents."
 readme = "README.md"
 license = { text = "MIT" }
